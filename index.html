@@ -893,11 +893,68 @@
             pointer-events: auto; touch-action: manipulation;
         }
         .btn-restore:active { transform: scale(0.9); }
+
+        /* ==== BẢN VÁ: HUY HIỆU ĐỒNG BỘ, CHUYỂN DOANH THU ==== */
+        .sync-badge {
+            display: none; position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
+            z-index: 3100; padding: 9px 18px; border-radius: 30px; font-size: 12.5px; font-weight: 800;
+            background: var(--widget-inner-bg); color: var(--text-main);
+            backdrop-filter: blur(30px) saturate(180%); -webkit-backdrop-filter: blur(30px) saturate(180%);
+            border: 1px solid var(--divider-line); box-shadow: 0 10px 28px rgba(0,0,0,0.18);
+            max-width: calc(100vw - 32px); text-align: center; pointer-events: none;
+        }
+        .sync-badge.show { display: block; }
+        .sync-badge.busy { border-color: var(--accent-gold); color: var(--accent-gold); }
+        .sync-badge.ok { border-color: rgba(39, 174, 96, 0.5); color: var(--success-green); }
+        .sync-badge.error { border-color: rgba(255, 69, 58, 0.55); color: var(--alert-red); white-space: normal; }
+
+        .rev-pill {
+            display: inline-flex; align-items: center; padding: 4px 9px; border-radius: 8px;
+            font-size: 10.5px; font-weight: 800; white-space: nowrap;
+            background: var(--tag-gold-bg); color: var(--accent-gold); border: 1px solid rgba(197, 155, 39, 0.35);
+        }
+        .btn-rev {
+            pointer-events: auto; display: flex; justify-content: center; align-items: center; gap: 7px;
+            width: 100%; padding: 14px; margin-top: 10px;
+            background: var(--btn-secondary-bg); color: var(--text-main);
+            border: 1px dashed rgba(197, 155, 39, 0.55); border-radius: 13px;
+            font-weight: 800; font-size: 12.5px; cursor: pointer;
+            text-transform: uppercase; letter-spacing: 0.5px;
+            transition: all 0.15s ease; touch-action: manipulation;
+        }
+        .btn-rev:active { transform: scale(0.96); opacity: 0.85; }
+        .rev-chip-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 14px; }
+        .rev-chip {
+            padding: 8px 12px; border-radius: 12px; font-size: 12px; font-weight: 800; cursor: pointer;
+            background: var(--btn-secondary-bg); color: var(--text-main); border: 1px solid var(--divider-line);
+            touch-action: manipulation; font-family: inherit;
+        }
+        .rev-chip:active { transform: scale(0.95); }
+        .rev-chip small { display: block; font-size: 10px; font-weight: 700; color: var(--text-muted); margin-top: 2px; }
+        .rev-preview {
+            padding: 12px 14px; border-radius: 14px; margin: 4px 0 14px; font-size: 13px; line-height: 1.6; font-weight: 700;
+            background: var(--tag-gold-bg); color: var(--text-main); border: 1px solid rgba(197, 155, 39, 0.3);
+        }
+        .form-hint { font-size: 11.5px; color: var(--text-muted); font-weight: 600; margin-top: 6px; line-height: 1.5; }
+        .pay-history { margin: 4px 0 10px; padding: 10px 12px; border-radius: 12px; background: var(--widget-inner-bg); border: 1px solid var(--divider-line); }
+        .pay-history .detail-item { margin-bottom: 6px; font-size: 12.5px; }
+        .pay-history .detail-item:last-child { margin-bottom: 0; }
+
+        /* ==== GỘP LỊCH 2 NGÀY LIỀN NHAU ==== */
+        .btn-merge { border-style: solid; border-color: rgba(52, 152, 219, 0.45); background: rgba(52, 152, 219, 0.10); color: #2980b9; }
+        @media (prefers-color-scheme: dark) { .btn-merge { color: #5dade2; } }
+        .merge-day {
+            padding: 12px 14px; border-radius: 14px; margin-bottom: 10px; font-size: 13px; line-height: 1.6;
+            background: var(--widget-inner-bg); border: 1px solid var(--divider-line);
+        }
+        .merge-day b { color: var(--text-main); }
+        .merge-arrow { text-align: center; font-size: 18px; margin: -2px 0 8px; color: var(--accent-gold); font-weight: 800; }
     </style>
 </head>
 <body>
 
     <div id="appToast" class="toast-msg"></div>
+    <div id="syncBadge" class="sync-badge"></div>
 
     <!-- NÚT DẤU CỘNG (+) TẠO LỊCH NỔI GÓC DƯỚI BÊN PHẢI -->
     <button type="button" class="fab-create-btn" onclick="openModal()" aria-label="Tạo lịch mới">
@@ -926,7 +983,58 @@
                 <label>Số tiền khách trả thêm đợt này (VNĐ)</label>
                 <input type="text" id="partialPayAmount" class="form-control money-input" placeholder="Nhập số tiền trả thêm...">
             </div>
+            <div class="form-group" style="margin-bottom: 12px;">
+                <label>Ngày khách trả</label>
+                <input type="date" id="partialPayDate" class="form-control">
+            </div>
             <button type="button" class="btn-submit" style="margin-top: 6px;" onclick="confirmPartialPayment()">CỘNG THÊM KHOẢN THU NÀY</button>
+        </div>
+    </div>
+
+    <!-- MODAL CHUYỂN DOANH THU SANG THÁNG KHÁC -->
+    <div class="modal" id="modalRevenue" onclick="if(event.target === this) closeRevenueModal()">
+        <div class="modal-content glass-fx" onclick="event.stopPropagation()" style="max-width: 460px; margin: auto; border-radius: 32px 32px 0 0;">
+            <div class="modal-header" style="margin-bottom: 16px;">
+                <h3>📅 CHUYỂN DOANH THU SANG THÁNG KHÁC</h3>
+                <span class="close-btn" onclick="closeRevenueModal()">✕</span>
+            </div>
+            <div id="revSummaryBox" style="padding: 16px; border-radius: 18px; background: var(--widget-inner-bg); border: 1px solid var(--divider-line); margin-bottom: 16px; font-size: 14px; line-height: 1.7;"></div>
+
+            <div style="font-size: 11px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 8px;">Chọn nhanh</div>
+            <div class="rev-chip-row" id="revChipRow"></div>
+
+            <div class="form-group" style="margin-bottom: 10px;">
+                <label>Hoặc chọn ngày ghi nhận doanh thu</label>
+                <input type="date" id="revDateInput" class="form-control" oninput="updateRevPreview()" onchange="updateRevPreview()">
+            </div>
+            <div class="rev-preview" id="revPreview"></div>
+
+            <button type="button" class="btn-submit" onclick="applyRevenueDate(false)">ÁP DỤNG CHUYỂN DOANH THU</button>
+            <button type="button" class="btn-card-action" id="btnRevClear" style="width:100%; margin-top:10px; padding: 14px 0; background: var(--btn-secondary-bg); color: var(--text-main);" onclick="applyRevenueDate(true)">↩︎ TRẢ VỀ NGÀY CHỤP GỐC</button>
+            <div class="form-hint">Chỉ đổi tháng tính doanh thu trong phần Báo cáo tài chính. Ngày chụp và lịch trình vẫn giữ nguyên.</div>
+        </div>
+    </div>
+
+    <!-- MODAL GỘP LỊCH 2 NGÀY LIỀN NHAU -->
+    <div class="modal" id="modalMerge" onclick="if(event.target === this) closeMergeModal()">
+        <div class="modal-content glass-fx" onclick="event.stopPropagation()" style="max-width: 460px; margin: auto; border-radius: 32px 32px 0 0;">
+            <div class="modal-header" style="margin-bottom: 14px;">
+                <h3>🔗 GỘP LỊCH 2 NGÀY LIỀN NHAU</h3>
+                <span class="close-btn" onclick="closeMergeModal()">✕</span>
+            </div>
+            <div id="mergePickBox"></div>
+            <div id="mergeDaysBox"></div>
+            <div class="merge-arrow">⬇ gộp thành 1 lịch</div>
+
+            <div class="form-group"><label>Thời gian (mỗi ngày một giờ thì ngăn cách bằng dấu |)</label><input type="text" id="m_thoigian" class="form-control"></div>
+            <div class="form-group"><label>Địa điểm</label><input type="text" id="m_diadiem" class="form-control"></div>
+            <div class="form-group"><label>Gói dịch vụ</label><select id="m_noidung" class="form-select"></select></div>
+            <div class="form-group"><label>Link Drive (chỉ 1 link cho cả 2 ngày)</label><input type="url" id="m_linkdrive" class="form-control" placeholder="https://drive.google.com/..."></div>
+
+            <div class="rev-preview" id="mergePreview"></div>
+
+            <button type="button" class="btn-submit" onclick="applyMerge()">GỘP THÀNH 1 LỊCH & ĐỒNG BỘ</button>
+            <div class="form-hint">Sau khi gộp chỉ còn 1 thẻ: 1 link Drive, 1 lần thanh toán, tiền cọc và tiền đã thu của 2 ngày được cộng lại. Việc gộp không tự tách ngược lại được.</div>
         </div>
     </div>
 
@@ -1199,7 +1307,7 @@
                         <span>Chụp 2 ngày liên tiếp (Gộp chung Bill & Drive)</span>
                     </label>
                     <div class="form-group" id="c_ngay2_group" style="display:none;"><label>Ngày chụp thứ 2</label><input type="date" id="c_ngay2" class="form-control" onchange="triggerCreateConflictCheck()"></div>
-                    <div class="form-group"><label>Thời gian (Sáng/Chiều/Tối)</label><input type="text" id="c_thoigian" class="form-control" placeholder="Ví dụ: Sáng 7h" oninput="triggerCreateConflictCheck()"></div>
+                    <div class="form-group"><label>Thời gian (Sáng/Chiều/Tối) — lịch 2 ngày khác giờ: Sáng 7h | Chiều 13h</label><input type="text" id="c_thoigian" class="form-control" placeholder="Ví dụ: Sáng 7h" oninput="triggerCreateConflictCheck()"></div>
                     <div id="createConflictBox" class="conflict-warning-box"></div>
                     <div class="form-group"><label>Khách hàng (Tên)</label><input type="text" id="c_khach" class="form-control" required placeholder="Tên khách hàng"></div>
                     <div class="form-group"><label>Địa điểm chụp</label><input type="text" id="c_diadiem" class="form-control" placeholder="Nơi chụp chính"></div>
@@ -1213,6 +1321,7 @@
                     <div class="form-group"><label>Giá gói chụp (VNĐ)</label><input type="text" id="c_gia" class="form-control money-input" placeholder="0"></div>
                     <div class="form-group"><label>Phí đi lại (VNĐ)</label><input type="text" id="c_phi" class="form-control money-input" placeholder="0"></div>
                     <div class="form-group"><label>Tiền cọc (VNĐ)</label><input type="text" id="c_coc" class="form-control money-input" placeholder="0"></div>
+                    <div class="form-group"><label>📅 Tính doanh thu vào ngày (tuỳ chọn)</label><input type="date" id="c_revdate" class="form-control"><div class="form-hint">Để trống = tính theo ngày chụp. Nếu khách trả gộp nhiều lịch vào một ngày (VD 29/11) thì chọn ngày đó, doanh thu sẽ nhảy sang tháng 11. Cũng có thể dùng nút "Chuyển doanh thu" trên từng thẻ lịch.</div></div>
                     <div class="form-group"><label>Số điện thoại khách (Để gọi)</label><input type="tel" id="c_sdt" class="form-control" placeholder="Ví dụ: 0987654321"></div>
                     
                     <div class="form-group"><label>Ghi chú / Timeline</label><textarea id="c_ghichu" class="form-control" rows="3" placeholder="Nhập lịch trình chi tiết..."></textarea></div>
@@ -1243,7 +1352,7 @@
                         <span>Chụp 2 ngày liên tiếp (Gộp chung Bill & Drive)</span>
                     </label>
                     <div class="form-group" id="e_ngay2_group" style="display:none;"><label>Ngày chụp thứ 2</label><input type="date" id="e_ngay2" class="form-control" onchange="triggerEditConflictCheck()"></div>
-                    <div class="form-group"><label>Thời gian (Sáng/Chiều/Tối)</label><input type="text" id="e_thoigian" class="form-control" oninput="triggerEditConflictCheck()"></div>
+                    <div class="form-group"><label>Thời gian (Sáng/Chiều/Tối) — lịch 2 ngày khác giờ: Sáng 7h | Chiều 13h</label><input type="text" id="e_thoigian" class="form-control" oninput="triggerEditConflictCheck()"></div>
                     <div id="editConflictBox" class="conflict-warning-box"></div>
                     <div class="form-group"><label>Khách hàng (Tên)</label><input type="text" id="e_khach" class="form-control" required></div>
                     <div class="form-group"><label>Địa điểm chụp</label><input type="text" id="e_diadiem" class="form-control"></div>
@@ -1257,6 +1366,7 @@
                     <div class="form-group"><label>Giá gói chụp (VNĐ)</label><input type="text" id="e_gia" class="form-control money-input"></div>
                     <div class="form-group"><label>Phí đi lại (VNĐ)</label><input type="text" id="e_phi" class="form-control money-input"></div>
                     <div class="form-group"><label>Tiền cọc (VNĐ)</label><input type="text" id="e_coc" class="form-control money-input"></div>
+                    <div class="form-group"><label>📅 Tính doanh thu vào ngày (tuỳ chọn)</label><input type="date" id="e_revdate" class="form-control"><div class="form-hint">Để trống = tính theo ngày chụp. Nếu khách trả gộp nhiều lịch vào một ngày (VD 29/11) thì chọn ngày đó, doanh thu sẽ nhảy sang tháng 11. Cũng có thể dùng nút "Chuyển doanh thu" trên từng thẻ lịch.</div></div>
                     <div class="form-group"><label>Số điện thoại khách (Để gọi)</label><input type="tel" id="e_sdt" class="form-control" placeholder="Ví dụ: 0987654321"></div>
                     
                     <div class="form-group"><label>Ghi chú / Timeline</label><textarea id="e_ghichu" class="form-control" rows="3"></textarea></div>
@@ -1279,7 +1389,8 @@
         const API_URL = "https://script.google.com/macros/s/AKfycbyxTm4XHr7HF1WujMPs9oWARimjrmkUV50hbV0ko59oj1njSyWg7rQd1T4PryjGbeJm/exec";
         let allValidData = []; let isFirstLoad = true;
 
-        const MASTER_PIN = "0901";
+        // PIN chỉ lưu dạng mã băm SHA-256 (không còn để chữ trần trong code). Đổi PIN: thay chuỗi này bằng SHA-256 của PIN mới.
+        const PIN_HASH = "07c4b46160c71a2135063b4c47638ce816fc99968dbce0e52faec985bbbb27fd";
         
         let pendingAction = null;
         let pendingRowIndex = null;
@@ -1321,6 +1432,316 @@
             return str.toString().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
         }
 
+        // ======== TIỆN ÍCH BẢO MẬT & CHUẨN HÓA DỮ LIỆU (BẢN VÁ LỖI) ========
+        const sleep = ms => new Promise(res => setTimeout(res, ms));
+        let syncBusy = 0;
+        let syncBadgeTimer = null;
+
+        // Chống XSS: mọi dữ liệu từ Sheet chèn vào HTML đều phải qua esc()
+        function esc(s) {
+            return String(s == null ? '' : s)
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+        // Chỉ cho phép link http/https (chặn javascript: ...)
+        function safeUrl(u) {
+            u = String(u == null ? '' : u).trim();
+            if (!u) return '';
+            if (!/^https?:\/\//i.test(u)) {
+                if (/^[\w-]+(\.[\w-]+)+(\/|$)/.test(u)) u = 'https://' + u; else return '';
+            }
+            try { return new URL(u).href; } catch (e) { return ''; }
+        }
+        // ID an toàn để nhúng vào onclick="..."
+        function safeId(s) { return String(s == null ? '' : s).replace(/[^\w.-]/g, ''); }
+
+        // SHA-256 thuần JS (chạy được cả khi không có HTTPS/crypto.subtle)
+        function sha256Hex(str) {
+            const primes = [];
+            for (let c = 2; primes.length < 64; c++) if (primes.every(p => c % p)) primes.push(c);
+            const frac = x => Math.floor((x - Math.floor(x)) * 4294967296);
+            const K = primes.map(p => frac(Math.cbrt(p)));
+            const h = primes.slice(0, 8).map(p => frac(Math.sqrt(p)));
+            const bytes = Array.from(new TextEncoder().encode(String(str)));
+            const bitLen = bytes.length * 8;
+            bytes.push(0x80);
+            while (bytes.length % 64 !== 56) bytes.push(0);
+            [Math.floor(bitLen / 4294967296), bitLen >>> 0].forEach(w => { for (let i = 3; i >= 0; i--) bytes.push((w >>> (i * 8)) & 255); });
+            const rotr = (x, n) => (x >>> n) | (x << (32 - n));
+            for (let i = 0; i < bytes.length; i += 64) {
+                const w = new Array(64);
+                for (let t = 0; t < 16; t++) w[t] = (bytes[i + 4 * t] << 24) | (bytes[i + 4 * t + 1] << 16) | (bytes[i + 4 * t + 2] << 8) | bytes[i + 4 * t + 3];
+                for (let t = 16; t < 64; t++) {
+                    const s0 = rotr(w[t - 15], 7) ^ rotr(w[t - 15], 18) ^ (w[t - 15] >>> 3);
+                    const s1 = rotr(w[t - 2], 17) ^ rotr(w[t - 2], 19) ^ (w[t - 2] >>> 10);
+                    w[t] = (w[t - 16] + s0 + w[t - 7] + s1) | 0;
+                }
+                let [a, b, c, d, e, f, g, hh] = h;
+                for (let t = 0; t < 64; t++) {
+                    const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+                    const ch = (e & f) ^ (~e & g);
+                    const t1 = (hh + S1 + ch + K[t] + w[t]) | 0;
+                    const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+                    const maj = (a & b) ^ (a & c) ^ (b & c);
+                    const t2 = (S0 + maj) | 0;
+                    hh = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+                }
+                h[0] = (h[0] + a) | 0; h[1] = (h[1] + b) | 0; h[2] = (h[2] + c) | 0; h[3] = (h[3] + d) | 0;
+                h[4] = (h[4] + e) | 0; h[5] = (h[5] + f) | 0; h[6] = (h[6] + g) | 0; h[7] = (h[7] + hh) | 0;
+            }
+            return h.map(x => (x >>> 0).toString(16).padStart(8, '0')).join('');
+        }
+
+        // ---- Đọc cột theo từ khóa (đã sửa lỗi nhầm "SĐT" với "SĐT Zalo") ----
+        const SIDE_COLS = ['zalo', 'facebook', 'instagram', 'maps', 'drive'];
+        function normKey(k) { return String(k).normalize('NFC').toLowerCase().trim(); }
+        function findKey(row, keyword, strict) {
+            if (!row) return null;
+            const kw = normKey(keyword);
+            const keys = Object.keys(row).filter(k => k.charAt(0) !== '_');
+            const exact = keys.find(k => normKey(k) === kw);
+            if (exact) return exact;
+            const matches = keys.filter(k => normKey(k).includes(kw));
+            if (!matches.length) return null;
+            const isSide = k => SIDE_COLS.some(s => normKey(k).includes(s) && !kw.includes(s));
+            const primary = matches.filter(k => !isSide(k));
+            if (primary.length) return primary[0];
+            return strict ? null : matches[0];
+        }
+        function findVal(row, keyword, strict) { const key = findKey(row, keyword, strict); return key ? row[key] : ''; }
+        function setVal(row, keyword, value, fallbackKey, strict) { row[findKey(row, keyword, strict) || fallbackKey] = value; }
+        function getPhone(row) { return (findVal(row, 'sđt', true) || findVal(row, 'điện thoại', true) || row['SĐT'] || '').toString(); }
+
+        // ---- Số tiền (giữ dấu âm: khách trả dư không bị đọc thành nợ) ----
+        function parseNum(val) {
+            if (val === undefined || val === null || val === '') return 0;
+            if (typeof val === 'number') return isFinite(val) ? Math.round(val) : 0;
+            const s = String(val).trim();
+            const neg = /^[\s(]*[-−–]/.test(s);
+            const n = parseInt(s.replace(/\D/g, ''), 10) || 0;
+            return neg ? -n : n;
+        }
+        function formatMoney(num) { return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(parseNum(num)); }
+        function formatInputMoney(num) { let n = parseNum(num); return n === 0 ? '' : new Intl.NumberFormat('vi-VN').format(n); }
+
+        function moneyOf(row) {
+            const gia = parseNum(findVal(row, 'giá'));
+            const phi = parseNum(findVal(row, 'phí'));
+            const coc = parseNum(findVal(row, 'cọc'));
+            const tt = Math.max(0, parseNum(findVal(row, 'thanh toán thêm')));
+            const tong = gia + phi;
+            const clKey = findKey(row, 'còn lại');
+            // Nếu Sheet không có cột "Còn lại" (hoặc ô trống) thì tự tính
+            const conLaiRaw = (clKey === null || row[clKey] === '' || row[clKey] == null) ? (tong - coc - tt) : parseNum(row[clKey]);
+            const pays = Math.min(paysSumOf(row), Math.max(0, coc));   // các khoản trả dần đã cộng vào cột Cọc
+            const settled = conLaiRaw <= 0 && tong > 0;
+            return {
+                gia, phi, coc, tt, tong,
+                cocOrig: Math.max(0, coc - pays),   // tiền cọc ban đầu (không tính các đợt trả thêm)
+                extra: tt + pays,                    // tổng các khoản trả thêm
+                conLai: Math.max(0, conLaiRaw),
+                du: Math.max(0, -conLaiRaw),         // khách trả dư
+                settled,
+                paid: settled ? tong : (coc + tt)
+            };
+        }
+
+        // ---- Ngày tháng ----
+        function parseDateCustom(str) {
+            if (!str) return null; str = str.toString().trim();
+            let d = null;
+            if (/^\d{4}-\d{1,2}-\d{1,2}/.test(str)) { const parts = str.split('T')[0].split(' ')[0].split('-'); d = new Date(parts[0], parts[1] - 1, parts[2]); }
+            else if (/^\d{1,2}\/\d{1,2}\/\d{4}/.test(str)) { const parts = str.split(' ')[0].split('/'); d = new Date(parts[2], parts[1] - 1, parts[0]); }
+            else d = new Date(str);
+            return (d && !isNaN(d.getTime())) ? d : null;
+        }
+
+        // ---- Dữ liệu ẩn lưu trong cột Ghi chú: ngày ghi nhận doanh thu + lịch sử trả dần ----
+        // Dạng:  #CTF{rev=2026-11-29;pay=2026-11-05:500000,2026-11-20:300000}#
+        // (Google Sheet không có cột riêng cho 2 thông tin này nên được cất kèm trong Ghi chú, app tự ẩn đi khi hiển thị)
+        const ISO_RE = /^\d{4}-\d{2}-\d{2}$/;
+        function parseMeta(rawNote) {
+            const meta = { rev: '', pays: [] };
+            const m = /#CTF\{([^}]*)\}#/.exec(String(rawNote || ''));
+            if (!m) return meta;
+            m[1].split(';').forEach(part => {
+                const i = part.indexOf('=');
+                if (i < 0) return;
+                const k = part.slice(0, i).trim(), v = part.slice(i + 1).trim();
+                if (k === 'rev' && ISO_RE.test(v)) meta.rev = v;
+                if (k === 'pay') v.split(',').forEach(x => {
+                    const pr = x.split(':'); const amt = parseInt(pr[1], 10);
+                    if (ISO_RE.test(pr[0]) && amt > 0) meta.pays.push({ d: pr[0], amt });
+                });
+            });
+            return meta;
+        }
+        function stripMeta(rawNote) { return String(rawNote || '').replace(/\s*#CTF\{[^}]*\}#/g, '').replace(/\s+$/, ''); }
+        function serializeMeta(meta) {
+            const parts = [];
+            if (meta && meta.rev) parts.push('rev=' + meta.rev);
+            if (meta && meta.pays && meta.pays.length) parts.push('pay=' + meta.pays.map(p => p.d + ':' + p.amt).join(','));
+            return parts.length ? '#CTF{' + parts.join(';') + '}#' : '';
+        }
+        function composeNote(clean, meta) {
+            const tag = serializeMeta(meta);
+            clean = String(clean || '').replace(/\s+$/, '');
+            return tag ? (clean ? clean + '\n' + tag : tag) : clean;
+        }
+        function getMeta(row) { return row._meta || (row._meta = parseMeta(findVal(row, 'ghi chú'))); }
+        function getNote(row) { return stripMeta(findVal(row, 'ghi chú')); }
+        function paysSumOf(row) { return getMeta(row).pays.reduce((s, p) => s + p.amt, 0); }
+        function getRevDate(row) { const m = getMeta(row); return m.rev ? parseDateCustom(m.rev) : null; }
+        // Ngày dùng để tính BÁO CÁO TÀI CHÍNH: ngày ghi nhận doanh thu (nếu có), mặc định là ngày chụp đầu
+        function getStatDate(row) { return getRevDate(row) || row._dateObj; }
+        function getLastShootDate(row) { return row._dateObj2 || row._dateObj; }
+
+        // Lịch 2 ngày có thể có giờ riêng từng ngày: "Sáng 7h | Chiều 13h" (1 giờ duy nhất = áp dụng cho cả 2 ngày)
+        function timeForDayIdx(row, idx) {
+            const parts = String(findVal(row, 'thời gian') || '').split('|').map(s => s.trim());
+            const p = parts[idx];
+            return (p !== undefined && p !== '') ? p : (parts[0] || '');
+        }
+        function timeOnDate(row, d) {
+            const idx = (row._dateObj2 && d && isSameDate(d, row._dateObj2) && !(row._dateObj && isSameDate(d, row._dateObj))) ? 1 : 0;
+            return timeForDayIdx(row, idx);
+        }
+
+        // ---- Gộp lịch: cùng khách + 2 ngày liền nhau ----
+        function sameCustomer(a, b) {
+            const na = normalizeStr(a['Khách hàng'] || findVal(a, 'khách')).trim();
+            const nb = normalizeStr(b['Khách hàng'] || findVal(b, 'khách')).trim();
+            if (na && na === nb) return true;
+            const pa = getPhone(a).replace(/\D/g, ''), pb = getPhone(b).replace(/\D/g, '');
+            return pa.length >= 9 && pa === pb;
+        }
+        function dayDiff(a, b) {
+            return Math.round((Date.UTC(b.getFullYear(), b.getMonth(), b.getDate()) - Date.UTC(a.getFullYear(), a.getMonth(), a.getDate())) / 86400000);
+        }
+        function findMergeCandidates(row) {
+            if (!row || !row._dateObj || row._dateObj2) return [];
+            return allValidData.filter(r => String(r._rowIndex) !== String(row._rowIndex) && r._dateObj && !r._dateObj2 &&
+                sameCustomer(row, r) && Math.abs(dayDiff(row._dateObj, r._dateObj)) === 1);
+        }
+
+        function applyRowDates(r) {
+            const raw = String(r['Ngày chụp'] || findVal(r, 'ngày') || '');
+            const parts = raw.split('|').map(s => s.trim()).filter(Boolean);
+            r._dateObj = parts[0] ? parseDateCustom(parts[0]) : null;
+            r._dateObj2 = parts[1] ? parseDateCustom(parts[1]) : null;
+            r._meta = parseMeta(findVal(r, 'ghi chú'));
+        }
+        function prepareData(data) {
+            const valid = (Array.isArray(data) ? data : []).filter(r => r && (r['Khách hàng'] || findVal(r, 'khách')));
+            valid.forEach(applyRowDates);
+            valid.sort((a, b) => {
+                if (!a._dateObj && !b._dateObj) return 0;
+                if (!a._dateObj) return 1;
+                if (!b._dateObj) return -1;
+                return a._dateObj - b._dateObj;
+            });
+            return valid;
+        }
+        function slimData(arr) {
+            return arr.map(r => { const o = {}; Object.keys(r).forEach(k => { if (k.charAt(0) !== '_' || k === '_rowIndex') o[k] = r[k]; }); return o; });
+        }
+        function saveCache(arr) { try { localStorage.setItem('chutoanFotoCache', JSON.stringify(slimData(arr))); } catch (e) {} }
+        function snapshotData() { return JSON.stringify(slimData(allValidData)); }
+        function restoreSnapshot(snap) {
+            try { allValidData = prepareData(JSON.parse(snap)); saveCache(allValidData); renderUI(allValidData); } catch (e) { console.error(e); }
+        }
+
+        // Payload EDIT_ROW đầy đủ từ 1 dòng (giữ nguyên cả ngày chụp thứ 2 và dữ liệu ẩn)
+        function buildPayloadFromRow(item) {
+            const m = moneyOf(item);
+            const dates = [item._dateObj, item._dateObj2].filter(Boolean).map(dateToISO).join(' | ');
+            return {
+                action: "EDIT_ROW",
+                rowIndex: item._rowIndex,
+                ngayChup: dates || (findVal(item, 'ngày') || ''),
+                thoiGian: findVal(item, 'thời gian'),
+                khachHang: item['Khách hàng'] || findVal(item, 'khách') || '',
+                linkFacebook: findVal(item, 'facebook') || item['Link Facebook'] || '',
+                zalo: findVal(item, 'zalo') || item['SĐT Zalo'] || '',
+                instagram: findVal(item, 'instagram') || item['Link Instagram'] || '',
+                noiDung: findVal(item, 'nội dung') || 'Khác',
+                diaDiem: findVal(item, 'địa điểm'),
+                linkMaps: findVal(item, 'maps') || item['Link Maps'] || '',
+                linkDrive: findVal(item, 'drive') || item['Link Drive'] || '',
+                giaGoi: m.gia,
+                phiDiLai: m.phi,
+                coc: m.coc,
+                ghiChu: composeNote(getNote(item), getMeta(item)),
+                sdt: getPhone(item)
+            };
+        }
+
+        // ======== ĐỒNG BỘ GOOGLE SHEET CÓ XÁC NHẬN (thay cho gửi "mù" no-cors) ========
+        function setSyncBadge(state, text) {
+            const el = document.getElementById('syncBadge');
+            if (!el) return;
+            clearTimeout(syncBadgeTimer);
+            el.className = 'sync-badge show ' + state;
+            el.innerText = text;
+            if (state !== 'busy') syncBadgeTimer = setTimeout(() => el.classList.remove('show'), state === 'error' ? 7000 : 2200);
+        }
+        async function fetchSheetData() {
+            const res = await fetch(API_URL);
+            const data = await res.json();
+            if (!Array.isArray(data)) throw new Error('Dữ liệu không hợp lệ');
+            return data;
+        }
+        function sameName(r, name) {
+            return normalizeStr(r['Khách hàng'] || findVal(r, 'khách')).trim() === normalizeStr(name).trim();
+        }
+        function rowByIndex(list, rowIndex) { return list.find(r => String(r._rowIndex) === String(rowIndex)); }
+
+        // Gửi 1 thay đổi lên Sheet, sau đó tải lại để XÁC NHẬN Sheet đã ghi nhận.
+        // Mất mạng  -> hoàn tác thay đổi trên màn hình.
+        // Không thấy thay đổi sau ~7s -> tải lại dữ liệu thật từ Sheet và cảnh báo.
+        async function pushChange(payload, verifyFn, snapshot) {
+            syncBusy++;
+            setSyncBadge('busy', '⏳ Đang đồng bộ với Google Sheet...');
+            try {
+                try {
+                    await fetch(API_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+                } catch (netErr) {
+                    if (snapshot) restoreSnapshot(snapshot);
+                    setSyncBadge('error', '⚠️ Mất kết nối — chưa lưu được, đã hoàn tác thay đổi');
+                    showToast('Mất kết nối: thay đổi CHƯA được lưu. Hãy thử lại khi có mạng.');
+                    return false;
+                }
+                let verified = false, lastData = null;
+                for (let i = 0; i < 4 && !verified; i++) {
+                    await sleep(i === 0 ? 1200 : 1800);
+                    try {
+                        lastData = await fetchSheetData();
+                        if (!verifyFn || verifyFn(prepareData(lastData))) verified = true;
+                    } catch (e) { /* thử lại */ }
+                }
+                if (lastData) {
+                    try { localStorage.setItem('chutoanFotoCache', JSON.stringify(lastData)); } catch (e) {}
+                    renderUI(lastData);
+                }
+                if (verified) {
+                    setSyncBadge('ok', '✅ Đã đồng bộ lên Google Sheet');
+                } else if (lastData) {
+                    setSyncBadge('error', '⚠️ Sheet chưa ghi nhận thay đổi — đã tải lại dữ liệu thật');
+                    showToast('Sheet chưa ghi nhận thay đổi. Hãy bấm Làm Mới và kiểm tra trước khi thao tác lại để tránh bị trùng.');
+                } else {
+                    setSyncBadge('error', '⚠️ Chưa xác nhận được với Google Sheet');
+                }
+                return verified;
+            } finally {
+                syncBusy--;
+            }
+        }
+        function guardSyncBusy() {
+            if (syncBusy > 0) { showToast('Đang đồng bộ với Google Sheet, vui lòng đợi vài giây rồi thử lại.'); return true; }
+            return false;
+        }
+
+
         // ======== HỆ THỐNG LỌC KẾT HỢP (TÌM KIẾM + QUICK FILTER PILLS) ========
         function setQuickFilter(filterType) {
             currentQuickFilter = filterType;
@@ -1340,8 +1761,8 @@
             let cUpcoming = 0, cDebt = 0, cNoDrive = 0;
 
             allValidData.forEach(row => {
-                let dObj = row._dateObj;
-                let conLai = parseNum(findVal(row, 'còn lại'));
+                let dObj = getLastShootDate(row);
+                let conLai = moneyOf(row).conLai;
                 let driveVal = (findVal(row, 'drive') || row['Link Drive'] || '').toString().trim();
 
                 if (dObj && dObj >= today0) cUpcoming++;
@@ -1390,7 +1811,7 @@
                                 db.style.display = dbHasVisible ? 'block' : 'none';
                                 if (dbHasVisible) {
                                     db.querySelectorAll('.session-divider').forEach(sd => {
-                                        let scIdMatch = sd.getAttribute('onclick').match(/'([^']+)'/);
+                                        let scIdMatch = [null, sd.getAttribute('data-sc')];
                                         if(scIdMatch && scIdMatch[1]) {
                                             let scId = scIdMatch[1];
                                             let sc = document.getElementById(scId);
@@ -1454,17 +1875,17 @@
             }
 
             let directConflicts = sameDayBookings.filter(r => {
-                let s = getSessionCategory(findVal(r, 'thời gian'));
+                let s = getSessionCategory(timeOnDate(r, targetDate));
                 return s === targetSession || s === 'Chụp 2 Buổi' || targetSession === 'Chụp 2 Buổi';
             });
 
             let dateDisp = formatDateDisplay(targetDate);
             if (directConflicts.length > 0) {
-                let names = directConflicts.map(r => `${r['Khách hàng'] || findVal(r, 'khách')} (${findVal(r, 'thời gian') || 'Cả ngày'} - ${findVal(r, 'nội dung') || 'Gói chụp'})`).join(', ');
+                let names = directConflicts.map(r => esc(`${r['Khách hàng'] || findVal(r, 'khách')} (${findVal(r, 'thời gian') || 'Cả ngày'} - ${findVal(r, 'nội dung') || 'Gói chụp'})`)).join(', ');
                 box.innerHTML = `⚠️ <b>CẢNH BÁO TRÙNG BUỔI CHỤP (${dateDisp}):</b><br>Đã có lịch của khách: <b>${names}</b>. Hãy kiểm tra kỹ giờ và sắp xếp thợ máy!`;
                 box.classList.add('show');
             } else {
-                let otherNames = sameDayBookings.map(r => `${r['Khách hàng'] || findVal(r, 'khách')} (${findVal(r, 'thời gian') || 'Cả ngày'})`).join(', ');
+                let otherNames = sameDayBookings.map(r => esc(`${r['Khách hàng'] || findVal(r, 'khách')} (${findVal(r, 'thời gian') || 'Cả ngày'})`)).join(', ');
                 box.innerHTML = `ℹ️ <b>Lưu ý ngày ${dateDisp}:</b> Trong ngày này cũng có lịch khác buổi của khách: <b>${otherNames}</b>.`;
                 box.classList.add('show');
             }
@@ -1526,25 +1947,23 @@
             return String(str).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
         }
 
-        function buildVEventBlock(item) {
+        function buildVEventBlock(item, shootDate, partLabel, dayIdx) {
             let clientName = (item['Khách hàng'] || findVal(item, 'khách') || 'Khách hàng').toString().trim();
             let pkg = (findVal(item, 'nội dung') || 'Gói Chụp').toString().trim();
-            let timeStr = (findVal(item, 'thời gian') || 'Cả ngày').toString().trim();
+            let timeStr = (timeForDayIdx(item, dayIdx || 0) || 'Cả ngày').toString().trim();
             let location = (findVal(item, 'địa điểm') || 'Chưa rõ địa điểm').toString().trim();
             let mapsVal = (findVal(item, 'maps') || item['Link Maps'] || '').toString().trim();
-            let sdt = (findVal(item, 'sđt') || findVal(item, 'điện thoại') || item['SĐT'] || '').toString().trim();
-            let note = (findVal(item, 'ghi chú') || '').toString().trim();
+            let sdt = getPhone(item).trim();
+            let note = getNote(item).trim();
 
-            let gia = parseNum(findVal(item, 'giá'));
-            let phi = parseNum(findVal(item, 'phí'));
-            let conLai = parseNum(findVal(item, 'còn lại'));
+            let mo = moneyOf(item);
 
-            let { startDt, endDt } = extractShootStartEnd(item._dateObj, timeStr);
+            let { startDt, endDt } = extractShootStartEnd(shootDate || item._dateObj, timeStr);
             let dtStartStr = formatICSLocalTime(startDt);
             let dtEndStr = formatICSLocalTime(endDt);
             let nowStr = formatICSLocalTime(new Date());
 
-            let summary = `📸 Lịch chụp: ${clientName} (${pkg})`;
+            let summary = `📸 Lịch chụp: ${clientName} (${pkg})${partLabel || ''}`;
             let locFull = mapsVal ? `${location} (${mapsVal})` : location;
             let descLines = [
                 `Khách hàng: ${clientName}`,
@@ -1553,13 +1972,13 @@
                 `Địa điểm: ${location}`
             ];
             if (sdt) descLines.push(`SĐT: ${sdt}`);
-            descLines.push(`Tổng tiền: ${formatMoney(gia + phi)} (${conLai > 0 ? 'Còn nợ: ' + formatMoney(conLai) : 'Đã tất toán'})`);
+            descLines.push(`Tổng tiền: ${formatMoney(mo.tong)} (${mo.conLai > 0 ? 'Còn nợ: ' + formatMoney(mo.conLai) : 'Đã tất toán'})`);
             if (mapsVal) descLines.push(`Google Maps: ${mapsVal}`);
             if (note) descLines.push(`Ghi chú: ${note}`);
 
             return [
                 'BEGIN:VEVENT',
-                `UID:chutoanfoto-${item._rowIndex || Date.now()}-${dtStartStr}@chutoanfoto.vn`,
+                `UID:chutoanfoto-${safeId(item._rowIndex || Date.now())}-${dtStartStr}@chutoanfoto.vn`,
                 `DTSTAMP:${nowStr}`,
                 `DTSTART:${dtStartStr}`,
                 `DTEND:${dtEndStr}`,
@@ -1585,6 +2004,28 @@
             ].join('\r\n');
         }
 
+        // Lịch chụp 2 ngày -> tạo đủ 2 sự kiện (trước đây chỉ tạo ngày đầu)
+        function buildAllVEventsForBooking(item, minDate) {
+            let dates = [item._dateObj, item._dateObj2].filter(d => d && (!minDate || d >= minDate));
+            let total = [item._dateObj, item._dateObj2].filter(Boolean).length;
+            return dates.map(d => {
+                let idx = [item._dateObj, item._dateObj2].filter(Boolean).indexOf(d) + 1;
+                return buildVEventBlock(item, d, total > 1 ? ` – ngày ${idx}/${total}` : '', idx - 1);
+            }).join('\r\n');
+        }
+
+        function wrapICSCalendar(eventsBlocks) {
+            return [
+                'BEGIN:VCALENDAR',
+                'VERSION:2.0',
+                'PRODID:-//ChuToan Foto//Booking Reminder//VI',
+                'CALSCALE:GREGORIAN',
+                'METHOD:PUBLISH',
+                eventsBlocks,
+                'END:VCALENDAR'
+            ].join('\r\n');
+        }
+
         function triggerICSDownload(icsContent, filename) {
             const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
             const url = URL.createObjectURL(blob);
@@ -1600,43 +2041,30 @@
         function addBookingToAppleCalendar(rowIndex) {
             const item = allValidData.find(r => String(r._rowIndex) === String(rowIndex));
             if (!item) return;
-            const icsContent = [
-                'BEGIN:VCALENDAR',
-                'VERSION:2.0',
-                'PRODID:-//ChuToan Foto//Booking Reminder//VI',
-                'CALSCALE:GREGORIAN',
-                'METHOD:PUBLISH',
-                buildVEventBlock(item),
-                'END:VCALENDAR'
-            ].join('\r\n');
+            const events = buildAllVEventsForBooking(item);
+            if (!events) { showToast('Lịch này chưa có ngày chụp hợp lệ để thêm nhắc hẹn.'); return; }
 
             let rawName = (item['Khách hàng'] || findVal(item, 'khách') || 'lich-chup').toString();
             let cleanName = normalizeStr(rawName).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-            triggerICSDownload(icsContent, `Lich-Chup-${cleanName || 'ChuToanFoto'}.ics`);
+            triggerICSDownload(wrapICSCalendar(events), `Lich-Chup-${cleanName || 'ChuToanFoto'}.ics`);
             showToast('Đang mở App Lịch để thêm nhắc hẹn...');
         }
 
         function syncAllUpcomingToCalendar() {
             let today0 = new Date();
             today0.setHours(0, 0, 0, 0);
-            let upcomingList = allValidData.filter(r => r._dateObj && r._dateObj >= today0);
-            if (upcomingList.length === 0) {
+            let blocks = [];
+            allValidData.forEach(item => {
+                let ev = buildAllVEventsForBooking(item, today0);
+                if (ev) blocks.push(ev);
+            });
+            if (blocks.length === 0) {
                 showToast('Không có lịch chụp sắp tới nào để đồng bộ.');
                 return;
             }
-            let eventsBlocks = upcomingList.map(item => buildVEventBlock(item)).join('\r\n');
-            const icsContent = [
-                'BEGIN:VCALENDAR',
-                'VERSION:2.0',
-                'PRODID:-//ChuToan Foto//Booking Reminder//VI',
-                'CALSCALE:GREGORIAN',
-                'METHOD:PUBLISH',
-                eventsBlocks,
-                'END:VCALENDAR'
-            ].join('\r\n');
-
-            triggerICSDownload(icsContent, `Tat-Ca-Lich-Chup-ChuToanFoto.ics`);
-            showToast(`Đang chuyển ${upcomingList.length} lịch chụp sang App Lịch...`);
+            const count = (blocks.join('\r\n').match(/BEGIN:VEVENT/g) || []).length;
+            triggerICSDownload(wrapICSCalendar(blocks.join('\r\n')), `Tat-Ca-Lich-Chup-ChuToanFoto.ics`);
+            showToast(`Đang chuyển ${count} buổi chụp sang App Lịch...`);
         }
 
         function checkAndRenderUpcomingBanner() {
@@ -1656,54 +2084,35 @@
                 return;
             }
 
+            const itemHTML = (row, badgeClass, badgeText, dayD) => {
+                let name = esc(row['Khách hàng'] || findVal(row, 'khách') || 'Khách hàng');
+                let pkg = esc(findVal(row, 'nội dung') || 'Gói chụp');
+                let time = esc(timeOnDate(row, dayD) || 'Cả ngày');
+                let loc = esc(findVal(row, 'địa điểm') || '--');
+                let rIdx = safeId(row['_rowIndex']);
+                return `
+                    <div class="upcoming-item" onclick="scrollToCard('${rIdx}')">
+                        <div style="min-width:0; flex:1;">
+                            <div style="font-size:14px; font-weight:800; color:var(--text-main); margin-bottom:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                                <span class="upcoming-badge ${badgeClass}">${badgeText}</span>${name}
+                            </div>
+                            <div style="font-size:12px; font-weight:600; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                                ${time} • ${pkg} • ${loc}
+                            </div>
+                        </div>
+                        <button type="button" class="upcoming-cal-btn" onclick="event.stopPropagation(); addBookingToAppleCalendar('${rIdx}')">${ICON_BELL} Hẹn Lịch</button>
+                    </div>
+                `;
+            };
+
             let html = `
                 <div class="upcoming-banner-header">
                     <div class="upcoming-banner-title">${ICON_BELL} NHẮC LỊCH CHỤP SẮP TỚI</div>
                     <button type="button" class="upcoming-sync-all-btn" onclick="syncAllUpcomingToCalendar()">+ Đồng bộ tất cả vào App Lịch</button>
                 </div>
             `;
-
-            todayShoots.forEach(row => {
-                let name = (row['Khách hàng'] || findVal(row, 'khách') || 'Khách hàng').toString();
-                let pkg = findVal(row, 'nội dung') || 'Gói chụp';
-                let time = findVal(row, 'thời gian') || 'Cả ngày';
-                let loc = findVal(row, 'địa điểm') || '--';
-                let rIdx = row['_rowIndex'];
-                html += `
-                    <div class="upcoming-item" onclick="scrollToCard('${rIdx}')">
-                        <div style="min-width:0; flex:1;">
-                            <div style="font-size:14px; font-weight:800; color:var(--text-main); margin-bottom:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
-                                <span class="upcoming-badge today">HÔM NAY</span>${name}
-                            </div>
-                            <div style="font-size:12px; font-weight:600; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
-                                ${time} • ${pkg} • ${loc}
-                            </div>
-                        </div>
-                        <button type="button" class="upcoming-cal-btn" onclick="event.stopPropagation(); addBookingToAppleCalendar('${rIdx}')">${ICON_BELL} Hẹn Lịch</button>
-                    </div>
-                `;
-            });
-
-            tomorrowShoots.forEach(row => {
-                let name = (row['Khách hàng'] || findVal(row, 'khách') || 'Khách hàng').toString();
-                let pkg = findVal(row, 'nội dung') || 'Gói chụp';
-                let time = findVal(row, 'thời gian') || 'Cả ngày';
-                let loc = findVal(row, 'địa điểm') || '--';
-                let rIdx = row['_rowIndex'];
-                html += `
-                    <div class="upcoming-item" onclick="scrollToCard('${rIdx}')">
-                        <div style="min-width:0; flex:1;">
-                            <div style="font-size:14px; font-weight:800; color:var(--text-main); margin-bottom:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
-                                <span class="upcoming-badge tomorrow">NGÀY MAI</span>${name}
-                            </div>
-                            <div style="font-size:12px; font-weight:600; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
-                                ${time} • ${pkg} • ${loc}
-                            </div>
-                        </div>
-                        <button type="button" class="upcoming-cal-btn" onclick="event.stopPropagation(); addBookingToAppleCalendar('${rIdx}')">${ICON_BELL} Hẹn Lịch</button>
-                    </div>
-                `;
-            });
+            todayShoots.forEach(row => { html += itemHTML(row, 'today', 'HÔM NAY', today0); });
+            tomorrowShoots.forEach(row => { html += itemHTML(row, 'tomorrow', 'NGÀY MAI', tomorrow0); });
 
             banner.innerHTML = html;
             banner.classList.add('show');
@@ -1825,20 +2234,20 @@
             const isDark = currentReceiptTheme === 'dark';
 
             const clientName = (item['Khách hàng'] || findVal(item, 'khách') || 'Khách hàng').toString().trim();
-            const sdt = (findVal(item, 'sđt') || findVal(item, 'điện thoại') || item['SĐT'] || '').toString().trim();
+            const sdt = getPhone(item).trim();
             const pkg = (findVal(item, 'nội dung') || 'Gói Chụp').toString().trim();
-            const dateStr = item._dateObj ? formatDateDisplay(item._dateObj) : (findVal(item, 'ngày') || '--');
+            const dateStr = item._dateObj
+                ? (item._dateObj2 ? formatDateDisplay(item._dateObj) + ' & ' + formatDateDisplay(item._dateObj2) : formatDateDisplay(item._dateObj))
+                : (findVal(item, 'ngày') || '--');
             const timeStr = (findVal(item, 'thời gian') || 'Cả ngày').toString().trim();
             const location = (findVal(item, 'địa điểm') || 'Đang cập nhật').toString().trim();
-            const note = (findVal(item, 'ghi chú') || '').toString().trim();
+            const note = getNote(item).trim();
 
-            const gia = parseNum(findVal(item, 'giá'));
-            const phi = parseNum(findVal(item, 'phí'));
-            const coc = parseNum(findVal(item, 'cọc'));
-            const tt = parseNum(findVal(item, 'thanh toán thêm')) || 0;
-            const conLai = parseNum(findVal(item, 'còn lại'));
-            const tongCong = gia + phi;
-            const daThanhToan = conLai <= 0 && tongCong > 0 ? tongCong : (coc + tt);
+            const mo = moneyOf(item);
+            const gia = mo.gia, phi = mo.phi, coc = mo.coc, tt = mo.tt;
+            const conLai = mo.conLai;
+            const tongCong = mo.tong;
+            const daThanhToan = mo.paid;
 
             const canvas = document.createElement('canvas');
             const ctx = canvas.getContext('2d');
@@ -2225,43 +2634,49 @@ function isRowHasDate(row, targetDate) {
             openModal(isoDate);
         }
 
+        function cleanPhoneOf(v) {
+            let p = String(v || '').replace(/[^\d+]/g, '');
+            if (p.length === 9 && !p.startsWith('0')) p = '0' + p;
+            if (p.startsWith('84') && p.length === 11) p = '0' + p.slice(2);
+            if (p.startsWith('+84') && p.length === 12) p = '0' + p.slice(3);
+            return p;
+        }
+
         function buildCardHTML(row, idPrefix = 'expanded') {
-            let gia = parseNum(findVal(row, 'giá'));
-            let phi = parseNum(findVal(row, 'phí'));
-            let coc = parseNum(findVal(row, 'cọc'));
-            let tt = parseNum(findVal(row, 'thanh toán thêm')) || 0;
-            let conLai = parseNum(findVal(row, 'còn lại'));
-            let rowIndex = row['_rowIndex'];
-            
-            let mapsVal = findVal(row, 'maps') || row['Link Maps'] || '';
-            let driveVal = (findVal(row, 'drive') || row['Link Drive'] || '').toString().trim();
-            let fbVal = findVal(row, 'facebook') || row['Link Facebook'] || '';
+            const mo = moneyOf(row);
+            const meta = getMeta(row);
+            const rowIndex = safeId(row['_rowIndex']);
+
+            let mapsVal = safeUrl(findVal(row, 'maps') || row['Link Maps'] || '');
+            let driveRaw = (findVal(row, 'drive') || row['Link Drive'] || '').toString().trim();
+            let driveVal = safeUrl(driveRaw);
+            let fbRaw = (findVal(row, 'facebook') || row['Link Facebook'] || '').toString();
+            let fbVal = safeUrl(fbRaw);
             let zaloVal = findVal(row, 'zalo') || row['SĐT Zalo'] || '';
-            let igVal = findVal(row, 'instagram') || findVal(row, 'ig') || row['Link Instagram'] || '';
-            
-            let sdtVal = (findVal(row, 'sđt') || findVal(row, 'điện thoại') || row['SĐT'] || '').toString();
-            let noteVal = findVal(row, 'ghi chú');
+            let igVal = safeUrl(findVal(row, 'instagram') || row['Link Instagram'] || '');
+
+            let sdtVal = getPhone(row);
+            let noteVal = getNote(row);
             let rawClientName = (row['Khách hàng'] || findVal(row, 'khách') || '').toString();
 
-            let searchString = normalizeStr(rawClientName + ' ' + sdtVal + ' ' + fbVal).replace(/['"]/g, '');
-            let safeClientName = rawClientName.replace(/['"]/g, '');
+            let searchString = normalizeStr(rawClientName + ' ' + sdtVal + ' ' + fbRaw);
 
-            // Tính toán trạng thái Hậu kỳ & Đếm ngược ngày chụp
+            // Trạng thái Hậu kỳ & đếm ngược: lịch 2 ngày thì tính theo ngày chụp CUỐI
             let today0 = new Date();
             today0.setHours(0, 0, 0, 0);
-            let dObj = row._dateObj;
+            let dObj = getLastShootDate(row);
             let diffDays = dObj ? Math.round((dObj.getTime() - today0.getTime()) / 86400000) : null;
 
             let isUpcomingAttr = (diffDays !== null && diffDays >= 0) ? '1' : '0';
-            let isDebtAttr = (conLai > 0) ? '1' : '0';
-            let isNoDriveAttr = (diffDays !== null && diffDays < 0 && !driveVal) ? '1' : '0';
+            let isDebtAttr = (mo.conLai > 0) ? '1' : '0';
+            let isNoDriveAttr = (diffDays !== null && diffDays < 0 && !driveRaw) ? '1' : '0';
 
             let statusPillHTML = '';
             if (diffDays !== null && diffDays >= 0) {
                 statusPillHTML = `<span class="status-pill waiting">🟡 Chờ chụp</span>`;
-            } else if (!driveVal) {
+            } else if (!driveRaw) {
                 statusPillHTML = `<span class="status-pill editing">🟣 Chờ trả Drive</span>`;
-            } else if (conLai > 0) {
+            } else if (mo.conLai > 0) {
                 statusPillHTML = `<span class="status-pill unpaid">🟠 Đã trả file • Chờ TT</span>`;
             } else {
                 statusPillHTML = `<span class="status-pill done">🟢 Hoàn tất</span>`;
@@ -2274,78 +2689,116 @@ function isRowHasDate(row, targetDate) {
                 countdownHTML = `<span class="countdown-pill urgent">⏳ Ngày mai</span>`;
             } else if (diffDays !== null && diffDays > 1 && diffDays <= 30) {
                 countdownHTML = `<span class="countdown-pill">🗓️ Còn ${diffDays} ngày</span>`;
-            } else if (diffDays !== null && diffDays < 0 && (!driveVal || conLai > 0)) {
+            } else if (diffDays !== null && diffDays < 0 && (!driveRaw || mo.conLai > 0)) {
                 countdownHTML = `<span class="countdown-pill">Đã qua ${Math.abs(diffDays)} ngày</span>`;
             }
 
-            let socialLinks = '';
-            if (fbVal) socialLinks += `<a href="${fbVal}" target="_blank" class="social-icon" onclick="event.stopPropagation()">${FB_ICON}</a>`;
-            if (zaloVal) {
-                let zPhone = String(zaloVal).replace(/\D/g, '');
-                if (zPhone.length === 9 && !zPhone.startsWith('0')) zPhone = '0' + zPhone; 
-                if (zPhone.startsWith('84') && zPhone.length === 11) zPhone = '0' + zPhone.slice(2);
-                socialLinks += `<a href="https://zalo.me/${zPhone}" target="_blank" class="social-icon" onclick="event.stopPropagation()">${ZALO_ICON}</a>`;
+            // Nhãn doanh thu đã chuyển sang tháng khác
+            let revPillHTML = '';
+            const revD = getRevDate(row);
+            if (revD && !(row._dateObj && isSameDate(revD, row._dateObj))) {
+                revPillHTML = `<span class="rev-pill">💰 DT tính: ${("0" + (revD.getMonth() + 1)).slice(-2)}/${revD.getFullYear()}</span>`;
             }
-            if (igVal) socialLinks += `<a href="${igVal}" target="_blank" class="social-icon" onclick="event.stopPropagation()">${IG_ICON}</a>`;
+
+            // Gợi ý gộp: cùng khách, có lịch ở ngày liền kề
+            const mergeCands = findMergeCandidates(row);
+            let mergePillHTML = '', mergeBtnHTML = '';
+            if (mergeCands.length > 0) {
+                mergePillHTML = `<span class="rev-pill">🔗 Có lịch liền kề</span>`;
+                const lbl = mergeCands.length === 1
+                    ? `GỘP VỚI LỊCH NGÀY ${formatDateDisplay(mergeCands[0]._dateObj).slice(0, 5)} (CÙNG KHÁCH)`
+                    : `GỘP VỚI LỊCH LIỀN KỀ (CÙNG KHÁCH)`;
+                mergeBtnHTML = `<button type="button" class="btn-rev btn-merge" onclick="event.stopPropagation(); requireSecurity('merge', '${rowIndex}')">🔗 ${lbl}</button>`;
+            }
+
+            let socialLinks = '';
+            if (fbVal) socialLinks += `<a href="${esc(fbVal)}" target="_blank" rel="noopener noreferrer" class="social-icon" onclick="event.stopPropagation()">${FB_ICON}</a>`;
+            if (zaloVal) {
+                let zPhone = cleanPhoneOf(zaloVal);
+                if (zPhone) socialLinks += `<a href="https://zalo.me/${esc(zPhone)}" target="_blank" rel="noopener noreferrer" class="social-icon" onclick="event.stopPropagation()">${ZALO_ICON}</a>`;
+            }
+            if (igVal) socialLinks += `<a href="${esc(igVal)}" target="_blank" rel="noopener noreferrer" class="social-icon" onclick="event.stopPropagation()">${IG_ICON}</a>`;
 
             let clientNameHTML = `<div class="client-name-container">
-                <span>${safeClientName}</span>
+                <span>${esc(rawClientName)}</span>
                 ${socialLinks ? `<div class="social-links-row">${socialLinks}</div>` : ''}
             </div>`;
 
             let sdtHTML = '';
             if (sdtVal) {
-                let cleanPhone = sdtVal.toString().replace(/[^\d+]/g, '');
-                if (cleanPhone.length === 9 && !cleanPhone.startsWith('0')) cleanPhone = '0' + cleanPhone;
-                if (cleanPhone.startsWith('84') && cleanPhone.length === 11) cleanPhone = '0' + cleanPhone.slice(2);
-                
+                let cleanPhone = cleanPhoneOf(sdtVal);
                 sdtHTML = `<div class="location-row" style="margin-bottom: 12px;">
                     <span class="location-label">${ICON_PHONE} SĐT:</span>
-                    <span class="location-value"><a href="tel:${cleanPhone}" style="color: var(--accent-gold); font-weight: 800; text-decoration: none;" onclick="event.stopPropagation()">${cleanPhone}</a></span>
+                    <span class="location-value"><a href="tel:${esc(cleanPhone)}" style="color: var(--accent-gold); font-weight: 800; text-decoration: none;" onclick="event.stopPropagation()">${esc(cleanPhone)}</a></span>
                 </div>`;
             }
 
-            let moneyStatusHTML = conLai > 0 ? `<span class="debt">Còn nợ: ${formatMoney(conLai)}</span>` : `<span class="paid">Đã tất toán ✓</span>`;
+            let moneyStatusHTML = mo.conLai > 0
+                ? `<span class="debt">Còn nợ: ${formatMoney(mo.conLai)}</span>`
+                : `<span class="paid">Đã tất toán ✓${mo.du > 0 ? ' (dư ' + formatMoney(mo.du) + ')' : ''}</span>`;
 
-            let mapsBtn = mapsVal ? `<a href="${mapsVal}" target="_blank" class="action-link-btn maps" onclick="event.stopPropagation()">${ICON_PIN} Maps</a>` : '';
-            let driveBtn = driveVal ? `<a href="${driveVal}" target="_blank" class="action-link-btn drive" onclick="event.stopPropagation()">${ICON_DRIVE} Drive</a>` : '';
+            let mapsBtn = mapsVal ? `<a href="${esc(mapsVal)}" target="_blank" rel="noopener noreferrer" class="action-link-btn maps" onclick="event.stopPropagation()">${ICON_PIN} Maps</a>` : '';
+            let driveBtn = driveVal ? `<a href="${esc(driveVal)}" target="_blank" rel="noopener noreferrer" class="action-link-btn drive" onclick="event.stopPropagation()">${ICON_DRIVE} Drive</a>` : '';
             let calRemindBtn = `<button type="button" class="action-link-btn cal-remind" onclick="event.stopPropagation(); addBookingToAppleCalendar('${rowIndex}')">${ICON_BELL} Hẹn Lịch</button>`;
             let linkButtonsHTML = `<div class="action-links">${mapsBtn}${driveBtn}${calRemindBtn}</div>`;
 
             let paidBtnHTML = '';
-            if (conLai > 0) { 
-                paidBtnHTML = `<div style="margin-top: 12px;"><button type="button" class="btn-pay" onclick="event.stopPropagation(); requireSecurity('pay', '${rowIndex}')">${ICON_CHECK} ĐÃ THANH TOÁN / TRẢ THÊM</button></div>`; 
+            if (mo.conLai > 0) {
+                paidBtnHTML = `<div style="margin-top: 12px;"><button type="button" class="btn-pay" onclick="event.stopPropagation(); requireSecurity('pay', '${rowIndex}')">${ICON_CHECK} ĐÃ THANH TOÁN / TRẢ THÊM</button></div>`;
             }
 
             let noteHTML = '';
-            if (noteVal) { noteHTML = `<div class="detail-note" onclick="event.stopPropagation()"><div class="detail-note-label" style="color: var(--text-muted);">${ICON_NOTE} GHI CHÚ / TIMELINE</div><div class="detail-note-content">${noteVal}</div></div>`; }
+            if (noteVal) { noteHTML = `<div class="detail-note" onclick="event.stopPropagation()"><div class="detail-note-label" style="color: var(--text-muted);">${ICON_NOTE} GHI CHÚ / TIMELINE</div><div class="detail-note-content">${esc(noteVal)}</div></div>`; }
 
-            let extraPaidLine = tt > 0 ? `<div class="detail-item"><span>Đã trả thêm</span><span>${formatMoney(tt)}</span></div>` : '';
+            // Tiền cọc ban đầu & các đợt trả thêm được tách riêng
+            let extraPaidLine = mo.extra > 0 ? `<div class="detail-item"><span>Đã trả thêm</span><span>${formatMoney(mo.extra)}</span></div>` : '';
+            let payHistoryHTML = '';
+            if (meta.pays.length > 0) {
+                payHistoryHTML = `<div class="pay-history">` + meta.pays.map(p => {
+                    const pd = parseDateCustom(p.d);
+                    return `<div class="detail-item"><span>Trả ngày ${pd ? formatDateDisplay(pd) : esc(p.d)}</span><span>+${formatMoney(p.amt)}</span></div>`;
+                }).join('') + `</div>`;
+            }
+
+            let dateLine = '';
+            if (row._dateObj2) {
+                dateLine = `<div class="detail-item"><span>Chụp 2 ngày</span><span>${formatDateDisplay(row._dateObj)} &amp; ${formatDateDisplay(row._dateObj2)}</span></div>`;
+            }
+            let revLine = revPillHTML
+                ? `<div class="detail-item"><span>Doanh thu tính vào</span><span>${formatDateDisplay(revD)}</span></div>`
+                : '';
 
             let expId = `${idPrefix}-${rowIndex}`;
             return `
-                <div class="card" data-search="${searchString}" data-upcoming="${isUpcomingAttr}" data-debt="${isDebtAttr}" data-nodrive="${isNoDriveAttr}" onclick="toggleSection('${expId}', this, true)">
+                <div class="card" data-search="${esc(searchString)}" data-upcoming="${isUpcomingAttr}" data-debt="${isDebtAttr}" data-nodrive="${isNoDriveAttr}" onclick="toggleSection('${expId}', this, true)">
                     <div class="card-header">
                         <div>
                             <h2 class="client-name">${clientNameHTML}</h2>
                             <div class="card-badges-wrap">
-                                <span class="tag-package">${findVal(row, 'nội dung') || 'Gói Chụp'}</span>
+                                <span class="tag-package">${esc(findVal(row, 'nội dung') || 'Gói Chụp')}</span>
                                 ${statusPillHTML}
                                 ${countdownHTML}
+                                ${revPillHTML}
+                                ${mergePillHTML}
                             </div>
                         </div>
-                        <span class="tag-session">${findVal(row, 'thời gian') || 'Cả ngày'}</span>
+                        <span class="tag-session">${esc(findVal(row, 'thời gian') || 'Cả ngày')}</span>
                     </div>
-                    <div class="location-row"><span class="location-label" style="color: var(--text-muted);">${ICON_PIN} Địa điểm:</span><span class="location-value">${findVal(row, 'địa điểm') || '--'}</span></div>
+                    <div class="location-row"><span class="location-label" style="color: var(--text-muted);">${ICON_PIN} Địa điểm:</span><span class="location-value">${esc(findVal(row, 'địa điểm') || '--')}</span></div>
                     ${sdtHTML}
                     ${linkButtonsHTML}
-                    <div class="money-bar"><span class="total">Tổng: <span class="total-num">${formatMoney(gia + phi)}</span></span>${moneyStatusHTML}</div>
+                    <div class="money-bar"><span class="total">Tổng: <span class="total-num">${formatMoney(mo.tong)}</span></span>${moneyStatusHTML}</div>
                     <div class="card-expanded-content" id="${expId}">
-                        <div class="detail-item"><span>Phí đi lại</span><span>${formatMoney(phi)}</span></div>
-                        <div class="detail-item"><span>Tiền cọc</span><span>${formatMoney(coc)}</span></div>
+                        ${dateLine}
+                        <div class="detail-item"><span>Phí đi lại</span><span>${formatMoney(mo.phi)}</span></div>
+                        <div class="detail-item"><span>Tiền cọc</span><span>${formatMoney(mo.cocOrig)}</span></div>
                         ${extraPaidLine}
+                        ${payHistoryHTML}
+                        ${revLine}
                         ${noteHTML}
                         ${paidBtnHTML}
+                        ${mergeBtnHTML}
+                        <button type="button" class="btn-rev" onclick="event.stopPropagation(); requireSecurity('rev', '${rowIndex}')">📅 CHUYỂN DOANH THU SANG THÁNG KHÁC</button>
                         <button type="button" class="btn-receipt" onclick="event.stopPropagation(); openReceiptModal('${rowIndex}')">${ICON_RECEIPT} XUẤT PHIẾU XÁC NHẬN</button>
                         <div class="card-btns-row">
                             <button type="button" class="btn-card-action btn-edit" onclick="event.stopPropagation(); requireSecurity('edit', '${rowIndex}')">${ICON_EDIT} SỬA LỊCH</button>
@@ -2385,7 +2838,7 @@ function isRowHasDate(row, targetDate) {
                     let maxDots = Math.min(dayEvents.length, 3);
                     dotsHTML = `<div class="ios-cal-dots">`;
                     for (let k = 0; k < maxDots; k++) {
-                        let conLai = parseNum(findVal(dayEvents[k], 'còn lại'));
+                        let conLai = moneyOf(dayEvents[k]).conLai;
                         let dotClass = conLai <= 0 ? 'paid' : 'debt';
                         dotsHTML += `<span class="ios-cal-dot ${dotClass}"></span>`;
                     }
@@ -2424,6 +2877,7 @@ function isRowHasDate(row, targetDate) {
         }
 
         function requireSecurity(action, rowIndex) {
+            if (guardSyncBusy()) return;
             pendingAction = action;
             pendingRowIndex = rowIndex;
             document.getElementById('securityPin').value = '';
@@ -2439,20 +2893,48 @@ function isRowHasDate(row, targetDate) {
             removeModalOpenClass();
         }
 
+        // PIN không còn nằm dạng chữ trong code (chỉ lưu mã băm) + khóa 60 giây sau 5 lần nhập sai
+        function pinLockInfo() {
+            try {
+                const o = JSON.parse(localStorage.getItem('ctfPinFail') || '{}');
+                return { n: o.n || 0, until: o.until || 0 };
+            } catch (e) { return { n: 0, until: 0 }; }
+        }
+        function pinLockSave(o) { try { localStorage.setItem('ctfPinFail', JSON.stringify(o)); } catch (e) {} }
+
         function verifyPin() {
-            let pin = document.getElementById('securityPin').value;
-            if (pin === MASTER_PIN) {
+            const errEl = document.getElementById('securityError');
+            const pinEl = document.getElementById('securityPin');
+            const lock = pinLockInfo();
+            const now = Date.now();
+            if (lock.until > now) {
+                errEl.innerText = `Nhập sai quá nhiều. Thử lại sau ${Math.ceil((lock.until - now) / 1000)}s`;
+                pinEl.value = '';
+                return;
+            }
+            let pin = pinEl.value;
+            if (sha256Hex(pin) === PIN_HASH) {
+                pinLockSave({ n: 0, until: 0 });
                 let act = pendingAction; let rIdx = pendingRowIndex;
                 closeSecurityModal();
-                
+
                 setTimeout(() => {
                     if (act === 'edit') proceedOpenEditModal(rIdx);
                     else if (act === 'delete') proceedDeleteBooking(rIdx);
                     else if (act === 'pay') proceedMarkPaid(rIdx);
-                }, 50); 
+                    else if (act === 'rev') proceedOpenRevenueModal(rIdx);
+                    else if (act === 'merge') proceedOpenMergeModal(rIdx);
+                }, 50);
             } else {
-                document.getElementById('securityError').innerText = 'Sai mật khẩu!';
-                document.getElementById('securityPin').value = ''; document.getElementById('securityPin').focus();
+                const n = lock.n + 1;
+                if (n >= 5) {
+                    pinLockSave({ n: 0, until: now + 60000 });
+                    errEl.innerText = 'Sai 5 lần liên tiếp. Đã khóa 60 giây!';
+                } else {
+                    pinLockSave({ n, until: 0 });
+                    errEl.innerText = `Sai mật khẩu! (còn ${5 - n} lần thử)`;
+                }
+                pinEl.value = ''; pinEl.focus();
             }
         }
 
@@ -2651,18 +3133,6 @@ function isRowHasDate(row, targetDate) {
             }
         }
 
-        function parseNum(val) { if (val === undefined || val === null) return 0; let str = String(val).replace(/\D/g, ''); return parseInt(str, 10) || 0; }
-        function formatMoney(num) { return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(parseNum(num)); }
-        function formatInputMoney(num) { let n = parseNum(num); return n === 0 ? '' : new Intl.NumberFormat('vi-VN').format(n); }
-        function findVal(row, keyword) { if (!row) return ''; let key = Object.keys(row).find(k => k.toLowerCase().includes(keyword.toLowerCase())); return key ? row[key] : ''; }
-
-        function parseDateCustom(str) {
-            if (!str) return null; str = str.toString().trim();
-            if (/^\d{4}-\d{1,2}-\d{1,2}/.test(str)) { let parts = str.split('T')[0].split('-'); return new Date(parts[0], parts[1] - 1, parts[2]); }
-            if (/^\d{1,2}\/\d{1,2}\/\d{4}/.test(str)) { let parts = str.split('/'); return new Date(parts[2], parts[1] - 1, parts[0]); }
-            let d = new Date(str); return isNaN(d.getTime()) ? null : d;
-        }
-
         function formatDateDisplay(d) {
             if (!d) return '--'; let day = ("0" + d.getDate()).slice(-2); let month = ("0" + (d.getMonth() + 1)).slice(-2); let year = d.getFullYear(); return `${day}/${month}/${year}`;
         }
@@ -2675,53 +3145,35 @@ function isRowHasDate(row, targetDate) {
             if (cachedData && isFirstLoad) { try { renderUI(JSON.parse(cachedData)); } catch(e) { console.error(e); } }
 
             try {
-                const res = await fetch(API_URL);
-                const data = await res.json();
-                localStorage.setItem('chutoanFotoCache', JSON.stringify(data));
-                renderUI(data); 
-            } catch (e) { 
-                if (!localStorage.getItem('chutoanFotoCache')) document.getElementById('bookingList').innerHTML = '<div class="loader" style="color:var(--alert-red)">Lỗi mạng. Vui lòng kiểm tra lại!</div>'; 
+                const data = await fetchSheetData();
+                try { localStorage.setItem('chutoanFotoCache', JSON.stringify(data)); } catch (e) {}
+                renderUI(data);
+            } catch (e) {
+                if (!localStorage.getItem('chutoanFotoCache')) document.getElementById('bookingList').innerHTML = '<div class="loader" style="color:var(--alert-red)">Lỗi mạng. Vui lòng kiểm tra lại!</div>';
             }
         }
 
         function silentFetchData() {
-            fetch(API_URL)
-                .then(res => res.json())
+            if (syncBusy > 0) return;
+            fetchSheetData()
                 .then(data => {
-                    localStorage.setItem('chutoanFotoCache', JSON.stringify(data));
-                    let validData = data.filter(r => r['Khách hàng'] || findVal(r, 'khách'));
-                    validData.forEach(r => { 
-                        let dateStr = String(r['Ngày chụp'] || findVal(r, 'ngày') || '').split('|'); 
-                        r._dateObj = parseDateCustom(dateStr[0].trim()); 
-                        if(dateStr[1]) r._dateObj2 = parseDateCustom(dateStr[1].trim());
-                    });
-                    validData.sort((a, b) => { 
-                        if (!a._dateObj) return 1; 
-                        if (!b._dateObj) return -1; 
-                        return a._dateObj - b._dateObj; 
-                    }); 
-                    allValidData = validData;
-                    renderUI(allValidData);
+                    try { localStorage.setItem('chutoanFotoCache', JSON.stringify(data)); } catch (e) {}
+                    renderUI(data);
                 })
                 .catch(e => console.log(e));
         }
 
         function renderUI(data) {
             const list = document.getElementById('bookingList');
-            if (!data || data.length === 0) { list.innerHTML = '<div class="loader">Chưa có lịch chụp nào.</div>'; updateStatsUI(); return; }
+            if (!data || data.length === 0) { allValidData = []; list.innerHTML = '<div class="loader">Chưa có lịch chụp nào.</div>'; updateStatsUI(); try { checkAndRenderUpcomingBanner(); } catch (err) {} return; }
 
-            let validData = data.filter(r => r['Khách hàng'] || findVal(r, 'khách'));
-            validData.forEach(r => { 
-                let dateStr = String(r['Ngày chụp'] || findVal(r, 'ngày') || '').split('|'); 
-                r._dateObj = parseDateCustom(dateStr[0].trim()); 
-                if(dateStr[1]) r._dateObj2 = parseDateCustom(dateStr[1].trim());
-            });
-            validData.sort((a, b) => { if (!a._dateObj) return 1; if (!b._dateObj) return -1; return a._dateObj - b._dateObj; }); 
+            let validData = prepareData(data);
             allValidData = validData;
 
             updateQuickFilterCounts();
 
-            let yearsForStats = [...new Set(allValidData.map(r => r._dateObj ? r._dateObj.getFullYear() : null).filter(y => y !== null))].sort((a,b) => b-a);
+            // Danh sách năm của báo cáo tính theo NGÀY GHI NHẬN DOANH THU (có thể khác ngày chụp)
+            let yearsForStats = [...new Set(allValidData.map(r => { const sd = getStatDate(r); return sd ? sd.getFullYear() : null; }).filter(y => y !== null))].sort((a,b) => b-a);
             let yearSelect = document.getElementById('filterYear'); let currentSelectedYear = yearSelect.value;
             yearSelect.innerHTML = `<option value="ALL">Tất cả năm</option>`;
             yearsForStats.forEach(y => { let selected = (y.toString() === currentSelectedYear) ? 'selected' : ''; yearSelect.insertAdjacentHTML('beforeend', `<option value="${y}" ${selected}>Năm ${y}</option>`); });
@@ -2732,16 +3184,11 @@ function isRowHasDate(row, targetDate) {
                 isFirstLoad = false;
             }
 
-            let groupedData = {};
+            let groupedData = {}; const renderedOnce = {};
             validData.forEach(row => {
-                let timeStr = (findVal(row, 'thời gian') || '').toString().trim().toLowerCase();
-                let sessionStr = 'Chụp 2 Buổi'; 
-                if (timeStr.startsWith('sáng')) sessionStr = 'Sáng';
-                else if (timeStr.startsWith('chiều')) sessionStr = 'Chiều';
-                else if (timeStr.startsWith('tối') || timeStr.startsWith('đêm')) sessionStr = 'Tối';
-
                 const addToGroup = (dObj) => {
                     if (!dObj) return;
+                    let sessionStr = getSessionCategory(timeOnDate(row, dObj));
                     let yearStr = dObj.getFullYear().toString();
                     let monthStr = `Tháng ${dObj.getMonth() + 1}`;
                     let displayDate = formatDateDisplay(dObj);
@@ -2811,13 +3258,13 @@ function isRowHasDate(row, targetDate) {
                         sessionsInDay.forEach(session => {
                             let sessionDisplayText = session === 'Chụp 2 Buổi' ? session : `Buổi ${session}`;
                             
-                            htmlStr += `<div class="session-divider" onclick="toggleSession('sc-${yIndex}-${mIndex}-${dIndex}-${sIndex}', this)">
+                            htmlStr += `<div class="session-divider" data-sc="sc-${yIndex}-${mIndex}-${dIndex}-${sIndex}" onclick="toggleSession('sc-${yIndex}-${mIndex}-${dIndex}-${sIndex}', this)">
                                 <span>${sessionIcons[session]} ${sessionDisplayText} <i class="toggle-icon" style="display:inline-block; margin-left:6px; transform:rotate(180deg); font-style:normal;">▼</i></span>
                             </div>
                             <div class="session-content" id="sc-${yIndex}-${mIndex}-${dIndex}-${sIndex}">`;
 
                             groupedData[yearStr][monthStr][dateStr][session].forEach(row => {
-                                htmlStr += buildCardHTML(row, 'expanded');
+                                htmlStr += buildCardHTML(row, renderedOnce[row._rowIndex] ? 'expandedB' : 'expanded'); renderedOnce[row._rowIndex] = true;
                             });
                             
                             htmlStr += `</div>`; 
@@ -2874,53 +3321,55 @@ function isRowHasDate(row, targetDate) {
         }
 
         function updateStatsUI() {
-            let fYear = document.getElementById('filterYear').value; 
-            let fMonth = document.getElementById('filterMonth').value; 
+            let fYear = document.getElementById('filterYear').value;
+            let fMonth = document.getElementById('filterMonth').value;
             let tRev = 0, tPaid = 0, tDebt = 0, tTravelFee = 0, tNetPkgRev = 0;
-            let tFutureDeposit = 0; 
-            
-            let nameMap = {}; 
-            let serviceMap = {}; 
-            let collectedArr = []; 
-            let debtArr = []; 
+            let tFutureDeposit = 0;
+
+            let nameMap = {};
+            let serviceMap = {};
+            let collectedArr = [];
+            let debtArr = [];
             let travelFeeArr = [];
             let futureDepositArr = [];
-            
+
             allValidData.forEach(row => {
-                let dObj = row._dateObj; let matchY = true, matchM = true;
+                // Báo cáo tính theo NGÀY GHI NHẬN DOANH THU (nếu đã chuyển), mặc định là ngày chụp
+                let dObj = getStatDate(row); let matchY = true, matchM = true;
                 if (fYear !== "ALL") { if (!dObj || dObj.getFullYear().toString() !== fYear) matchY = false; }
                 if (fMonth !== "ALL") { if (!dObj || dObj.getMonth().toString() !== fMonth) matchM = false; }
-                
-                if (matchY && matchM) {
-                    let gia = parseNum(findVal(row, 'giá')); 
-                    let phi = parseNum(findVal(row, 'phí')); 
-                    let coc = parseNum(findVal(row, 'cọc')); 
-                    let tt = parseNum(findVal(row, 'thanh toán thêm')) || 0; 
-                    let conLai = parseNum(findVal(row, 'còn lại'));
-                    let pkgName = findVal(row, 'nội dung') || 'Khác';
-                    
-                    let thuThucTe = conLai <= 0 && (gia + phi) > 0 ? (gia + phi) : (coc + tt);
 
-                    tRev += (gia + phi); tPaid += thuThucTe; tDebt += conLai; tTravelFee += phi; tNetPkgRev += gia;
-                    
+                if (matchY && matchM) {
+                    const mo = moneyOf(row);
+                    let gia = mo.gia, phi = mo.phi, coc = mo.coc, conLai = mo.conLai;
+                    let pkgName = findVal(row, 'nội dung') || 'Khác';
+
+                    let thuThucTe = mo.paid;
+
+                    tRev += mo.tong; tPaid += thuThucTe; tDebt += conLai; tTravelFee += phi; tNetPkgRev += gia;
+
                     let rawName = (row['Khách hàng'] || findVal(row, 'khách') || "Khách hàng").toString().trim();
+                    let moved = !!(getRevDate(row) && row._dateObj && !isSameDate(getRevDate(row), row._dateObj));
                     let displayDate = dObj ? formatDateDisplay(dObj) : (findVal(row, 'ngày') || 'Không rõ ngày');
+                    if (moved) displayDate += ' (đã chuyển DT)';
 
                     if (conLai > 0 && coc > 0) {
                         tFutureDeposit += coc;
+                        let depositPkg = pkgName;
+                        if (mo.extra > 0) depositPkg += ` • cọc ${formatMoney(mo.cocOrig)} + trả thêm ${formatMoney(mo.extra)}`;
                         futureDepositArr.push({
                             name: rawName,
                             date: displayDate,
-                            pkg: pkgName,
+                            pkg: depositPkg,
                             amount: coc,
                             dObj: dObj,
                             rowIndex: row._rowIndex
                         });
                     }
-                    
+
                     if (!serviceMap[pkgName]) serviceMap[pkgName] = { count: 0, revenue: 0 };
                     serviceMap[pkgName].count += 1;
-                    serviceMap[pkgName].revenue += (gia + phi);
+                    serviceMap[pkgName].revenue += mo.tong;
 
                     if (thuThucTe > 0) {
                         let moneyLabel = (conLai > 0) ? "(Tiền cọc)" : "(Tất toán)";
@@ -2934,7 +3383,7 @@ function isRowHasDate(row, targetDate) {
                             rowIndex: row._rowIndex
                         });
                     }
-                    
+
                     if (conLai > 0) {
                         debtArr.push({
                             name: rawName,
@@ -2945,7 +3394,7 @@ function isRowHasDate(row, targetDate) {
                             rowIndex: row._rowIndex
                         });
                     }
-                    
+
                     if (phi > 0) {
                         travelFeeArr.push({
                             name: rawName,
@@ -2956,15 +3405,14 @@ function isRowHasDate(row, targetDate) {
                             rowIndex: row._rowIndex
                         });
                     }
-                    
+
                     let clientName = rawName.toLowerCase().replace(/\s+/g, ' ');
-                    let rawPhone = findVal(row, 'sđt') || findVal(row, 'điện thoại') || row['SĐT'] || "";
-                    let phoneNum = rawPhone.toString().replace(/\D/g, '');
+                    let phoneNum = getPhone(row).replace(/\D/g, '');
                     let rawZalo = findVal(row, 'zalo') || row['SĐT Zalo'] || "";
                     let zaloNum = rawZalo.toString().replace(/\D/g, '');
-                    let rawFb = findVal(row, 'facebook') || findVal(row, 'fb') || row['Link Facebook'] || "";
+                    let rawFb = findVal(row, 'facebook') || row['Link Facebook'] || "";
                     let fbLink = rawFb.toString().trim().toLowerCase().replace(/(\?|&)(mibextid|fbclid|locale|eav|paipv)=[^&]*/g, '').replace(/[?&]$/, '').replace(/^https?:\/\/(www\.|m\.)?(facebook\.com|fb\.com|instagram\.com)\//, '').replace(/\/$/, '');
-                    
+
                     let contactKey = phoneNum || zaloNum || fbLink || "no-contact";
 
                     if (clientName !== "") {
@@ -2973,7 +3421,7 @@ function isRowHasDate(row, targetDate) {
                     }
                 }
             });
-            
+
             let totalJobs = 0;
             for (let name in nameMap) {
                 let contactSet = nameMap[name];
@@ -3007,11 +3455,11 @@ function isRowHasDate(row, targetDate) {
                 collectedArr.forEach(item => {
                     let amtColor = item.label === "(Tất toán)" ? "var(--success-green)" : "var(--accent-gold)";
                     collectionHtml += `
-                    <div class="service-item clickable-card" style="padding: 12px 16px; cursor: pointer;" onclick="scrollToCard('${item.rowIndex}')">
+                    <div class="service-item clickable-card" style="padding: 12px 16px; cursor: pointer;" onclick="scrollToCard('${safeId(item.rowIndex)}')">
                         <div style="display:flex; justify-content: space-between; align-items:center; gap:8px;">
                             <div class="service-info" style="gap:4px;">
-                                <span class="service-name" style="font-size:14px;">${item.name}</span>
-                                <span class="service-count">${item.date} • ${item.pkg}</span>
+                                <span class="service-name" style="font-size:14px;">${esc(item.name)}</span>
+                                <span class="service-count">${esc(item.date)} • ${esc(item.pkg)}</span>
                             </div>
                             <span class="service-revenue" style="color: ${amtColor}; font-size: 14px;">+${formatMoney(item.amount)} <small style="font-size:10px; font-weight:700; color:var(--text-muted);">${item.label}</small></span>
                         </div>
@@ -3030,11 +3478,11 @@ function isRowHasDate(row, targetDate) {
             } else {
                 debtArr.forEach(item => {
                     debtHtml += `
-                    <div class="service-item clickable-card" style="padding: 12px 16px; cursor: pointer;" onclick="scrollToCard('${item.rowIndex}')">
+                    <div class="service-item clickable-card" style="padding: 12px 16px; cursor: pointer;" onclick="scrollToCard('${safeId(item.rowIndex)}')">
                         <div style="display:flex; justify-content: space-between; align-items:center; gap:8px;">
                             <div class="service-info" style="gap:4px;">
-                                <span class="service-name" style="font-size:14px;">${item.name}</span>
-                                <span class="service-count">${item.date} • ${item.pkg}</span>
+                                <span class="service-name" style="font-size:14px;">${esc(item.name)}</span>
+                                <span class="service-count">${esc(item.date)} • ${esc(item.pkg)}</span>
                             </div>
                             <span class="service-revenue" style="color: var(--alert-red); font-size: 14px;">${formatMoney(item.amount)}</span>
                         </div>
@@ -3053,11 +3501,11 @@ function isRowHasDate(row, targetDate) {
             } else {
                 futureDepositArr.forEach(item => {
                     fdHtml += `
-                    <div class="service-item clickable-card" style="padding: 12px 16px; cursor: pointer;" onclick="scrollToCard('${item.rowIndex}')">
+                    <div class="service-item clickable-card" style="padding: 12px 16px; cursor: pointer;" onclick="scrollToCard('${safeId(item.rowIndex)}')">
                         <div style="display:flex; justify-content: space-between; align-items:center; gap:8px;">
                             <div class="service-info" style="gap:4px;">
-                                <span class="service-name" style="font-size:14px;">${item.name}</span>
-                                <span class="service-count">${item.date} • ${item.pkg}</span>
+                                <span class="service-name" style="font-size:14px;">${esc(item.name)}</span>
+                                <span class="service-count">${esc(item.date)} • ${esc(item.pkg)}</span>
                             </div>
                             <span class="service-revenue" style="color: var(--accent-gold); font-size: 14px;">+${formatMoney(item.amount)}</span>
                         </div>
@@ -3076,11 +3524,11 @@ function isRowHasDate(row, targetDate) {
             } else {
                 travelFeeArr.forEach(item => {
                     travelFeeHtml += `
-                    <div class="service-item clickable-card" style="padding: 12px 16px; cursor: pointer;" onclick="scrollToCard('${item.rowIndex}')">
+                    <div class="service-item clickable-card" style="padding: 12px 16px; cursor: pointer;" onclick="scrollToCard('${safeId(item.rowIndex)}')">
                         <div style="display:flex; justify-content: space-between; align-items:center; gap:8px;">
                             <div class="service-info" style="gap:4px;">
-                                <span class="service-name" style="font-size:14px;">${item.name}</span>
-                                <span class="service-count">${item.date} • ${item.pkg}</span>
+                                <span class="service-name" style="font-size:14px;">${esc(item.name)}</span>
+                                <span class="service-count">${esc(item.date)} • ${esc(item.pkg)}</span>
                             </div>
                             <span class="service-revenue" style="color: var(--text-muted); font-size: 14px;">+${formatMoney(item.amount)}</span>
                         </div>
@@ -3101,7 +3549,7 @@ function isRowHasDate(row, targetDate) {
                     <div class="service-item">
                         <div style="display:flex; justify-content: space-between; align-items:flex-end; margin-bottom: 8px;">
                             <div class="service-info">
-                                <span class="service-name">${ICON_MINI_STAR} ${pkg}</span>
+                                <span class="service-name">${ICON_MINI_STAR} ${esc(pkg)}</span>
                                 <span class="service-count">${serviceMap[pkg].count} lịch chụp</span>
                             </div>
                             <div style="text-align: right;">
@@ -3122,102 +3570,142 @@ function isRowHasDate(row, targetDate) {
                 containerBreakdown.innerHTML = serviceHtml;
             }
         }
-        
-        loadData(); 
+        // ======== FORM TẠO / SỬA LỊCH ========
+        function todayISO() { return dateToISO(new Date()); }
 
-        function openModal(prefillDateISO = '') { 
-            document.getElementById('modalTitle').innerText = "TẠO LỊCH MỚI"; 
-            document.getElementById('tab-create').classList.add('active'); 
-            document.getElementById('tab-edit').classList.remove('active'); 
+        function openModal(prefillDateISO = '') {
+            if (guardSyncBusy()) return;
+            document.getElementById('modalTitle').innerText = "TẠO LỊCH MỚI";
+            document.getElementById('tab-create').classList.add('active');
+            document.getElementById('tab-edit').classList.remove('active');
             document.getElementById('createConflictBox').classList.remove('show');
-            document.body.classList.add('modal-open'); 
-            document.getElementById('modalForm').style.display = 'flex'; 
+            document.body.classList.add('modal-open');
+            document.getElementById('modalForm').style.display = 'flex';
             document.getElementById('formCreate').reset();
+            document.getElementById('c_ngay2_group').style.display = 'none';
             if (prefillDateISO) {
                 document.getElementById('c_ngay').value = prefillDateISO;
                 triggerCreateConflictCheck();
             }
         }
 
-        function closeModal() { 
-            document.getElementById('modalForm').style.display = 'none'; 
+        function closeModal() {
+            document.getElementById('modalForm').style.display = 'none';
             removeModalOpenClass();
         }
 
         function proceedOpenEditModal(rowIndex) {
-            const item = allValidData.find(r => String(r._rowIndex) === String(rowIndex)); 
+            const item = rowByIndex(allValidData, rowIndex);
             if (!item) {
                 alert("Hệ thống đang đồng bộ, vui lòng thử lại sau giây lát.");
                 return;
             }
             let name = item['Khách hàng'] || findVal(item, 'khách') || 'Khách hàng';
+            const mo = moneyOf(item);
+            const meta = getMeta(item);
 
-            document.getElementById('modalTitle').innerText = `SỬA LỊCH: ${name}`; 
+            document.getElementById('modalTitle').innerText = `SỬA LỊCH: ${name}`;
             document.getElementById('e_rowindex').value = rowIndex;
             document.getElementById('e_ngay').value = item._dateObj ? dateToISO(item._dateObj) : '';
-if (item._dateObj2) {
-    document.getElementById('e_is_multi_day').checked = true;
-    document.getElementById('e_ngay2_group').style.display = 'block';
-    document.getElementById('e_ngay2').value = dateToISO(item._dateObj2);
-} else {
-    document.getElementById('e_is_multi_day').checked = false;
-    document.getElementById('e_ngay2_group').style.display = 'none';
-    document.getElementById('e_ngay2').value = '';
-}
+            if (item._dateObj2) {
+                document.getElementById('e_is_multi_day').checked = true;
+                document.getElementById('e_ngay2_group').style.display = 'block';
+                document.getElementById('e_ngay2').value = dateToISO(item._dateObj2);
+            } else {
+                document.getElementById('e_is_multi_day').checked = false;
+                document.getElementById('e_ngay2_group').style.display = 'none';
+                document.getElementById('e_ngay2').value = '';
+            }
             document.getElementById('e_thoigian').value = findVal(item, 'thời gian'); document.getElementById('e_khach').value = name;
-            
-            document.getElementById('e_linkfb').value = findVal(item, 'facebook') || item['Link Facebook'] || ''; 
-            
+
+            document.getElementById('e_linkfb').value = findVal(item, 'facebook') || item['Link Facebook'] || '';
+
             let zaloEdit = findVal(item, 'zalo') || item['SĐT Zalo'] || '';
-            if(zaloEdit) {
+            if (zaloEdit) {
                 let p = String(zaloEdit).replace(/\D/g, '');
-                if(p.length === 9 && !p.startsWith('0')) p = '0'+p;
+                if (p.length === 9 && !p.startsWith('0')) p = '0' + p;
                 document.getElementById('e_zalo').value = p;
             } else { document.getElementById('e_zalo').value = ''; }
 
-            document.getElementById('e_ig').value = findVal(item, 'instagram') || findVal(item, 'ig') || item['Link Instagram'] || '';
+            document.getElementById('e_ig').value = findVal(item, 'instagram') || item['Link Instagram'] || '';
             document.getElementById('e_diadiem').value = findVal(item, 'địa điểm'); document.getElementById('e_noidung').value = findVal(item, 'nội dung') || 'Khác';
-            document.getElementById('e_gia').value = formatInputMoney(findVal(item, 'giá')); document.getElementById('e_phi').value = formatInputMoney(findVal(item, 'phí')); document.getElementById('e_coc').value = formatInputMoney(findVal(item, 'cọc')); 
-            
-            let sdtEdit = findVal(item, 'sđt') || findVal(item, 'điện thoại') || item['SĐT'] || '';
-            if(sdtEdit) {
+            document.getElementById('e_gia').value = formatInputMoney(mo.gia); document.getElementById('e_phi').value = formatInputMoney(mo.phi);
+            // Ô "Tiền cọc" chỉ hiện cọc ban đầu; các đợt trả thêm được giữ riêng & cộng lại khi lưu
+            document.getElementById('e_coc').value = formatInputMoney(mo.cocOrig);
+            document.getElementById('e_revdate').value = meta.rev || '';
+
+            let sdtEdit = getPhone(item);
+            if (sdtEdit) {
                 let p = String(sdtEdit).replace(/\D/g, '');
-                if(p.length === 9 && !p.startsWith('0')) p = '0'+p;
+                if (p.length === 9 && !p.startsWith('0')) p = '0' + p;
                 document.getElementById('e_sdt').value = p;
             } else { document.getElementById('e_sdt').value = ''; }
 
-            document.getElementById('e_linkmaps').value = findVal(item, 'maps') || item['Link Maps'] || ''; document.getElementById('e_linkdrive').value = findVal(item, 'drive') || item['Link Drive'] || ''; document.getElementById('e_ghichu').value = findVal(item, 'ghi chú');
-            
+            document.getElementById('e_linkmaps').value = findVal(item, 'maps') || item['Link Maps'] || ''; document.getElementById('e_linkdrive').value = findVal(item, 'drive') || item['Link Drive'] || '';
+            document.getElementById('e_ghichu').value = getNote(item);
+
             document.getElementById('editConflictBox').classList.remove('show');
-            document.getElementById('tab-create').classList.remove('active'); 
-            document.getElementById('tab-edit').classList.add('active'); 
-            document.body.classList.add('modal-open'); 
+            document.getElementById('tab-create').classList.remove('active');
+            document.getElementById('tab-edit').classList.add('active');
+            document.body.classList.add('modal-open');
             document.getElementById('modalForm').style.display = 'flex';
             triggerEditConflictCheck();
         }
 
         document.querySelectorAll('.money-input').forEach(input => { input.addEventListener('input', function(e) { let value = e.target.value.replace(/\D/g, ''); e.target.value = value !== '' ? new Intl.NumberFormat('vi-VN').format(value) : ''; }); });
 
+        // Đọc ngày chụp (1 hoặc 2 ngày) từ form; tự sửa nếu ngày 2 trùng/nhỏ hơn ngày 1
+        function readShootDates(prefix) {
+            let d1 = document.getElementById(prefix + '_ngay').value;
+            let d2 = document.getElementById(prefix + '_is_multi_day').checked ? document.getElementById(prefix + '_ngay2').value : '';
+            if (d2 && d1 && d2 === d1) d2 = '';
+            if (d2 && d1 && d2 < d1) { const t = d1; d1 = d2; d2 = t; }
+            return { d1, d2, text: d2 ? d1 + ' | ' + d2 : d1 };
+        }
+        // Ngày ghi nhận doanh thu: trùng ngày chụp đầu thì coi như không chuyển
+        function normalizeRev(revISO, firstShootISO) {
+            return (revISO && ISO_RE.test(revISO) && revISO !== firstShootISO) ? revISO : '';
+        }
+
+        // Ghi các trường của payload vào dòng (tên cột lấy theo từ khóa)
+        function applyPayloadToItem(item, p, tt) {
+            setVal(item, 'ngày', p.ngayChup, 'Ngày chụp');
+            setVal(item, 'thời gian', p.thoiGian, 'Thời gian');
+            setVal(item, 'khách', p.khachHang, 'Khách hàng');
+            setVal(item, 'facebook', p.linkFacebook, 'Link Facebook');
+            setVal(item, 'zalo', p.zalo, 'SĐT Zalo');
+            setVal(item, 'instagram', p.instagram, 'Link Instagram');
+            setVal(item, 'địa điểm', p.diaDiem, 'Địa điểm');
+            setVal(item, 'maps', p.linkMaps, 'Link Maps');
+            setVal(item, 'drive', p.linkDrive, 'Link Drive');
+            setVal(item, 'nội dung', p.noiDung, 'Nội dung');
+            setVal(item, 'giá', p.giaGoi, 'Giá gói');
+            setVal(item, 'phí', p.phiDiLai, 'Phí đi lại');
+            setVal(item, 'cọc', p.coc, 'Cọc');
+            setVal(item, 'còn lại', (p.giaGoi + p.phiDiLai) - (p.coc + (tt || 0)), 'Còn lại');
+            setVal(item, 'ghi chú', p.ghiChu, 'Ghi chú');
+            const phoneKey = findKey(item, 'sđt', true) || findKey(item, 'điện thoại', true) || 'SĐT';
+            item[phoneKey] = p.sdt;
+            applyRowDates(item);
+        }
+
         // ======== MODAL THANH TOÁN LINH HOẠT (TẤT TOÁN 100% HOẶC TRẢ THÊM TỪNG ĐỢT) ========
         function proceedMarkPaid(rowIndex) {
-            let item = allValidData.find(r => String(r._rowIndex) === String(rowIndex));
+            let item = rowByIndex(allValidData, rowIndex);
             if (!item) return;
             currentPaymentRowIndex = rowIndex;
 
             let name = item['Khách hàng'] || findVal(item, 'khách') || 'Khách hàng';
-            let gia = parseNum(findVal(item, 'giá'));
-            let phi = parseNum(findVal(item, 'phí'));
-            let coc = parseNum(findVal(item, 'cọc'));
-            let tt = parseNum(findVal(item, 'thanh toán thêm')) || 0;
-            let conLai = parseNum(findVal(item, 'còn lại'));
+            const mo = moneyOf(item);
 
             document.getElementById('paymentSummaryBox').innerHTML = `
-                <div>Khách hàng: <b style="color:var(--text-main);">${name}</b></div>
-                <div>Tổng chi phí: <b>${formatMoney(gia + phi)}</b></div>
-                <div>Đã thu trước đó: <b style="color:var(--success-green);">${formatMoney(coc + tt)}</b></div>
-                <div>Còn nợ hiện tại: <b style="color:var(--alert-red); font-size:16px;">${formatMoney(conLai)}</b></div>
+                <div>Khách hàng: <b style="color:var(--text-main);">${esc(name)}</b></div>
+                <div>Tổng chi phí: <b>${formatMoney(mo.tong)}</b></div>
+                <div>Đã thu trước đó: <b style="color:var(--success-green);">${formatMoney(mo.coc + mo.tt)}</b></div>
+                <div>Còn nợ hiện tại: <b style="color:var(--alert-red); font-size:16px;">${formatMoney(mo.conLai)}</b></div>
             `;
             document.getElementById('partialPayAmount').value = '';
+            document.getElementById('partialPayDate').value = todayISO();
             document.body.classList.add('modal-open');
             document.getElementById('modalPayment').style.display = 'flex';
         }
@@ -3229,158 +3717,424 @@ if (item._dateObj2) {
         }
 
         function confirmFullPayment() {
-            let item = allValidData.find(r => String(r._rowIndex) === String(currentPaymentRowIndex));
+            let item = rowByIndex(allValidData, currentPaymentRowIndex);
             if (!item) return;
             let rIdx = currentPaymentRowIndex;
             let name = item['Khách hàng'] || findVal(item, 'khách') || 'Khách hàng';
-            let conLaiKey = Object.keys(item).find(k => k.toLowerCase().includes('còn lại')) || 'Còn lại';
-            let ttKey = Object.keys(item).find(k => k.toLowerCase().includes('thanh toán thêm')) || 'Thanh toán thêm';
-            let gia = parseNum(findVal(item, 'giá'));
-            let phi = parseNum(findVal(item, 'phí'));
-            let coc = parseNum(findVal(item, 'cọc'));
+            const mo = moneyOf(item);
+            const snap = snapshotData();
 
-            item[ttKey] = Math.max(0, (gia + phi) - coc);
-            item[conLaiKey] = 0; 
+            setVal(item, 'thanh toán thêm', Math.max(0, mo.tong - mo.coc), 'Thanh toán thêm');
+            setVal(item, 'còn lại', 0, 'Còn lại');
             closePaymentModal();
-            localStorage.setItem('chutoanFotoCache', JSON.stringify(allValidData));
-            renderUI(allValidData); 
+            saveCache(allValidData);
+            renderUI(allValidData);
             showToast(`Đã tất toán 100% cho khách "${name}"`);
-            fetch(API_URL, { 
-                method: 'POST', 
-                mode: 'no-cors', 
-                headers: { 'Content-Type': 'application/json' }, 
-                body: JSON.stringify({ action: "MARK_PAID", rowIndex: rIdx, khachHang: name }) 
-            }).then(() => setTimeout(silentFetchData, 1000));
+            pushChange(
+                { action: "MARK_PAID", rowIndex: rIdx, khachHang: name },
+                list => { const r = rowByIndex(list, rIdx); return !!r && moneyOf(r).conLai === 0; },
+                snap
+            );
         }
 
         function confirmPartialPayment() {
-            let item = allValidData.find(r => String(r._rowIndex) === String(currentPaymentRowIndex));
+            let item = rowByIndex(allValidData, currentPaymentRowIndex);
             if (!item) return;
             let addAmt = parseNum(document.getElementById('partialPayAmount').value);
             if (addAmt <= 0) {
                 showToast('Vui lòng nhập số tiền khách trả thêm.');
                 return;
             }
+            let payDate = document.getElementById('partialPayDate').value;
+            if (!ISO_RE.test(payDate)) payDate = todayISO();
+
             let rIdx = currentPaymentRowIndex;
             let name = item['Khách hàng'] || findVal(item, 'khách') || 'Khách hàng';
-            let gia = parseNum(findVal(item, 'giá'));
-            let phi = parseNum(findVal(item, 'phí'));
-            let coc = parseNum(findVal(item, 'cọc'));
-            let tt = parseNum(findVal(item, 'thanh toán thêm')) || 0;
+            const mo = moneyOf(item);
+            const snap = snapshotData();
 
-            let newCocTotal = coc + tt + addAmt;
-            let newConLai = Math.max(0, (gia + phi) - newCocTotal);
+            let newCocTotal = mo.coc + mo.tt + addAmt;
+            let newConLai = (mo.gia + mo.phi) - newCocTotal;
 
-            let cocKey = Object.keys(item).find(k => k.toLowerCase().includes('cọc')) || 'Cọc';
-            let ttKey = Object.keys(item).find(k => k.toLowerCase().includes('thanh toán thêm')) || 'Thanh toán thêm';
-            let conLaiKey = Object.keys(item).find(k => k.toLowerCase().includes('còn lại')) || 'Còn lại';
+            // Ghi lại ngày & số tiền của đợt trả này (lưu kèm Ghi chú) để cột Cọc vẫn là tổng đã thu
+            const meta = getMeta(item);
+            meta.pays.push({ d: payDate, amt: addAmt });
+            setVal(item, 'cọc', newCocTotal, 'Cọc');
+            setVal(item, 'thanh toán thêm', 0, 'Thanh toán thêm');
+            setVal(item, 'còn lại', newConLai, 'Còn lại');
+            setVal(item, 'ghi chú', composeNote(getNote(item), meta), 'Ghi chú');
+            applyRowDates(item);
 
-            item[cocKey] = newCocTotal;
-            item[ttKey] = 0;
-            item[conLaiKey] = newConLai;
-
-            const payload = {
-                action: "EDIT_ROW",
-                rowIndex: rIdx,
-                ngayChup: item._dateObj ? dateToISO(item._dateObj) : (findVal(item, 'ngày') || ''),
-                thoiGian: findVal(item, 'thời gian'),
-                khachHang: name,
-                linkFacebook: findVal(item, 'facebook') || item['Link Facebook'] || '',
-                zalo: findVal(item, 'zalo') || item['SĐT Zalo'] || '',
-                instagram: findVal(item, 'instagram') || findVal(item, 'ig') || item['Link Instagram'] || '',
-                noiDung: findVal(item, 'nội dung') || 'Khác',
-                diaDiem: findVal(item, 'địa điểm'),
-                linkMaps: findVal(item, 'maps') || item['Link Maps'] || '',
-                linkDrive: findVal(item, 'drive') || item['Link Drive'] || '',
-                giaGoi: gia,
-                phiDiLai: phi,
-                coc: newCocTotal,
-                ghiChu: findVal(item, 'ghi chú'),
-                sdt: findVal(item, 'sđt') || findVal(item, 'điện thoại') || item['SĐT'] || ''
-            };
+            const payload = buildPayloadFromRow(item);
+            payload.coc = newCocTotal;
 
             closePaymentModal();
-            localStorage.setItem('chutoanFotoCache', JSON.stringify(allValidData));
+            saveCache(allValidData);
             renderUI(allValidData);
             showToast(`Đã cộng thêm ${formatMoney(addAmt)} cho khách "${name}"`);
-            fetch(API_URL, { 
-                method: 'POST', 
-                mode: 'no-cors', 
-                headers: { 'Content-Type': 'application/json' }, 
-                body: JSON.stringify(payload) 
-            }).then(() => setTimeout(silentFetchData, 1000));
+            pushChange(payload, list => { const r = rowByIndex(list, rIdx); return !!r && moneyOf(r).coc >= newCocTotal; }, snap);
+        }
+
+        // ======== CHUYỂN DOANH THU SANG THÁNG KHÁC ========
+        let currentRevRowIndex = null;
+
+        function revChip(label, iso, sub) {
+            return `<button type="button" class="rev-chip" onclick="setRevDate('${iso}')">${esc(label)}<small>${esc(sub)}</small></button>`;
+        }
+
+        function proceedOpenRevenueModal(rowIndex) {
+            const item = rowByIndex(allValidData, rowIndex);
+            if (!item) { showToast('Hệ thống đang đồng bộ, vui lòng thử lại sau giây lát.'); return; }
+            currentRevRowIndex = rowIndex;
+            const name = item['Khách hàng'] || findVal(item, 'khách') || 'Khách hàng';
+            const mo = moneyOf(item);
+            const meta = getMeta(item);
+            const statD = getStatDate(item);
+
+            document.getElementById('revSummaryBox').innerHTML = `
+                <div>Khách hàng: <b style="color:var(--text-main);">${esc(name)}</b> • ${esc(findVal(item, 'nội dung') || 'Gói chụp')}</div>
+                <div>Ngày chụp: <b>${item._dateObj ? formatDateDisplay(item._dateObj) : '--'}${item._dateObj2 ? ' &amp; ' + formatDateDisplay(item._dateObj2) : ''}</b></div>
+                <div>Tổng tiền sẽ chuyển: <b style="color:var(--accent-gold); font-size:16px;">${formatMoney(mo.tong)}</b></div>
+                <div>Đang tính vào: <b>${statD ? 'Tháng ' + (statD.getMonth() + 1) + '/' + statD.getFullYear() : '--'}</b>${meta.rev ? ' (đã chuyển)' : ''}</div>
+            `;
+
+            // Gợi ý nhanh: ngày chụp của chính lịch này + các lịch khác của cùng khách
+            let chips = '';
+            const seen = {};
+            const addChip = (label, d, sub) => {
+                if (!d) return; const iso = dateToISO(d);
+                if (seen[iso]) return; seen[iso] = true;
+                chips += revChip(label, iso, sub);
+            };
+            addChip('Ngày chụp gốc', item._dateObj, item._dateObj ? formatDateDisplay(item._dateObj) : '');
+            addChip('Ngày chụp thứ 2', item._dateObj2, item._dateObj2 ? formatDateDisplay(item._dateObj2) : '');
+            const phone = getPhone(item).replace(/\D/g, '');
+            const others = allValidData.filter(r => {
+                if (String(r._rowIndex) === String(rowIndex)) return false;
+                if (sameName(r, name)) return true;
+                const p2 = getPhone(r).replace(/\D/g, '');
+                return phone.length >= 9 && p2 === phone;
+            });
+            others.slice(0, 6).forEach(r => {
+                const pk = findVal(r, 'nội dung') || 'Lịch khác';
+                addChip('Lịch ' + pk, getLastShootDate(r), 'cùng khách • ' + (getLastShootDate(r) ? formatDateDisplay(getLastShootDate(r)) : ''));
+            });
+            addChip('Hôm nay', new Date(), formatDateDisplay(new Date()));
+            document.getElementById('revChipRow').innerHTML = chips;
+
+            document.getElementById('revDateInput').value = meta.rev || '';
+            document.getElementById('btnRevClear').style.display = meta.rev ? 'flex' : 'none';
+            updateRevPreview();
+            document.body.classList.add('modal-open');
+            document.getElementById('modalRevenue').style.display = 'flex';
+        }
+
+        function closeRevenueModal() {
+            document.getElementById('modalRevenue').style.display = 'none';
+            currentRevRowIndex = null;
+            removeModalOpenClass();
+        }
+
+        function setRevDate(iso) {
+            document.getElementById('revDateInput').value = iso;
+            updateRevPreview();
+        }
+
+        function updateRevPreview() {
+            const item = rowByIndex(allValidData, currentRevRowIndex);
+            const box = document.getElementById('revPreview');
+            if (!item || !box) return;
+            const iso = document.getElementById('revDateInput').value;
+            const d = ISO_RE.test(iso) ? parseDateCustom(iso) : null;
+            const mo = moneyOf(item);
+            if (!d) {
+                box.innerHTML = 'Chọn một ngày để xem doanh thu sẽ chuyển sang tháng nào.';
+                return;
+            }
+            const from = getStatDate(item);
+            box.innerHTML = `💰 <b>${formatMoney(mo.tong)}</b> sẽ được tính vào <b>Tháng ${d.getMonth() + 1}/${d.getFullYear()}</b> (ngày ${formatDateDisplay(d)})` +
+                (from && (from.getMonth() !== d.getMonth() || from.getFullYear() !== d.getFullYear()) ? `<br>Hiện đang ở Tháng ${from.getMonth() + 1}/${from.getFullYear()}.` : '');
+        }
+
+        function applyRevenueDate(clear) {
+            const item = rowByIndex(allValidData, currentRevRowIndex);
+            if (!item) return;
+            const iso = clear ? '' : document.getElementById('revDateInput').value;
+            if (!clear && !ISO_RE.test(iso)) { showToast('Hãy chọn ngày ghi nhận doanh thu.'); return; }
+
+            const rIdx = currentRevRowIndex;
+            const name = item['Khách hàng'] || findVal(item, 'khách') || 'Khách hàng';
+            const firstShoot = item._dateObj ? dateToISO(item._dateObj) : '';
+            const newRev = normalizeRev(iso, firstShoot);
+            const snap = snapshotData();
+
+            const meta = getMeta(item);
+            meta.rev = newRev;
+            setVal(item, 'ghi chú', composeNote(getNote(item), meta), 'Ghi chú');
+            applyRowDates(item);
+
+            const payload = buildPayloadFromRow(item);
+            closeRevenueModal();
+            saveCache(allValidData);
+            renderUI(allValidData);
+            if (newRev) {
+                const d = parseDateCustom(newRev);
+                showToast(`Đã chuyển doanh thu của "${name}" sang tháng ${d.getMonth() + 1}/${d.getFullYear()}`);
+            } else {
+                showToast(`Đã trả doanh thu của "${name}" về ngày chụp gốc`);
+            }
+            pushChange(payload, list => { const r = rowByIndex(list, rIdx); return !!r && getMeta(r).rev === newRev; }, snap);
+        }
+
+        // ======== TẠO / SỬA / XÓA ========
+        function countSimilar(list, name, firstISO) {
+            return list.filter(r => sameName(r, name) && r._dateObj && dateToISO(r._dateObj) === firstISO).length;
         }
 
         async function submitCreate(e) {
-            e.preventDefault(); const btn = document.getElementById('btnCreate'); btn.innerText = "ĐANG ĐỒNG BỘ..."; btn.style.opacity = 0.7; btn.disabled = true;
+            e.preventDefault();
+            if (guardSyncBusy()) return;
+            const btn = document.getElementById('btnCreate'); btn.innerText = "ĐANG ĐỒNG BỘ..."; btn.style.opacity = 0.7; btn.disabled = true;
             const autoRemind = document.getElementById('c_auto_remind').checked;
-            let finalNgayChup = document.getElementById('c_ngay').value;
-if (document.getElementById('c_is_multi_day').checked && document.getElementById('c_ngay2').value) {
-    finalNgayChup += " | " + document.getElementById('c_ngay2').value;
-}
-const payload = { action: "CREATE", ngayChup: finalNgayChup, thoiGian: document.getElementById('c_thoigian').value, khachHang: document.getElementById('c_khach').value, linkFacebook: document.getElementById('c_linkfb').value, zalo: document.getElementById('c_zalo').value, instagram: document.getElementById('c_ig').value, diaDiem: document.getElementById('c_diadiem').value, linkMaps: document.getElementById('c_linkmaps').value, linkDrive: document.getElementById('c_linkdrive').value, noiDung: document.getElementById('c_noidung').value, giaGoi: parseNum(document.getElementById('c_gia').value), phiDiLai: parseNum(document.getElementById('c_phi').value), coc: parseNum(document.getElementById('c_coc').value), ghiChu: document.getElementById('c_ghichu').value, sdt: document.getElementById('c_sdt').value };
+            const dates = readShootDates('c');
+            const rev = normalizeRev(document.getElementById('c_revdate').value, dates.d1);
+            const snap = snapshotData();
+            const payload = {
+                action: "CREATE", ngayChup: dates.text, thoiGian: document.getElementById('c_thoigian').value,
+                khachHang: document.getElementById('c_khach').value.trim(), linkFacebook: document.getElementById('c_linkfb').value,
+                zalo: document.getElementById('c_zalo').value, instagram: document.getElementById('c_ig').value,
+                diaDiem: document.getElementById('c_diadiem').value, linkMaps: document.getElementById('c_linkmaps').value,
+                linkDrive: document.getElementById('c_linkdrive').value, noiDung: document.getElementById('c_noidung').value,
+                giaGoi: parseNum(document.getElementById('c_gia').value), phiDiLai: parseNum(document.getElementById('c_phi').value),
+                coc: parseNum(document.getElementById('c_coc').value),
+                ghiChu: composeNote(document.getElementById('c_ghichu').value, { rev, pays: [] }),
+                sdt: document.getElementById('c_sdt').value
+            };
+            const before = countSimilar(allValidData, payload.khachHang, dates.d1);
             let newRowIdx = Date.now();
             let newItem = { "Ngày chụp": payload.ngayChup, "Thời gian": payload.thoiGian, "Khách hàng": payload.khachHang, "Link Facebook": payload.linkFacebook, "SĐT Zalo": payload.zalo, "Link Instagram": payload.instagram, "Địa điểm": payload.diaDiem, "Link Maps": payload.linkMaps, "Link Drive": payload.linkDrive, "Nội dung": payload.noiDung, "Giá gói": payload.giaGoi, "Phí đi lại": payload.phiDiLai, "Cọc": payload.coc, "Còn lại": (payload.giaGoi + payload.phiDiLai) - payload.coc, "Ghi chú": payload.ghiChu, "SĐT": payload.sdt, "_rowIndex": newRowIdx };
-            newItem._dateObj = parseDateCustom(payload.ngayChup); allValidData.push(newItem);
+            applyRowDates(newItem); allValidData.push(newItem);
             if (newItem._dateObj) {
                 calSelectedDate = newItem._dateObj;
                 calViewYear = newItem._dateObj.getFullYear();
                 calViewMonth = newItem._dateObj.getMonth();
             }
-            localStorage.setItem('chutoanFotoCache', JSON.stringify(allValidData));
+            saveCache(allValidData);
             renderUI(allValidData); closeModal(); document.getElementById('formCreate').reset(); btn.innerText = "TẠO LỊCH & ĐỒNG BỘ"; btn.style.opacity = 1; btn.disabled = false;
             showToast(`Đã tạo lịch cho khách "${payload.khachHang}"`);
             if (autoRemind) {
                 setTimeout(() => addBookingToAppleCalendar(newRowIdx), 300);
             }
-            fetch(API_URL, { 
-                method: 'POST', 
-                mode: 'no-cors', 
-                headers: { 'Content-Type': 'application/json' }, 
-                body: JSON.stringify(payload) 
-            }).then(() => setTimeout(silentFetchData, 1200));
+            pushChange(payload, list => countSimilar(list, payload.khachHang, dates.d1) > before, snap);
         }
 
         async function submitEdit(e) {
-            e.preventDefault(); const btn = document.getElementById('btnEdit'); btn.innerText = "ĐANG LƯU..."; btn.style.opacity = 0.7; btn.disabled = true;
-            let finalNgayChup = document.getElementById('e_ngay').value;
-if (document.getElementById('e_is_multi_day').checked && document.getElementById('e_ngay2').value) {
-    finalNgayChup += " | " + document.getElementById('e_ngay2').value;
-}
-const payload = { action: "EDIT_ROW", rowIndex: document.getElementById('e_rowindex').value, ngayChup: finalNgayChup, thoiGian: document.getElementById('e_thoigian').value, khachHang: document.getElementById('e_khach').value, linkFacebook: document.getElementById('e_linkfb').value, zalo: document.getElementById('e_zalo').value, instagram: document.getElementById('e_ig').value, noiDung: document.getElementById('e_noidung').value, diaDiem: document.getElementById('e_diadiem').value, linkMaps: document.getElementById('e_linkmaps').value, linkDrive: document.getElementById('e_linkdrive').value, giaGoi: parseNum(document.getElementById('e_gia').value), phiDiLai: parseNum(document.getElementById('e_phi').value), coc: parseNum(document.getElementById('e_coc').value), ghiChu: document.getElementById('e_ghichu').value, sdt: document.getElementById('e_sdt').value };
-            let item = allValidData.find(r => String(r._rowIndex) === String(payload.rowIndex));
+            e.preventDefault();
+            if (guardSyncBusy()) return;
+            const btn = document.getElementById('btnEdit'); btn.innerText = "ĐANG LƯU..."; btn.style.opacity = 0.7; btn.disabled = true;
+            const rIdx = document.getElementById('e_rowindex').value;
+            let item = rowByIndex(allValidData, rIdx);
+            const dates = readShootDates('e');
+            const snap = snapshotData();
+
+            // Giữ nguyên lịch sử trả dần; chỉ đổi ngày ghi nhận doanh thu theo form
+            const oldMeta = item ? getMeta(item) : { rev: '', pays: [] };
+            const meta = { rev: normalizeRev(document.getElementById('e_revdate').value, dates.d1), pays: oldMeta.pays.slice() };
+            const cocForm = parseNum(document.getElementById('e_coc').value);
+            const paysSum = meta.pays.reduce((s, p) => s + p.amt, 0);
+
+            const payload = {
+                action: "EDIT_ROW", rowIndex: rIdx, ngayChup: dates.text, thoiGian: document.getElementById('e_thoigian').value,
+                khachHang: document.getElementById('e_khach').value.trim(), linkFacebook: document.getElementById('e_linkfb').value,
+                zalo: document.getElementById('e_zalo').value, instagram: document.getElementById('e_ig').value,
+                noiDung: document.getElementById('e_noidung').value, diaDiem: document.getElementById('e_diadiem').value,
+                linkMaps: document.getElementById('e_linkmaps').value, linkDrive: document.getElementById('e_linkdrive').value,
+                giaGoi: parseNum(document.getElementById('e_gia').value), phiDiLai: parseNum(document.getElementById('e_phi').value),
+                coc: cocForm + paysSum,
+                ghiChu: composeNote(document.getElementById('e_ghichu').value, meta),
+                sdt: document.getElementById('e_sdt').value
+            };
             if (item) {
-                let keys = Object.keys(item); item[keys.find(k=>k.toLowerCase().includes('ngày')) || 'Ngày chụp'] = payload.ngayChup; item[keys.find(k=>k.toLowerCase().includes('thời gian')) || 'Thời gian'] = payload.thoiGian; item[keys.find(k=>k.toLowerCase().includes('khách')) || 'Khách hàng'] = payload.khachHang; item['Link Facebook'] = payload.linkFacebook; item['SĐT Zalo'] = payload.zalo; item['Link Instagram'] = payload.instagram; item[keys.find(k=>k.toLowerCase().includes('địa điểm')) || 'Địa điểm'] = payload.diaDiem; item['Link Maps'] = payload.linkMaps; item['Link Drive'] = payload.linkDrive; item[keys.find(k=>k.toLowerCase().includes('nội dung')) || 'Nội dung'] = payload.noiDung; item[keys.find(k=>k.toLowerCase().includes('giá')) || 'Giá gói'] = payload.giaGoi; item[keys.find(k=>k.toLowerCase().includes('phí')) || 'Phí đi lại'] = payload.phiDiLai; item[keys.find(k=>k.toLowerCase().includes('cọc')) || 'Cọc'] = payload.coc; let tt = parseNum(findVal(item, 'thanh toán thêm')) || 0; item[keys.find(k=>k.toLowerCase().includes('còn lại')) || 'Còn lại'] = (payload.giaGoi + payload.phiDiLai) - (payload.coc + tt); item[keys.find(k=>k.toLowerCase().includes('ghi chú')) || 'Ghi chú'] = payload.ghiChu; item[keys.find(k=>k.toLowerCase().includes('sđt')) || 'SĐT'] = payload.sdt; item._dateObj = parseDateCustom(payload.ngayChup);
+                const tt = moneyOf(item).tt;
+                applyPayloadToItem(item, payload, tt);
             }
-            localStorage.setItem('chutoanFotoCache', JSON.stringify(allValidData));
+            saveCache(allValidData);
             renderUI(allValidData); closeModal(); btn.innerText = "LƯU CẬP NHẬT"; btn.style.opacity = 1; btn.disabled = false;
             showToast(`Đã cập nhật lịch của "${payload.khachHang}"`);
-            fetch(API_URL, { 
-                method: 'POST', 
-                mode: 'no-cors', 
-                headers: { 'Content-Type': 'application/json' }, 
-                body: JSON.stringify(payload) 
-            }).then(() => setTimeout(silentFetchData, 1000));
+            pushChange(payload, list => {
+                const r = rowByIndex(list, rIdx); if (!r) return false;
+                const m = moneyOf(r);
+                return sameName(r, payload.khachHang) && m.gia === payload.giaGoi && m.phi === payload.phiDiLai && m.coc === payload.coc &&
+                    (r._dateObj ? dateToISO(r._dateObj) : '') === dates.d1 && getMeta(r).rev === meta.rev;
+            }, snap);
         }
 
         async function proceedDeleteBooking(rowIndex) {
-            let item = allValidData.find(r => String(r._rowIndex) === String(rowIndex));
+            let item = rowByIndex(allValidData, rowIndex);
             if (!item) return;
             let name = item['Khách hàng'] || findVal(item, 'khách') || 'Khách hàng';
-            
+
             if (!confirm(`Hành động này KHÔNG THỂ HOÀN TÁC.\nBạn có chắc chắn muốn XÓA vĩnh viễn lịch của khách "${name}" không?`)) return;
-            
-            allValidData = allValidData.filter(r => String(r._rowIndex) !== String(rowIndex)); 
-            localStorage.setItem('chutoanFotoCache', JSON.stringify(allValidData));
+
+            const snap = snapshotData();
+            const beforeLen = allValidData.length;
+            allValidData = allValidData.filter(r => String(r._rowIndex) !== String(rowIndex));
+            saveCache(allValidData);
             renderUI(allValidData);
             showToast(`Đã xóa lịch của "${name}"`);
-            fetch(API_URL, { 
-                method: 'POST', 
-                mode: 'no-cors', 
-                headers: { 'Content-Type': 'application/json' }, 
-                body: JSON.stringify({ action: "DELETE_ROW", rowIndex: rowIndex, khachHang: name }) 
-            }).then(() => setTimeout(silentFetchData, 1000));
+            pushChange(
+                { action: "DELETE_ROW", rowIndex: rowIndex, khachHang: name },
+                list => list.length < beforeLen,
+                snap
+            );
         }
+
+        // ======== GỘP LỊCH 2 NGÀY LIỀN NHAU (CÙNG KHÁCH) ========
+        let mergeCtx = null;
+
+        function mergeOrder(a, b) { return a._dateObj <= b._dateObj ? [a, b] : [b, a]; }
+        function shortDate(d) { return formatDateDisplay(d).slice(0, 5); }
+        function sameText(a, b) { return String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase(); }
+        function joinDistinct(a, b, sep) {
+            a = String(a || '').trim(); b = String(b || '').trim();
+            if (!a) return b;
+            if (!b || sameText(a, b)) return a;
+            return a + sep + b;
+        }
+        function driveOf(row) { return String(findVal(row, 'drive') || row['Link Drive'] || '').trim(); }
+
+        function proceedOpenMergeModal(rowIndex) {
+            const row = rowByIndex(allValidData, rowIndex);
+            if (!row) { showToast('Hệ thống đang đồng bộ, vui lòng thử lại sau giây lát.'); return; }
+            const cands = findMergeCandidates(row);
+            if (!cands.length) { showToast('Không có lịch liền kề của cùng khách để gộp.'); return; }
+            mergeCtx = { rowIndex: String(rowIndex), pick: String(cands[0]._rowIndex) };
+            renderMergeModal(true);
+            document.body.classList.add('modal-open');
+            document.getElementById('modalMerge').style.display = 'flex';
+        }
+
+        function closeMergeModal() {
+            document.getElementById('modalMerge').style.display = 'none';
+            mergeCtx = null;
+            removeModalOpenClass();
+        }
+
+        function pickMergeCandidate(idx) {
+            if (!mergeCtx) return;
+            mergeCtx.pick = String(idx);
+            renderMergeModal(true);
+        }
+
+        function renderMergeModal(resetFields) {
+            const row = rowByIndex(allValidData, mergeCtx.rowIndex);
+            const other = rowByIndex(allValidData, mergeCtx.pick);
+            if (!row || !other) return;
+            const cands = findMergeCandidates(row);
+
+            document.getElementById('mergePickBox').innerHTML = cands.length > 1
+                ? `<div class="form-hint" style="margin:0 0 8px;">Khách này có nhiều lịch liền kề, chọn lịch muốn gộp cùng:</div><div class="rev-chip-row">` +
+                  cands.map(c => `<button type="button" class="rev-chip" style="${String(c._rowIndex) === mergeCtx.pick ? 'border-color: var(--accent-gold); color: var(--accent-gold);' : ''}" onclick="pickMergeCandidate('${safeId(c._rowIndex)}')">${formatDateDisplay(c._dateObj)}<small>${esc(timeForDayIdx(c, 0) || 'Cả ngày')}</small></button>`).join('') + `</div>`
+                : '';
+
+            const [f, s] = mergeOrder(row, other);
+            document.getElementById('mergeDaysBox').innerHTML = [f, s].map(x => {
+                const m = moneyOf(x);
+                return `<div class="merge-day"><b>${formatDateDisplay(x._dateObj)}</b> • ${esc(timeForDayIdx(x, 0) || 'Cả ngày')} • ${esc(findVal(x, 'nội dung') || 'Gói chụp')}<br>` +
+                    `Tổng ${formatMoney(m.tong)} • Đã thu ${formatMoney(m.paid)} • ${m.conLai > 0 ? '<span style="color:var(--alert-red)">Nợ ' + formatMoney(m.conLai) + '</span>' : '<span style="color:var(--success-green)">Đã tất toán ✓</span>'}<br>` +
+                    `Drive: ${driveOf(x) ? '✓ đã có link' : 'chưa có'}</div>`;
+            }).join('');
+
+            if (resetFields) {
+                document.getElementById('m_thoigian').value = joinDistinct(timeForDayIdx(f, 0), timeForDayIdx(s, 0), ' | ');
+                document.getElementById('m_diadiem').value = joinDistinct(findVal(f, 'địa điểm'), findVal(s, 'địa điểm'), ' • ');
+                const pkgs = [];
+                [findVal(f, 'nội dung'), findVal(s, 'nội dung')].forEach(p => { p = String(p || '').trim() || 'Khác'; if (!pkgs.some(x => sameText(x, p))) pkgs.push(p); });
+                document.getElementById('m_noidung').innerHTML = pkgs.map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join('');
+                document.getElementById('m_linkdrive').value = driveOf(f) || driveOf(s);
+            }
+            updateMergePreview();
+        }
+
+        function mergedMoney(f, s) {
+            const m1 = moneyOf(f), m2 = moneyOf(s);
+            const gia = m1.gia + m2.gia, phi = m1.phi + m2.phi, coc = m1.coc + m2.coc, tt = m1.tt + m2.tt;
+            return { gia, phi, coc, tt, tong: gia + phi, conLai: Math.max(0, gia + phi - coc - tt) };
+        }
+
+        function updateMergePreview() {
+            if (!mergeCtx) return;
+            const row = rowByIndex(allValidData, mergeCtx.rowIndex);
+            const other = rowByIndex(allValidData, mergeCtx.pick);
+            const box = document.getElementById('mergePreview');
+            if (!row || !other || !box) return;
+            const [f, s] = mergeOrder(row, other);
+            const mm = mergedMoney(f, s);
+            box.innerHTML = `📅 Chụp 2 ngày: <b>${formatDateDisplay(f._dateObj)} &amp; ${formatDateDisplay(s._dateObj)}</b><br>` +
+                `💰 Tổng <b>${formatMoney(mm.tong)}</b> • Đã thu <b>${formatMoney(mm.coc + mm.tt)}</b> • ` +
+                (mm.conLai > 0 ? `Còn nợ <b>${formatMoney(mm.conLai)}</b> (thanh toán 1 lần)` : `<b>Đã tất toán ✓</b>`);
+        }
+
+        function applyMerge() {
+            if (guardSyncBusy()) return;
+            if (!mergeCtx) return;
+            const row = rowByIndex(allValidData, mergeCtx.rowIndex);
+            const other = rowByIndex(allValidData, mergeCtx.pick);
+            if (!row || !other) { showToast('Hệ thống đang đồng bộ, vui lòng thử lại sau giây lát.'); return; }
+            const [f, s] = mergeOrder(row, other);
+            const iso1 = dateToISO(f._dateObj), iso2 = dateToISO(s._dateObj);
+            const name = (f['Khách hàng'] || findVal(f, 'khách') || 'Khách hàng').toString().trim();
+            const dropName = (s['Khách hàng'] || findVal(s, 'khách') || name).toString().trim();
+            const mm = mergedMoney(f, s);
+            const meta1 = getMeta(f), meta2 = getMeta(s);
+
+            const driveNew = String(document.getElementById('m_linkdrive').value || '').trim();
+            // Ghi chú: ghép 2 ngày; link Drive không được chọn thì giữ lại trong ghi chú để không mất
+            const n1 = getNote(f).trim(), n2 = getNote(s).trim();
+            let note = (n1 && n2) ? (sameText(n1, n2) ? n1 : `[${shortDate(f._dateObj)}] ${n1}\n[${shortDate(s._dateObj)}] ${n2}`) : (n1 || n2);
+            [driveOf(f), driveOf(s)].forEach(d => { if (d && d !== driveNew && !note.includes(d)) note += (note ? '\n' : '') + 'Link Drive (cũ): ' + d; });
+
+            const rev = [meta1.rev, meta2.rev].filter(Boolean).sort().pop() || '';
+            const meta = { rev: normalizeRev(rev, iso1), pays: meta1.pays.concat(meta2.pays) };
+
+            const snap = snapshotData();
+            const beforeLen = allValidData.length;
+            const payload = Object.assign(buildPayloadFromRow(f), {
+                action: "MERGE_ROWS",
+                keepRowIndex: f._rowIndex, keepName: name, keepDate: iso1,
+                dropRowIndex: s._rowIndex, dropName: dropName, dropDate: iso2,
+                ngayChup: iso1 + ' | ' + iso2,
+                thoiGian: String(document.getElementById('m_thoigian').value || '').trim(),
+                diaDiem: String(document.getElementById('m_diadiem').value || '').trim(),
+                noiDung: document.getElementById('m_noidung').value || 'Khác',
+                linkDrive: driveNew,
+                giaGoi: mm.gia, phiDiLai: mm.phi, coc: mm.coc,
+                ghiChu: composeNote(note, meta)
+            });
+            // Thông tin liên hệ: lấy của lịch đầu, thiếu thì lấy của lịch sau
+            payload.sdt = payload.sdt || getPhone(s);
+            payload.zalo = payload.zalo || (findVal(s, 'zalo') || s['SĐT Zalo'] || '');
+            payload.linkFacebook = payload.linkFacebook || (findVal(s, 'facebook') || s['Link Facebook'] || '');
+            payload.instagram = payload.instagram || (findVal(s, 'instagram') || s['Link Instagram'] || '');
+            payload.linkMaps = payload.linkMaps || (findVal(s, 'maps') || s['Link Maps'] || '');
+
+            // Cập nhật màn hình ngay (lạc quan), đồng bộ & xác nhận ở pushChange
+            applyPayloadToItem(f, payload, mm.tt);
+            setVal(f, 'thanh toán thêm', mm.tt, 'Thanh toán thêm');
+            allValidData = allValidData.filter(r => r !== s);
+            calSelectedDate = f._dateObj;
+            calViewYear = f._dateObj.getFullYear();
+            calViewMonth = f._dateObj.getMonth();
+
+            closeMergeModal();
+            saveCache(allValidData);
+            renderUI(allValidData);
+            showToast(`Đã gộp lịch ${shortDate(f._dateObj)} & ${shortDate(s._dateObj)} của "${name}" thành 1 lịch`);
+            pushChange(payload, list => list.length < beforeLen && list.some(r => sameName(r, name) && r._dateObj && r._dateObj2 &&
+                dateToISO(r._dateObj) === iso1 && dateToISO(r._dateObj2) === iso2), snap);
+        }
+
+        loadData();
     </script>
 </body>
 </html>
