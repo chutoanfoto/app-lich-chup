@@ -949,6 +949,16 @@
         }
         .merge-day b { color: var(--text-main); }
         .merge-arrow { text-align: center; font-size: 18px; margin: -2px 0 8px; color: var(--accent-gold); font-weight: 800; }
+
+        /* ==== CHI PHÍ & LÃI RÒNG ==== */
+        .btn-cost { border-style: solid; border-color: rgba(231, 76, 60, 0.4); background: rgba(231, 76, 60, 0.08); }
+        .cost-box { margin: 4px 0 10px; padding: 10px 12px; border-radius: 12px; background: var(--widget-inner-bg); border: 1px solid var(--divider-line); }
+        .cost-box .detail-item { margin-bottom: 6px; font-size: 12.5px; }
+        .cost-box .detail-item:last-child { margin-bottom: 0; }
+        .cost-row { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; }
+        .cost-row .cost-label { flex: 1 1 52%; min-width: 0; }
+        .cost-row .cost-amt { flex: 1 1 36%; min-width: 0; text-align: right; }
+        .cost-del { flex: 0 0 38px; height: 38px; border-radius: 12px; border: 1px solid var(--divider-line); background: var(--btn-secondary-bg); color: var(--alert-red); font-weight: 800; cursor: pointer; touch-action: manipulation; }
     </style>
 </head>
 <body>
@@ -1035,6 +1045,28 @@
 
             <button type="button" class="btn-submit" onclick="applyMerge()">GỘP THÀNH 1 LỊCH & ĐỒNG BỘ</button>
             <div class="form-hint">Sau khi gộp chỉ còn 1 thẻ: 1 link Drive, 1 lần thanh toán, tiền cọc và tiền đã thu của 2 ngày được cộng lại. Việc gộp không tự tách ngược lại được.</div>
+        </div>
+    </div>
+
+    <!-- MODAL CHI PHÍ & LÃI RÒNG TỪNG JOB -->
+    <div class="modal" id="modalCost" onclick="if(event.target === this) closeCostModal()">
+        <div class="modal-content glass-fx" onclick="event.stopPropagation()" style="max-width: 460px; margin: auto; border-radius: 32px 32px 0 0;">
+            <div class="modal-header" style="margin-bottom: 14px;">
+                <h3>💸 CHI PHÍ &amp; LÃI RÒNG</h3>
+                <span class="close-btn" onclick="closeCostModal()">✕</span>
+            </div>
+            <div id="costSummaryBox" style="padding: 14px 16px; border-radius: 18px; background: var(--widget-inner-bg); border: 1px solid var(--divider-line); margin-bottom: 14px; font-size: 14px; line-height: 1.7;"></div>
+
+            <div class="form-hint" style="margin: 0 0 8px;">Gợi ý nhanh (bấm để thêm dòng):</div>
+            <div class="rev-chip-row" id="costPresetRow"></div>
+
+            <div id="costRows"></div>
+            <button type="button" class="rev-chip" style="margin: 4px 0 14px;" onclick="costAdd('')">+ Thêm khoản khác</button>
+
+            <div class="rev-preview" id="costTotals"></div>
+
+            <button type="button" class="btn-submit" onclick="applyCosts()">LƯU CHI PHÍ</button>
+            <div class="form-hint">Chi phí được tính vào tháng của doanh thu job này (theo ngày chụp, hoặc ngày đã chuyển doanh thu). Xóa hết các dòng rồi lưu để bỏ chi phí.</div>
         </div>
     </div>
 
@@ -1276,6 +1308,15 @@
                     <div class="stat-label">Tổng Phụ Phí (Đi lại) <span id="toggleTravelIcon" style="display:inline-block; transition: transform 0.2s; margin-left:2px;">▼</span></div>
                     <div class="stat-value" id="totalTravelFee" style="font-size: 16px; color: var(--text-muted);">0 đ</div>
                 </div>
+                <div class="stat-card glass-fx clickable-card" style="padding: 16px; cursor: pointer; touch-action: manipulation;" onclick="toggleCostDetails()">
+                    <div class="stat-label">Tổng Chi Phí <span id="toggleCostIcon" style="display:inline-block; transition: transform 0.2s; margin-left:2px;">▼</span></div>
+                    <div class="stat-value" id="totalCost" style="font-size: 16px; color: var(--alert-red);">0 đ</div>
+                </div>
+                <div class="stat-card glass-fx" style="padding: 16px;">
+                    <div class="stat-label">Lãi Ròng</div>
+                    <div class="stat-value" id="netProfit" style="font-size: 16px; color: var(--success-green);">0 đ</div>
+                    <div id="profitMargin" style="font-size: 10.5px; font-weight: 700; color: var(--text-muted); margin-top: 3px;"></div>
+                </div>
             </div>
 
             <!-- KHUNG CHI TIẾT TIỀN CỌC ĐÃ THU -->
@@ -1283,6 +1324,9 @@
 
             <!-- KHUNG CHI TIẾT PHỤ PHÍ ĐI LẠI -->
             <div id="travelFeeDetailsContainer" style="display: none; margin-bottom: 22px; animation: fadeIn 0.25s ease;"></div>
+
+            <!-- KHUNG CHI TIẾT CHI PHÍ -->
+            <div id="costDetailsContainer" style="display: none; margin-bottom: 22px; animation: fadeIn 0.25s ease;"></div>
 
             <!-- CƠ CẤU GÓI CHỤP -->
             <div class="stats-section-title">
@@ -1542,6 +1586,8 @@
                 conLai: Math.max(0, conLaiRaw),
                 du: Math.max(0, -conLaiRaw),         // khách trả dư
                 settled,
+                cost: costSumOf(row),                // chi phí thực tế của job
+                profit: tong - costSumOf(row),       // lãi ròng = tổng tiền - chi phí
                 paid: settled ? tong : (coc + tt)
             };
         }
@@ -1561,7 +1607,7 @@
         // (Google Sheet không có cột riêng cho 2 thông tin này nên được cất kèm trong Ghi chú, app tự ẩn đi khi hiển thị)
         const ISO_RE = /^\d{4}-\d{2}-\d{2}$/;
         function parseMeta(rawNote) {
-            const meta = { rev: '', pays: [] };
+            const meta = { rev: '', pays: [], costs: [] };
             const m = /#CTF\{([^}]*)\}#/.exec(String(rawNote || ''));
             if (!m) return meta;
             m[1].split(';').forEach(part => {
@@ -1569,6 +1615,11 @@
                 if (i < 0) return;
                 const k = part.slice(0, i).trim(), v = part.slice(i + 1).trim();
                 if (k === 'rev' && ISO_RE.test(v)) meta.rev = v;
+                if (k === 'cost') v.split(',').forEach(x => {
+                    const i2 = x.lastIndexOf(':'); if (i2 < 0) return;
+                    const amt = parseInt(x.slice(i2 + 1), 10); const l = x.slice(0, i2).trim();
+                    if (amt > 0) meta.costs.push({ l: l || 'Chi phí khác', a: amt });
+                });
                 if (k === 'pay') v.split(',').forEach(x => {
                     const pr = x.split(':'); const amt = parseInt(pr[1], 10);
                     if (ISO_RE.test(pr[0]) && amt > 0) meta.pays.push({ d: pr[0], amt });
@@ -1581,6 +1632,7 @@
             const parts = [];
             if (meta && meta.rev) parts.push('rev=' + meta.rev);
             if (meta && meta.pays && meta.pays.length) parts.push('pay=' + meta.pays.map(p => p.d + ':' + p.amt).join(','));
+            if (meta && meta.costs && meta.costs.length) parts.push('cost=' + meta.costs.map(c => sanitizeCostLabel(c.l) + ':' + c.a).join(','));
             return parts.length ? '#CTF{' + parts.join(';') + '}#' : '';
         }
         function composeNote(clean, meta) {
@@ -1590,6 +1642,9 @@
         }
         function getMeta(row) { return row._meta || (row._meta = parseMeta(findVal(row, 'ghi chú'))); }
         function getNote(row) { return stripMeta(findVal(row, 'ghi chú')); }
+        function sanitizeCostLabel(s) { return String(s == null ? '' : s).replace(/[;,:=#{}|\r\n]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 40) || 'Chi phí khác'; }
+        function costListOf(row) { return getMeta(row).costs || []; }
+        function costSumOf(row) { return costListOf(row).reduce((s, c) => s + c.a, 0); }
         function paysSumOf(row) { return getMeta(row).pays.reduce((s, p) => s + p.amt, 0); }
         function getRevDate(row) { const m = getMeta(row); return m.rev ? parseDateCustom(m.rev) : null; }
         // Ngày dùng để tính BÁO CÁO TÀI CHÍNH: ngày ghi nhận doanh thu (nếu có), mặc định là ngày chụp đầu
@@ -1703,6 +1758,14 @@
             syncBusy++;
             setSyncBadge('busy', '⏳ Đang đồng bộ với Google Sheet...');
             try {
+                const pin = getAuthPin();
+                if (!pin) {
+                    if (snapshot) restoreSnapshot(snapshot);
+                    setSyncBadge('error', '⚠️ Phiên nhập PIN đã hết hạn — chưa lưu, đã hoàn tác');
+                    showToast('Phiên PIN đã hết hạn (30 phút). Hãy thực hiện lại thao tác và nhập PIN.');
+                    return false;
+                }
+                payload.pin = pin;
                 try {
                     await fetch(API_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
                 } catch (netErr) {
@@ -2768,6 +2831,11 @@ function isRowHasDate(row, targetDate) {
                 ? `<div class="detail-item"><span>Doanh thu tính vào</span><span>${formatDateDisplay(revD)}</span></div>`
                 : '';
 
+            let costBoxHTML = '';
+            if (mo.cost > 0) {
+                costBoxHTML = `<div class="cost-box">` + costListOf(row).map(c => `<div class="detail-item"><span>${esc(c.l)}</span><span>-${formatMoney(c.a)}</span></div>`).join('') +
+                    `<div class="detail-item" style="font-weight:800;"><span>Lãi ròng (tổng tiền − chi phí)</span><span style="color:${mo.profit >= 0 ? 'var(--success-green)' : 'var(--alert-red)'};">${formatMoney(mo.profit)}</span></div></div>`;
+            }
             let expId = `${idPrefix}-${rowIndex}`;
             return `
                 <div class="card" data-search="${esc(searchString)}" data-upcoming="${isUpcomingAttr}" data-debt="${isDebtAttr}" data-nodrive="${isNoDriveAttr}" onclick="toggleSection('${expId}', this, true)">
@@ -2795,9 +2863,11 @@ function isRowHasDate(row, targetDate) {
                         ${extraPaidLine}
                         ${payHistoryHTML}
                         ${revLine}
+                        ${costBoxHTML}
                         ${noteHTML}
                         ${paidBtnHTML}
                         ${mergeBtnHTML}
+                        <button type="button" class="btn-rev btn-cost" onclick="event.stopPropagation(); requireSecurity('cost', '${rowIndex}')">💸 GHI CHI PHÍ / XEM LÃI RÒNG</button>
                         <button type="button" class="btn-rev" onclick="event.stopPropagation(); requireSecurity('rev', '${rowIndex}')">📅 CHUYỂN DOANH THU SANG THÁNG KHÁC</button>
                         <button type="button" class="btn-receipt" onclick="event.stopPropagation(); openReceiptModal('${rowIndex}')">${ICON_RECEIPT} XUẤT PHIẾU XÁC NHẬN</button>
                         <div class="card-btns-row">
@@ -2876,6 +2946,10 @@ function isRowHasDate(row, targetDate) {
             }
         }
 
+        // PIN vừa nhập đúng được giữ trong bộ nhớ (không lưu ổ đĩa) 30 phút để gửi kèm lệnh ghi lên Apps Script
+        let sessionPin = '', sessionPinAt = 0;
+        function getAuthPin() { return (sessionPin && Date.now() - sessionPinAt < 30 * 60 * 1000) ? sessionPin : ''; }
+
         function requireSecurity(action, rowIndex) {
             if (guardSyncBusy()) return;
             pendingAction = action;
@@ -2915,6 +2989,7 @@ function isRowHasDate(row, targetDate) {
             let pin = pinEl.value;
             if (sha256Hex(pin) === PIN_HASH) {
                 pinLockSave({ n: 0, until: 0 });
+                sessionPin = pin; sessionPinAt = Date.now();
                 let act = pendingAction; let rIdx = pendingRowIndex;
                 closeSecurityModal();
 
@@ -2924,6 +2999,8 @@ function isRowHasDate(row, targetDate) {
                     else if (act === 'pay') proceedMarkPaid(rIdx);
                     else if (act === 'rev') proceedOpenRevenueModal(rIdx);
                     else if (act === 'merge') proceedOpenMergeModal(rIdx);
+                    else if (act === 'cost') proceedOpenCostModal(rIdx);
+                    else if (act === 'create') proceedOpenCreateModal(rIdx || '');
                 }, 50);
             } else {
                 const n = lock.n + 1;
@@ -3325,6 +3402,7 @@ function isRowHasDate(row, targetDate) {
             let fMonth = document.getElementById('filterMonth').value;
             let tRev = 0, tPaid = 0, tDebt = 0, tTravelFee = 0, tNetPkgRev = 0;
             let tFutureDeposit = 0;
+            let tCost = 0; const costArr = []; const costCat = {};
 
             let nameMap = {};
             let serviceMap = {};
@@ -3347,6 +3425,11 @@ function isRowHasDate(row, targetDate) {
                     let thuThucTe = mo.paid;
 
                     tRev += mo.tong; tPaid += thuThucTe; tDebt += conLai; tTravelFee += phi; tNetPkgRev += gia;
+                    tCost += mo.cost;
+                    if (mo.cost > 0) {
+                        costArr.push({ name: (row['Khách hàng'] || findVal(row, 'khách') || 'Khách hàng').toString().trim(), date: dObj ? formatDateDisplay(dObj) : '--', pkg: pkgName, cost: mo.cost, profit: mo.profit, rowIndex: row._rowIndex, dObj: dObj });
+                        costListOf(row).forEach(c => { costCat[c.l] = (costCat[c.l] || 0) + c.a; });
+                    }
 
                     let rawName = (row['Khách hàng'] || findVal(row, 'khách') || "Khách hàng").toString().trim();
                     let moved = !!(getRevDate(row) && row._dateObj && !isSameDate(getRevDate(row), row._dateObj));
@@ -3367,9 +3450,10 @@ function isRowHasDate(row, targetDate) {
                         });
                     }
 
-                    if (!serviceMap[pkgName]) serviceMap[pkgName] = { count: 0, revenue: 0 };
+                    if (!serviceMap[pkgName]) serviceMap[pkgName] = { count: 0, revenue: 0, cost: 0 };
                     serviceMap[pkgName].count += 1;
                     serviceMap[pkgName].revenue += mo.tong;
+                    serviceMap[pkgName].cost += mo.cost;
 
                     if (thuThucTe > 0) {
                         let moneyLabel = (conLai > 0) ? "(Tiền cọc)" : "(Tất toán)";
@@ -3437,6 +3521,14 @@ function isRowHasDate(row, targetDate) {
             document.getElementById('totalTravelFee').innerText = formatMoney(tTravelFee);
             document.getElementById('totalFutureDeposit').innerText = formatMoney(tFutureDeposit);
             document.getElementById('netPackageRevenue').innerText = formatMoney(tNetPkgRev);
+            document.getElementById('totalCost').innerText = formatMoney(tCost);
+            (function () {
+                const profit = tRev - tCost;
+                const pEl = document.getElementById('netProfit');
+                pEl.innerText = formatMoney(profit);
+                pEl.style.color = profit >= 0 ? 'var(--success-green)' : 'var(--alert-red)';
+                document.getElementById('profitMargin').innerText = (tCost > 0 && tRev > 0) ? ('Biên lãi ' + Math.round(profit / tRev * 100) + '% doanh thu') : (tCost > 0 ? '' : 'Chưa ghi chi phí');
+            })();
 
             let avgRev = totalJobs > 0 ? Math.round(tRev / totalJobs) : 0;
             document.getElementById('avgRevenue').innerText = formatMoney(avgRev);
@@ -3537,6 +3629,7 @@ function isRowHasDate(row, targetDate) {
             }
             travelFeeHtml += `</div>`;
             document.getElementById('travelFeeDetailsContainer').innerHTML = travelFeeHtml;
+            document.getElementById('costDetailsContainer').innerHTML = buildCostDetailsHTML(costArr, costCat, tCost);
 
             // CƠ CẤU GÓI CHỤP
             let sortedServices = Object.keys(serviceMap).sort((a, b) => serviceMap[b].revenue - serviceMap[a].revenue);
@@ -3550,7 +3643,7 @@ function isRowHasDate(row, targetDate) {
                         <div style="display:flex; justify-content: space-between; align-items:flex-end; margin-bottom: 8px;">
                             <div class="service-info">
                                 <span class="service-name">${ICON_MINI_STAR} ${esc(pkg)}</span>
-                                <span class="service-count">${serviceMap[pkg].count} lịch chụp</span>
+                                <span class="service-count">${serviceMap[pkg].count} lịch chụp${serviceMap[pkg].cost > 0 ? ' • Lãi ' + formatMoney(serviceMap[pkg].revenue - serviceMap[pkg].cost) : ''}</span>
                             </div>
                             <div style="text-align: right;">
                                 <span class="service-revenue">${formatMoney(pkgRev)}</span>
@@ -3573,7 +3666,10 @@ function isRowHasDate(row, targetDate) {
         // ======== FORM TẠO / SỬA LỊCH ========
         function todayISO() { return dateToISO(new Date()); }
 
-        function openModal(prefillDateISO = '') {
+        // Tạo lịch mới cũng phải nhập PIN (Apps Script kiểm tra PIN cho mọi lệnh ghi)
+        function openModal(prefillDateISO = '') { requireSecurity('create', typeof prefillDateISO === 'string' ? prefillDateISO : ''); }
+
+        function proceedOpenCreateModal(prefillDateISO = '') {
             if (guardSyncBusy()) return;
             document.getElementById('modalTitle').innerText = "TẠO LỊCH MỚI";
             document.getElementById('tab-create').classList.add('active');
@@ -3939,7 +4035,7 @@ function isRowHasDate(row, targetDate) {
 
             // Giữ nguyên lịch sử trả dần; chỉ đổi ngày ghi nhận doanh thu theo form
             const oldMeta = item ? getMeta(item) : { rev: '', pays: [] };
-            const meta = { rev: normalizeRev(document.getElementById('e_revdate').value, dates.d1), pays: oldMeta.pays.slice() };
+            const meta = { rev: normalizeRev(document.getElementById('e_revdate').value, dates.d1), pays: oldMeta.pays.slice(), costs: (oldMeta.costs || []).slice() };
             const cocForm = parseNum(document.getElementById('e_coc').value);
             const paysSum = meta.pays.reduce((s, p) => s + p.amt, 0);
 
@@ -4095,7 +4191,7 @@ function isRowHasDate(row, targetDate) {
             [driveOf(f), driveOf(s)].forEach(d => { if (d && d !== driveNew && !note.includes(d)) note += (note ? '\n' : '') + 'Link Drive (cũ): ' + d; });
 
             const rev = [meta1.rev, meta2.rev].filter(Boolean).sort().pop() || '';
-            const meta = { rev: normalizeRev(rev, iso1), pays: meta1.pays.concat(meta2.pays) };
+            const meta = { rev: normalizeRev(rev, iso1), pays: meta1.pays.concat(meta2.pays), costs: (meta1.costs || []).concat(meta2.costs || []) };
 
             const snap = snapshotData();
             const beforeLen = allValidData.length;
@@ -4132,6 +4228,161 @@ function isRowHasDate(row, targetDate) {
             showToast(`Đã gộp lịch ${shortDate(f._dateObj)} & ${shortDate(s._dateObj)} của "${name}" thành 1 lịch`);
             pushChange(payload, list => list.length < beforeLen && list.some(r => sameName(r, name) && r._dateObj && r._dateObj2 &&
                 dateToISO(r._dateObj) === iso1 && dateToISO(r._dateObj2) === iso2), snap);
+        }
+        // ======== CHI PHÍ TỪNG JOB & LÃI RÒNG ========
+        let costCtx = null; // { rowIndex, draft: [{l, a}] }
+        const COST_PRESETS = ['Thuê người hỗ trợ', 'Đi lại / xăng xe', 'In ấn / album', 'Thuê studio / địa điểm', 'Trang phục / makeup', 'Thuê thiết bị'];
+
+        function proceedOpenCostModal(rowIndex) {
+            const item = rowByIndex(allValidData, rowIndex);
+            if (!item) { showToast('Hệ thống đang đồng bộ, vui lòng thử lại sau giây lát.'); return; }
+            costCtx = { rowIndex: String(rowIndex), draft: costListOf(item).map(c => ({ l: c.l, a: c.a })) };
+            document.getElementById('costPresetRow').innerHTML = COST_PRESETS.map(p =>
+                `<button type="button" class="rev-chip" onclick="costAdd(this.getAttribute('data-l'))" data-l="${esc(p)}">+ ${esc(p)}</button>`).join('');
+            if (costCtx.draft.length === 0) costCtx.draft.push({ l: '', a: 0 });
+            renderCostModal();
+            document.body.classList.add('modal-open');
+            document.getElementById('modalCost').style.display = 'flex';
+        }
+
+        function closeCostModal() {
+            document.getElementById('modalCost').style.display = 'none';
+            costCtx = null;
+            removeModalOpenClass();
+        }
+
+        function renderCostModal(focusLast) {
+            const item = rowByIndex(allValidData, costCtx.rowIndex);
+            if (!item) return;
+            const name = item['Khách hàng'] || findVal(item, 'khách') || 'Khách hàng';
+            const mo = moneyOf(item);
+            document.getElementById('costSummaryBox').innerHTML =
+                `<div>Khách hàng: <b style="color:var(--text-main);">${esc(name)}</b> • ${esc(findVal(item, 'nội dung') || 'Gói chụp')}</div>` +
+                `<div>Tổng tiền job: <b style="color:var(--accent-gold);">${formatMoney(mo.tong)}</b></div>`;
+            document.getElementById('costRows').innerHTML = costCtx.draft.map((c, i) => `
+                <div class="cost-row">
+                    <input type="text" class="form-control cost-label" maxlength="40" placeholder="Hạng mục (VD: Thuê người)" value="${esc(c.l)}" oninput="costEdit(${i}, 'l', this.value)">
+                    <input type="text" inputmode="numeric" class="form-control cost-amt" placeholder="0" value="${formatInputMoney(c.a)}" oninput="costEdit(${i}, 'a', this.value, this)">
+                    <button type="button" class="cost-del" onclick="costRemove(${i})" aria-label="Xóa khoản này">✕</button>
+                </div>`).join('');
+            updateCostTotals();
+            if (focusLast) {
+                const inputs = document.querySelectorAll('#costRows .cost-row');
+                const last = inputs[inputs.length - 1];
+                if (last) { const f = last.querySelector(last.querySelector('.cost-label').value ? '.cost-amt' : '.cost-label'); if (f) f.focus(); }
+            }
+        }
+
+        function costEdit(i, field, value, el) {
+            if (!costCtx || !costCtx.draft[i]) return;
+            if (field === 'a') {
+                const n = parseNum(value);
+                costCtx.draft[i].a = Math.max(0, n);
+                if (el) el.value = n > 0 ? new Intl.NumberFormat('vi-VN').format(n) : '';
+            } else {
+                costCtx.draft[i].l = value;
+            }
+            updateCostTotals();
+        }
+
+        function costAdd(label) {
+            if (!costCtx) return;
+            const empty = costCtx.draft.find(c => !c.l && !c.a);
+            if (empty && label) empty.l = label; else costCtx.draft.push({ l: label || '', a: 0 });
+            renderCostModal(true);
+        }
+
+        function costRemove(i) {
+            if (!costCtx) return;
+            costCtx.draft.splice(i, 1);
+            if (costCtx.draft.length === 0) costCtx.draft.push({ l: '', a: 0 });
+            renderCostModal();
+        }
+
+        function costDraftTotal() { return costCtx.draft.reduce((s, c) => s + (c.a > 0 ? c.a : 0), 0); }
+
+        function updateCostTotals() {
+            const item = rowByIndex(allValidData, costCtx && costCtx.rowIndex);
+            const box = document.getElementById('costTotals');
+            if (!item || !box) return;
+            const mo = moneyOf(item);
+            const total = costDraftTotal();
+            const profit = mo.tong - total;
+            const margin = mo.tong > 0 ? Math.round(profit / mo.tong * 100) : 0;
+            box.innerHTML = `Tổng chi phí: <b>${formatMoney(total)}</b><br>Lãi ròng: <b style="color:${profit >= 0 ? 'var(--success-green)' : 'var(--alert-red)'};">${formatMoney(profit)}</b>` +
+                (mo.tong > 0 ? ` <span style="color:var(--text-muted);">(${margin}% doanh thu)</span>` : '');
+        }
+
+        function applyCosts() {
+            if (guardSyncBusy()) return;
+            const item = rowByIndex(allValidData, costCtx && costCtx.rowIndex);
+            if (!item) return;
+            const rIdx = costCtx.rowIndex;
+            const name = item['Khách hàng'] || findVal(item, 'khách') || 'Khách hàng';
+            const costs = costCtx.draft.filter(c => c.a > 0).map(c => ({ l: sanitizeCostLabel(c.l), a: c.a }));
+            const sum = costs.reduce((s, c) => s + c.a, 0);
+            const ref = { name: normalizeStr(name).trim(), date: item._dateObj ? dateToISO(item._dateObj) : '', time: normalizeStr(findVal(item, 'thời gian')).trim() };
+            const snap = snapshotData();
+
+            const meta = getMeta(item);
+            meta.costs = costs;
+            setVal(item, 'ghi chú', composeNote(getNote(item), meta), 'Ghi chú');
+            applyRowDates(item);
+
+            const payload = buildPayloadFromRow(item);
+            closeCostModal();
+            saveCache(allValidData);
+            renderUI(allValidData);
+            showToast(costs.length ? `Đã lưu chi phí ${formatMoney(sum)} cho "${name}"` : `Đã xóa chi phí của "${name}"`);
+            // Xác nhận theo tên + ngày + giờ (Sheet tự sắp xếp lại dòng sau mỗi lần ghi nên không dựa vào số dòng)
+            pushChange(payload, list => list.some(r =>
+                normalizeStr(r['Khách hàng'] || findVal(r, 'khách')).trim() === ref.name &&
+                (r._dateObj ? dateToISO(r._dateObj) : '') === ref.date &&
+                normalizeStr(findVal(r, 'thời gian')).trim() === ref.time &&
+                costSumOf(r) === sum), snap);
+        }
+
+        function toggleCostDetails() {
+            const container = document.getElementById('costDetailsContainer');
+            const icon = document.getElementById('toggleCostIcon');
+            if (container.style.display === 'none') { container.style.display = 'block'; icon.style.transform = 'rotate(180deg)'; }
+            else { container.style.display = 'none'; icon.style.transform = 'rotate(0deg)'; }
+        }
+
+        // Dựng khung chi tiết chi phí trong báo cáo
+        function buildCostDetailsHTML(costArr, costCat, tCost) {
+            let html = `<div class="stats-section-title">💸 CHI TIẾT CHI PHÍ</div><div class="service-list-container">`;
+            if (costArr.length === 0) {
+                return html + `<div style="text-align:center; font-size:12px; color:var(--text-muted); padding:10px;">Chưa ghi chi phí nào trong kỳ này. Mở thẻ lịch và bấm "Ghi chi phí".</div></div>`;
+            }
+            const cats = Object.keys(costCat).sort((a, b) => costCat[b] - costCat[a]);
+            cats.forEach(c => {
+                const pct = tCost > 0 ? (costCat[c] / tCost * 100) : 0;
+                html += `<div class="service-item" style="padding: 12px 16px;">
+                    <div style="display:flex; justify-content: space-between; align-items:center; gap:8px;">
+                        <span class="service-name" style="font-size:14px;">${esc(c)}</span>
+                        <span class="service-revenue" style="color: var(--alert-red); font-size: 14px;">-${formatMoney(costCat[c])}</span>
+                    </div>
+                    <div class="progress-bar-bg" style="height: 4px; margin-top:8px;"><div class="progress-bar-fill" style="width:${pct.toFixed(1)}%; background: var(--alert-red);"></div></div>
+                </div>`;
+            });
+            html += `</div><div class="stats-section-title" style="margin-top:16px;">THEO TỪNG JOB</div><div class="service-list-container">`;
+            costArr.sort((a, b) => (b.dObj ? b.dObj.getTime() : 0) - (a.dObj ? a.dObj.getTime() : 0));
+            costArr.forEach(item => {
+                html += `<div class="service-item clickable-card" style="padding: 12px 16px; cursor: pointer;" onclick="scrollToCard('${safeId(item.rowIndex)}')">
+                    <div style="display:flex; justify-content: space-between; align-items:center; gap:8px;">
+                        <div class="service-info" style="gap:4px;">
+                            <span class="service-name" style="font-size:14px;">${esc(item.name)}</span>
+                            <span class="service-count">${esc(item.date)} • ${esc(item.pkg)}</span>
+                        </div>
+                        <div style="text-align:right;">
+                            <div style="color: var(--alert-red); font-size: 13px; font-weight:800;">-${formatMoney(item.cost)}</div>
+                            <div style="color:${item.profit >= 0 ? 'var(--success-green)' : 'var(--alert-red)'}; font-size: 11px; font-weight:800; margin-top:2px;">Lãi ${formatMoney(item.profit)}</div>
+                        </div>
+                    </div>
+                </div>`;
+            });
+            return html + `</div>`;
         }
 
         loadData();
