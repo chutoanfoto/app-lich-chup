@@ -1034,6 +1034,27 @@
         .form-control, .form-select { padding: 13px 14px; border-radius: 12px; }
         .form-group label { font-size: 12px; letter-spacing: 0.3px; }
         .filter-pill { white-space: nowrap; }
+
+        /* ==== FORM TẠO / SỬA LỊCH GỌN, CHIA NHÓM ==== */
+        #formCreate .form-group, #formEdit .form-group { margin-bottom: 10px; }
+        #formCreate label, #formEdit label { font-size: 11.5px; font-weight: 700; color: var(--text-muted); margin-bottom: 5px; display: block; letter-spacing: 0.2px; }
+        .form-section { font-size: 11.5px; font-weight: 800; letter-spacing: 0.8px; text-transform: uppercase; color: var(--accent-gold); margin: 16px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--divider-line); }
+        .form-section:first-of-type { margin-top: 2px; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .form-row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+        .form-row .form-control, .form-row3 .form-control { padding: 12px 10px; font-size: 15px; min-width: 0; }
+        .form-row3 .money-input { text-align: right; }
+        .time-chips { display: flex; gap: 8px; margin: -2px 0 10px; flex-wrap: wrap; }
+        .multi-toggle { display: flex; align-items: center; gap: 8px; font-size: 13px !important; font-weight: 700 !important; color: var(--text-main) !important; margin: 4px 0 10px !important; cursor: pointer; }
+        .form-total { margin: -2px 0 6px; padding: 9px 12px; border-radius: 12px; font-size: 13px; font-weight: 800; background: var(--tag-gold-bg); color: var(--text-main); border: 1px solid rgba(197, 155, 39, 0.28); display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+        .form-total .due { color: var(--alert-red); }
+        .form-total .ok { color: var(--success-green); }
+        .form-more { margin: 14px 0 4px; border-radius: 14px; background: var(--widget-inner-bg); border: 1px solid var(--divider-line); padding: 0 12px; }
+        .form-more > summary { list-style: none; cursor: pointer; padding: 12px 0; font-size: 13px; font-weight: 800; color: var(--text-main); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+        .form-more > summary::-webkit-details-marker { display: none; }
+        .form-more > summary span { font-size: 11px; font-weight: 600; color: var(--text-muted); text-align: right; }
+        .form-more[open] > summary { border-bottom: 1px solid var(--divider-line); margin-bottom: 10px; }
+        .form-more[open] { padding-bottom: 4px; }
     </style>
 </head>
 <body>
@@ -1367,39 +1388,54 @@
             
             <div id="tab-create" class="tab-panel active">
                 <form id="formCreate" onsubmit="submitCreate(event)">
-                    <div class="form-group"><label>Ngày chụp chính</label><input type="date" id="c_ngay" class="form-control" required onchange="triggerCreateConflictCheck()"></div>
-                    <label style="display:flex; align-items:center; gap:8px; font-size:13px; font-weight:700; color:var(--text-main); margin: 6px 0 12px 4px; cursor:pointer;">
+                    <input type="hidden" id="c_linkmaps"><input type="hidden" id="c_linkdrive">
+
+                    <div class="form-section">Khách hàng</div>
+                    <div class="form-group"><label>Tên khách</label><input type="text" id="c_khach" class="form-control" required placeholder="Tên khách hàng" list="clientList" autocomplete="off" onchange="fillFromKnownClient()"><datalist id="clientList"></datalist><div class="form-hint" id="clientHint"></div></div>
+                    <div class="form-row">
+                        <div class="form-group"><label>Số điện thoại</label><input type="tel" id="c_sdt" class="form-control" placeholder="0987654321"></div>
+                        <div class="form-group"><label>Zalo</label><input type="tel" id="c_zalo" class="form-control" placeholder="Nếu khác SĐT"></div>
+                    </div>
+
+                    <div class="form-section">Lịch chụp</div>
+                    <div class="form-row">
+                        <div class="form-group"><label>Ngày chụp</label><input type="date" id="c_ngay" class="form-control" required onchange="triggerCreateConflictCheck()"></div>
+                        <div class="form-group"><label>Giờ</label><input type="text" id="c_thoigian" class="form-control" placeholder="Sáng 7h" oninput="triggerCreateConflictCheck()"></div>
+                    </div>
+                    <div class="time-chips">
+                        <button type="button" class="rev-chip" onclick="setTimeQuick('c', 'Sáng')">Sáng</button>
+                        <button type="button" class="rev-chip" onclick="setTimeQuick('c', 'Chiều')">Chiều</button>
+                        <button type="button" class="rev-chip" onclick="setTimeQuick('c', 'Tối')">Tối</button>
+                        <button type="button" class="rev-chip" onclick="setTimeQuick('c', 'Cả ngày')">Cả ngày</button>
+                    </div>
+                    <label class="multi-toggle">
                         <input type="checkbox" id="c_is_multi_day" onchange="document.getElementById('c_ngay2_group').style.display = this.checked ? 'block' : 'none'" style="width:18px; height:18px; accent-color:var(--accent-gold);">
-                        <span>Chụp 2 ngày liên tiếp (Gộp chung Bill & Drive)</span>
+                        <span>Chụp 2 ngày liên tiếp (gộp chung bill &amp; drive)</span>
                     </label>
-                    <div class="form-group" id="c_ngay2_group" style="display:none;"><label>Ngày chụp thứ 2</label><input type="date" id="c_ngay2" class="form-control" onchange="triggerCreateConflictCheck()"></div>
-                    <div class="form-group"><label>Thời gian (Sáng/Chiều/Tối) — lịch 2 ngày khác giờ: Sáng 7h | Chiều 13h</label><input type="text" id="c_thoigian" class="form-control" placeholder="Ví dụ: Sáng 7h" oninput="triggerCreateConflictCheck()"></div>
+                    <div class="form-group" id="c_ngay2_group" style="display:none;"><label>Ngày chụp thứ 2</label><input type="date" id="c_ngay2" class="form-control" onchange="triggerCreateConflictCheck()"><div class="form-hint">Hai ngày khác giờ thì nhập ở ô Giờ dạng: Sáng 7h | Chiều 13h</div></div>
                     <div id="createConflictBox" class="conflict-warning-box"></div>
-                    <div class="form-group"><label>Khách hàng (Tên)</label><input type="text" id="c_khach" class="form-control" required placeholder="Tên khách hàng" list="clientList" autocomplete="off" onchange="fillFromKnownClient()"><datalist id="clientList"></datalist><div class="form-hint" id="clientHint"></div></div>
-                    <div class="form-group"><label>Địa điểm chụp</label><input type="text" id="c_diadiem" class="form-control" placeholder="Nơi chụp chính"></div>
-                    
-                    <div class="form-group">
-                        <label>Gói dịch vụ</label>
-                        <select id="c_noidung" class="form-select">
-                            <option value="Phóng Sự Cưới">Phóng Sự Cưới</option><option value="Ăn Hỏi">Ăn Hỏi</option><option value="Chụp Studio">Chụp Studio</option><option value="Sự Kiện">Sự Kiện</option><option value="Tốt Nghiệp">Tốt Nghiệp</option><option value="Kỷ Yếu Đơn">Kỷ Yếu Đơn</option><option value="Kỷ Yếu Nhóm 2">Kỷ Yếu Nhóm 2</option><option value="Kỷ Yếu Nhóm 3">Kỷ Yếu Nhóm 3</option><option value="Khác">Khác</option>
-                        </select>
+                    <div class="form-group"><label>Địa điểm</label><input type="text" id="c_diadiem" class="form-control" placeholder="Nơi chụp chính"></div>
+
+                    <div class="form-section">Gói &amp; tiền</div>
+                    <div class="form-group"><label>Gói dịch vụ</label><select id="c_noidung" class="form-select"><option value="Phóng Sự Cưới">Phóng Sự Cưới</option><option value="Ăn Hỏi">Ăn Hỏi</option><option value="Chụp Studio">Chụp Studio</option><option value="Sự Kiện">Sự Kiện</option><option value="Tốt Nghiệp">Tốt Nghiệp</option><option value="Kỷ Yếu Đơn">Kỷ Yếu Đơn</option><option value="Kỷ Yếu Nhóm 2">Kỷ Yếu Nhóm 2</option><option value="Kỷ Yếu Nhóm 3">Kỷ Yếu Nhóm 3</option><option value="Khác">Khác</option></select></div>
+                    <div class="form-row3">
+                        <div class="form-group"><label>Giá gói</label><input type="text" inputmode="numeric" id="c_gia" class="form-control money-input" placeholder="0"></div>
+                        <div class="form-group"><label>Phí đi lại</label><input type="text" inputmode="numeric" id="c_phi" class="form-control money-input" placeholder="0"></div>
+                        <div class="form-group"><label>Tiền cọc</label><input type="text" inputmode="numeric" id="c_coc" class="form-control money-input" placeholder="0"></div>
                     </div>
-                    <div class="form-group"><label>Giá gói chụp (VNĐ)</label><input type="text" id="c_gia" class="form-control money-input" placeholder="0"></div>
-                    <div class="form-group"><label>Phí đi lại (VNĐ)</label><input type="text" id="c_phi" class="form-control money-input" placeholder="0"></div>
-                    <div class="form-group"><label>Tiền cọc (VNĐ)</label><input type="text" id="c_coc" class="form-control money-input" placeholder="0"></div>
-                    <div class="form-group"><label>Tính doanh thu vào ngày (tuỳ chọn)</label><input type="date" id="c_revdate" class="form-control"><div class="form-hint">Để trống = tính theo ngày chụp. Nếu khách trả gộp nhiều lịch vào một ngày (VD 29/11) thì chọn ngày đó, doanh thu sẽ nhảy sang tháng 11. Cũng có thể dùng nút "Chuyển doanh thu" trên từng thẻ lịch.</div></div>
-                    <div class="form-group"><label>Số điện thoại khách (Để gọi)</label><input type="tel" id="c_sdt" class="form-control" placeholder="Ví dụ: 0987654321"></div>
-                    
-                    <div class="form-group"><label>Ghi chú / Timeline</label><textarea id="c_ghichu" class="form-control" rows="3" placeholder="Nhập lịch trình chi tiết..."></textarea></div>
-                    
-                    <div class="form-group"><label>Link Maps (Vị trí)</label><input type="url" id="c_linkmaps" class="form-control" placeholder="https://maps.app.goo.gl/..."></div>
-                    <div style="display:flex; gap:12px;">
-                        <div class="form-group" style="flex:1;"><label>Link FB</label><input type="url" id="c_linkfb" class="form-control" placeholder="https://fb.com/..."></div>
-                        <div class="form-group" style="flex:1;"><label>SĐT Zalo</label><input type="tel" id="c_zalo" class="form-control" placeholder="0987654321"></div>
-                    </div>
-                    <div class="form-group"><label>Link Instagram</label><input type="url" id="c_ig" class="form-control" placeholder="https://instagram.com/..."></div>
-                    <div class="form-group"><label>Link Drive (Bàn giao)</label><input type="url" id="c_linkdrive" class="form-control" placeholder="https://drive.google.com/..."></div>
-                    
+                    <div class="form-total" id="c_total"></div>
+
+                    <div class="form-section">Ghi chú</div>
+                    <div class="form-group"><textarea id="c_ghichu" class="form-control" rows="2" placeholder="Timeline, yêu cầu của khách..."></textarea></div>
+
+                    <details class="form-more">
+                        <summary>Thông tin thêm <span>Facebook, Instagram, tính doanh thu</span></summary>
+                        <div class="form-row">
+                            <div class="form-group"><label>Link Facebook</label><input type="url" id="c_linkfb" class="form-control" placeholder="https://fb.com/..."></div>
+                            <div class="form-group"><label>Link Instagram</label><input type="url" id="c_ig" class="form-control" placeholder="https://instagram.com/..."></div>
+                        </div>
+                        <div class="form-group"><label>Tính doanh thu vào ngày</label><input type="date" id="c_revdate" class="form-control"><div class="form-hint">Để trống = theo ngày chụp. Khách trả gộp nhiều lịch vào một ngày thì chọn ngày đó. Cũng có nút "Đổi tháng doanh thu" trên thẻ lịch.</div></div>
+                    </details>
 
                     <button type="submit" class="btn-submit" id="btnCreate">TẠO LỊCH & ĐỒNG BỘ</button>
                 </form>
@@ -1408,39 +1444,55 @@
             <div id="tab-edit" class="tab-panel">
                 <form id="formEdit" onsubmit="submitEdit(event)">
                     <input type="hidden" id="e_rowindex">
-                    <div class="form-group"><label>Ngày chụp chính</label><input type="date" id="e_ngay" class="form-control" required onchange="triggerEditConflictCheck()"></div>
-                    <label style="display:flex; align-items:center; gap:8px; font-size:13px; font-weight:700; color:var(--text-main); margin: 6px 0 12px 4px; cursor:pointer;">
-                        <input type="checkbox" id="e_is_multi_day" onchange="document.getElementById('e_ngay2_group').style.display = this.checked ? 'block' : 'none'" style="width:18px; height:18px; accent-color:var(--accent-gold);">
-                        <span>Chụp 2 ngày liên tiếp (Gộp chung Bill & Drive)</span>
-                    </label>
-                    <div class="form-group" id="e_ngay2_group" style="display:none;"><label>Ngày chụp thứ 2</label><input type="date" id="e_ngay2" class="form-control" onchange="triggerEditConflictCheck()"></div>
-                    <div class="form-group"><label>Thời gian (Sáng/Chiều/Tối) — lịch 2 ngày khác giờ: Sáng 7h | Chiều 13h</label><input type="text" id="e_thoigian" class="form-control" oninput="triggerEditConflictCheck()"></div>
-                    <div id="editConflictBox" class="conflict-warning-box"></div>
-                    <div class="form-group"><label>Khách hàng (Tên)</label><input type="text" id="e_khach" class="form-control" required></div>
-                    <div class="form-group"><label>Địa điểm chụp</label><input type="text" id="e_diadiem" class="form-control"></div>
-                    
-                    <div class="form-group">
-                        <label>Gói dịch vụ</label>
-                        <select id="e_noidung" class="form-select">
-                            <option value="Phóng Sự Cưới">Phóng Sự Cưới</option><option value="Ăn Hỏi">Ăn Hỏi</option><option value="Chụp Studio">Chụp Studio</option><option value="Sự Kiện">Sự Kiện</option><option value="Tốt Nghiệp">Tốt Nghiệp</option><option value="Kỷ Yếu Đơn">Kỷ Yếu Đơn</option><option value="Kỷ Yếu Nhóm 2">Kỷ Yếu Nhóm 2</option><option value="Kỷ Yếu Nhóm 3">Kỷ Yếu Nhóm 3</option><option value="Khác">Khác</option>
-                        </select>
-                    </div>
-                    <div class="form-group"><label>Giá gói chụp (VNĐ)</label><input type="text" id="e_gia" class="form-control money-input"></div>
-                    <div class="form-group"><label>Phí đi lại (VNĐ)</label><input type="text" id="e_phi" class="form-control money-input"></div>
-                    <div class="form-group"><label>Tiền cọc (VNĐ)</label><input type="text" id="e_coc" class="form-control money-input"></div>
-                    <div class="form-group"><label>Tính doanh thu vào ngày (tuỳ chọn)</label><input type="date" id="e_revdate" class="form-control"><div class="form-hint">Để trống = tính theo ngày chụp. Nếu khách trả gộp nhiều lịch vào một ngày (VD 29/11) thì chọn ngày đó, doanh thu sẽ nhảy sang tháng 11. Cũng có thể dùng nút "Chuyển doanh thu" trên từng thẻ lịch.</div></div>
-                    <div class="form-group"><label>Số điện thoại khách (Để gọi)</label><input type="tel" id="e_sdt" class="form-control" placeholder="Ví dụ: 0987654321"></div>
-                    
-                    <div class="form-group"><label>Ghi chú / Timeline</label><textarea id="e_ghichu" class="form-control" rows="3"></textarea></div>
+                    <input type="hidden" id="e_linkmaps"><input type="hidden" id="e_linkdrive">
 
-                    <div class="form-group"><label>Link Maps (Vị trí)</label><input type="url" id="e_linkmaps" class="form-control" placeholder="https://maps.app.goo.gl/..."></div>
-                    <div style="display:flex; gap:12px;">
-                        <div class="form-group" style="flex:1;"><label>Link FB</label><input type="url" id="e_linkfb" class="form-control" placeholder="https://fb.com/..."></div>
-                        <div class="form-group" style="flex:1;"><label>SĐT Zalo</label><input type="tel" id="e_zalo" class="form-control" placeholder="0987654321"></div>
+                    <div class="form-section">Khách hàng</div>
+                    <div class="form-group"><label>Tên khách</label><input type="text" id="e_khach" class="form-control" required placeholder="Tên khách hàng"></div>
+                    <div class="form-row">
+                        <div class="form-group"><label>Số điện thoại</label><input type="tel" id="e_sdt" class="form-control" placeholder="0987654321"></div>
+                        <div class="form-group"><label>Zalo</label><input type="tel" id="e_zalo" class="form-control" placeholder="Nếu khác SĐT"></div>
                     </div>
-                    <div class="form-group"><label>Link Instagram</label><input type="url" id="e_ig" class="form-control" placeholder="https://instagram.com/..."></div>
-                    <div class="form-group"><label>Link Drive (Bàn giao)</label><input type="url" id="e_linkdrive" class="form-control" placeholder="https://drive.google.com/..."></div>
-                    
+
+                    <div class="form-section">Lịch chụp</div>
+                    <div class="form-row">
+                        <div class="form-group"><label>Ngày chụp</label><input type="date" id="e_ngay" class="form-control" required onchange="triggerEditConflictCheck()"></div>
+                        <div class="form-group"><label>Giờ</label><input type="text" id="e_thoigian" class="form-control" placeholder="Sáng 7h" oninput="triggerEditConflictCheck()"></div>
+                    </div>
+                    <div class="time-chips">
+                        <button type="button" class="rev-chip" onclick="setTimeQuick('e', 'Sáng')">Sáng</button>
+                        <button type="button" class="rev-chip" onclick="setTimeQuick('e', 'Chiều')">Chiều</button>
+                        <button type="button" class="rev-chip" onclick="setTimeQuick('e', 'Tối')">Tối</button>
+                        <button type="button" class="rev-chip" onclick="setTimeQuick('e', 'Cả ngày')">Cả ngày</button>
+                    </div>
+                    <label class="multi-toggle">
+                        <input type="checkbox" id="e_is_multi_day" onchange="document.getElementById('e_ngay2_group').style.display = this.checked ? 'block' : 'none'" style="width:18px; height:18px; accent-color:var(--accent-gold);">
+                        <span>Chụp 2 ngày liên tiếp (gộp chung bill &amp; drive)</span>
+                    </label>
+                    <div class="form-group" id="e_ngay2_group" style="display:none;"><label>Ngày chụp thứ 2</label><input type="date" id="e_ngay2" class="form-control" onchange="triggerEditConflictCheck()"><div class="form-hint">Hai ngày khác giờ thì nhập ở ô Giờ dạng: Sáng 7h | Chiều 13h</div></div>
+                    <div id="editConflictBox" class="conflict-warning-box"></div>
+                    <div class="form-group"><label>Địa điểm</label><input type="text" id="e_diadiem" class="form-control" placeholder="Nơi chụp chính"></div>
+
+                    <div class="form-section">Gói &amp; tiền</div>
+                    <div class="form-group"><label>Gói dịch vụ</label><select id="e_noidung" class="form-select"><option value="Phóng Sự Cưới">Phóng Sự Cưới</option><option value="Ăn Hỏi">Ăn Hỏi</option><option value="Chụp Studio">Chụp Studio</option><option value="Sự Kiện">Sự Kiện</option><option value="Tốt Nghiệp">Tốt Nghiệp</option><option value="Kỷ Yếu Đơn">Kỷ Yếu Đơn</option><option value="Kỷ Yếu Nhóm 2">Kỷ Yếu Nhóm 2</option><option value="Kỷ Yếu Nhóm 3">Kỷ Yếu Nhóm 3</option><option value="Khác">Khác</option></select></div>
+                    <div class="form-row3">
+                        <div class="form-group"><label>Giá gói</label><input type="text" inputmode="numeric" id="e_gia" class="form-control money-input" placeholder="0"></div>
+                        <div class="form-group"><label>Phí đi lại</label><input type="text" inputmode="numeric" id="e_phi" class="form-control money-input" placeholder="0"></div>
+                        <div class="form-group"><label>Tiền cọc</label><input type="text" inputmode="numeric" id="e_coc" class="form-control money-input" placeholder="0"></div>
+                    </div>
+                    <div class="form-total" id="e_total"></div>
+
+                    <div class="form-section">Ghi chú</div>
+                    <div class="form-group"><textarea id="e_ghichu" class="form-control" rows="2" placeholder="Timeline, yêu cầu của khách..."></textarea></div>
+
+                    <details class="form-more">
+                        <summary>Thông tin thêm <span>Facebook, Instagram, tính doanh thu</span></summary>
+                        <div class="form-row">
+                            <div class="form-group"><label>Link Facebook</label><input type="url" id="e_linkfb" class="form-control" placeholder="https://fb.com/..."></div>
+                            <div class="form-group"><label>Link Instagram</label><input type="url" id="e_ig" class="form-control" placeholder="https://instagram.com/..."></div>
+                        </div>
+                        <div class="form-group"><label>Tính doanh thu vào ngày</label><input type="date" id="e_revdate" class="form-control"><div class="form-hint">Để trống = theo ngày chụp. Khách trả gộp nhiều lịch vào một ngày thì chọn ngày đó. Cũng có nút "Đổi tháng doanh thu" trên thẻ lịch.</div></div>
+                    </details>
+
                     <button type="submit" class="btn-submit" id="btnEdit">LƯU CẬP NHẬT</button>
                 </form>
             </div>
@@ -3300,6 +3352,7 @@ function isRowHasDate(row, targetDate) {
             if (guardSyncBusy()) return;
             document.getElementById('modalTitle').innerText = "TẠO LỊCH MỚI";
             document.getElementById('tab-create').classList.add('active');
+            updateFormTotal('c');
             document.getElementById('tab-edit').classList.remove('active');
             document.getElementById('createConflictBox').classList.remove('show');
             document.body.classList.add('modal-open');
@@ -3370,6 +3423,7 @@ function isRowHasDate(row, targetDate) {
             document.getElementById('editConflictBox').classList.remove('show');
             document.getElementById('tab-create').classList.remove('active');
             document.getElementById('tab-edit').classList.add('active');
+            updateFormTotal('e');
             document.body.classList.add('modal-open');
             document.getElementById('modalForm').style.display = 'flex';
             triggerEditConflictCheck();
@@ -3578,6 +3632,28 @@ function isRowHasDate(row, targetDate) {
                 normalizeStr(findVal(r, 'thời gian')).trim() === ref.time &&
                 String(findVal(r, kind) || '').trim() === url), snap);
         }
+
+        // ======== FORM TẠO/SỬA: chip giờ nhanh + tổng tiền trực tiếp ========
+        function setTimeQuick(pf, text) {
+            const el = document.getElementById(pf + '_thoigian');
+            if (!el) return;
+            el.value = text;
+            el.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+        function updateFormTotal(pf) {
+            const box = document.getElementById(pf + '_total');
+            if (!box) return;
+            const g = parseNum(document.getElementById(pf + '_gia').value), f = parseNum(document.getElementById(pf + '_phi').value), c = parseNum(document.getElementById(pf + '_coc').value);
+            const tong = g + f;
+            if (!tong && !c) { box.style.display = 'none'; return; }
+            box.style.display = 'flex';
+            const du = tong - c;
+            box.innerHTML = `<span>Tổng: <b>${formatMoney(tong)}</b></span>` + (du > 0 ? `<span class="due">Còn lại: <b>${formatMoney(du)}</b></span>` : `<span class="ok">Đã đủ cọc</span>`);
+        }
+        document.addEventListener('input', e => {
+            const id = e.target && e.target.id;
+            if (id && /^[ce]_(gia|phi|coc)$/.test(id)) updateFormTotal(id[0]);
+        });
 
         function proceedOpenRevenueModal(rowIndex) {
             const item = rowByIndex(allValidData, rowIndex);
