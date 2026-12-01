@@ -2098,18 +2098,18 @@
             banner.innerHTML = html;
             banner.classList.add('show');
 
+            // Thông báo hệ thống: chỉ khi thật sự có lịch hôm nay/ngày mai, và chỉ 1 lần mỗi ngày (nhớ lâu dài, không lặp khi mở lại app)
             try {
-                let notifyKey = `notified_${dateToISO(today0)}`;
-                if (!sessionStorage.getItem(notifyKey) && "Notification" in window) {
-                    if (Notification.permission === "granted") {
-                        let msg = todayShoots.length > 0
-                            ? `Hôm nay bạn có ${todayShoots.length} lịch chụp!`
-                            : `Ngày mai bạn có ${tomorrowShoots.length} lịch chụp!`;
-                        new Notification("ChuToan Foto - Nhắc Lịch Chụp", { body: msg });
-                        sessionStorage.setItem(notifyKey, "1");
-                    } else if (Notification.permission !== "denied") {
-                        Notification.requestPermission();
-                    }
+                const soLich = todayShoots.length + tomorrowShoots.length;
+                const notifyKey = `ctf_notified_${dateToISO(today0)}`;
+                let daBao = false;
+                try { daBao = !!localStorage.getItem(notifyKey); } catch (e2) {}
+                if (soLich > 0 && !daBao && "Notification" in window && Notification.permission === "granted") {
+                    const msg = todayShoots.length > 0
+                        ? `Hôm nay bạn có ${todayShoots.length} lịch chụp!`
+                        : `Ngày mai bạn có ${tomorrowShoots.length} lịch chụp!`;
+                    new Notification("ChuToan Foto - Nhắc Lịch Chụp", { body: msg });
+                    try { localStorage.setItem(notifyKey, "1"); } catch (e3) {}
                 }
             } catch (e) {}
         }
