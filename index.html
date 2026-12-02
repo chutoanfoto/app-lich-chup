@@ -852,6 +852,21 @@
         .widget-actions-row > :nth-child(4) .widget-icon-circle { color: #f59e0b; }
         .widget-actions-row > :nth-child(5) .widget-icon-circle { color: #ec4899; }
         .widget-actions-row > .widget-btn { flex: 1 1 0; min-width: 0; }
+
+        .price-modal { background: var(--modal-bg); border-top: 1px solid var(--glass-border-top); border-radius: 28px 28px 0 0; width: 100%; max-width: 560px; height: 82vh; max-height: 82vh; display: flex; flex-direction: column; padding: 22px 18px calc(18px + env(safe-area-inset-bottom)) 18px; box-shadow: 0 -20px 60px rgba(0,0,0,0.5); animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
+        .pm-chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; flex: none; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+        .pm-chips::-webkit-scrollbar { display: none; }
+        .pm-chip { flex: none; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--divider-line); background: var(--widget-inner-bg); color: var(--text-main); font-family: inherit; font-weight: 700; font-size: 13px; white-space: nowrap; cursor: pointer; touch-action: manipulation; }
+        .pm-chip.active { background: var(--accent-gold); color: #fff; border-color: transparent; }
+        .pm-chip small { opacity: .7; font-weight: 700; margin-left: 4px; }
+        .pm-body { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+        .pm-item { background: var(--widget-inner-bg); border: 1px solid var(--divider-line); border-radius: 16px; padding: 10px; margin-bottom: 10px; }
+        .pm-item .v-name { width: 100%; margin-bottom: 8px; }
+        .pm-line { display: flex; gap: 8px; align-items: center; }
+        .pm-line .v-price { flex: 1; min-width: 0; text-align: right; }
+        .pm-line .pm-unit { font-weight: 700; color: var(--text-muted); font-size: 13px; }
+        .pm-del { flex: none; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--divider-line); background: transparent; color: var(--alert-red); display:flex; align-items:center; justify-content:center; cursor:pointer; }
+        .pm-empty { text-align:center; color: var(--text-muted); font-size: 13px; padding: 18px 8px; }
         .price-row { display:flex; align-items:center; gap:10px; margin-bottom:10px; }
         .price-row label { flex:1; font-weight:700; font-size:14px; }
         .price-row input { width: 140px; min-width:0; text-align:right; }
@@ -1098,13 +1113,14 @@
 
     <!-- MODAL BẢNG GIÁ GÓI CHỤP -->
     <div class="modal" id="modalPrice" onclick="if(event.target === this) closePriceList()">
-        <div class="modal-content glass-fx" onclick="event.stopPropagation()" style="max-width: 460px; margin: auto; border-radius: 32px 32px 0 0;">
-            <div class="modal-header" style="margin-bottom: 14px;">
-                <h3><i data-ic="cash" data-s="20"></i> BẢNG GIÁ GÓI CHỤP</h3>
+        <div class="price-modal" onclick="event.stopPropagation()">
+            <div class="modal-header" style="margin-bottom: 12px;">
+                <h3><i data-ic="cash" data-s="20"></i> BẢNG GIÁ</h3>
                 <span class="close-btn" onclick="closePriceList()"><i data-ic="x" data-s="18"></i></span>
             </div>
-            <div id="priceRows"></div>
-            <button type="button" class="btn-submit" onclick="savePriceList()">LƯU BẢNG GIÁ</button>
+            <div class="pm-chips" id="pmChips"></div>
+            <div class="pm-body" id="pmBody"></div>
+            <button type="button" class="btn-submit" id="pmSave" style="margin-top: 12px;" onclick="savePriceList()">LƯU VÀO SHEET</button>
         </div>
     </div>
 
@@ -3629,7 +3645,7 @@ function isRowHasDate(row, targetDate) {
             if (id && /^[ce]_(gia|phi|coc)$/.test(id)) updateFormTotal(id[0]);
         });
 
-        // ======== BẢNG GIÁ GÓI CHỤP (lưu trên máy) — mỗi gói có thể có nhiều mức giá ========
+        // ======== BẢNG GIÁ GÓI CHỤP — lưu trong sheet "BangGia" của Google Sheet (có bản nhớ trên máy để dùng khi mất mạng) ========
         const PACKAGES = ['Phóng Sự Cưới','Ăn Hỏi','Chụp Studio','Sự Kiện','Tốt Nghiệp','Kỷ Yếu Đơn','Kỷ Yếu Nhóm 2','Kỷ Yếu Nhóm 3','Kỷ yếu lớp','Khác'];
         const DEFAULT_PRICES = {
             'Phóng Sự Cưới': [{ n: 'Gộp 2 Lễ / Buổi', p: 1800000 }, { n: 'Chụp 1 buổi', p: 1500000 }, { n: 'Chụp 2 buổi (Sáng - Chiều)', p: 2600000 }],
@@ -3637,49 +3653,84 @@ function isRowHasDate(row, targetDate) {
             'Kỷ Yếu Nhóm 2': [{ n: 'Chụp 1 buổi (2 bạn)', p: 2000000 }, { n: 'Chụp 2 buổi (2 bạn)', p: 2800000 }]
         };
         const fmtNum = v => new Intl.NumberFormat('vi-VN').format(v);
-        document.addEventListener('input', e => { if (e.target && e.target.closest && e.target.closest('#priceRows') && e.target.classList.contains('money-input')) { const v = e.target.value.replace(/\D/g, ''); e.target.value = v ? fmtNum(v) : ''; } });
+        let priceMap = null, priceDraft = null, priceCur = PACKAGES[0], priceSaving = false;
+
+        function cleanPriceMap(m) {
+            const out = {};
+            PACKAGES.forEach(n => {
+                out[n] = (Array.isArray(m && m[n]) ? m[n] : []).map(v => ({ n: String(v.n || '').trim(), p: Number(v.p) || 0 })).filter(v => v.n && v.p > 0);
+            });
+            return out;
+        }
         function loadPriceMap() {
+            if (priceMap) return priceMap;
+            let m = null;
+            try { m = JSON.parse(localStorage.getItem('ctfPrices3')); } catch (e) {}
+            priceMap = cleanPriceMap(m || DEFAULT_PRICES);
+            return priceMap;
+        }
+        function cachePrices() { try { localStorage.setItem('ctfPrices3', JSON.stringify(priceMap)); } catch (e) {} }
+        // Lấy bảng giá từ Sheet khi mở app. Sheet chưa có dữ liệu -> dùng bản mặc định/bản trên máy (chưa ghi đè Sheet)
+        async function syncPricesFromSheet() {
             try {
-                const m = JSON.parse(localStorage.getItem('ctfPrices2'));
-                if (m && typeof m === 'object') {
-                    // chuyển bản giá cũ (giá / bạn) sang giá 2 bạn
-                    const g = m['Kỷ Yếu Nhóm 2'];
-                    if (Array.isArray(g) && g.some(v => /giá \/ bạn/.test(v.n))) m['Kỷ Yếu Nhóm 2'] = JSON.parse(JSON.stringify(DEFAULT_PRICES['Kỷ Yếu Nhóm 2']));
-                    return m;
-                }
-            } catch (e) {}
-            const m = JSON.parse(JSON.stringify(DEFAULT_PRICES));
-            try { const old = JSON.parse(localStorage.getItem('ctfVariants')); if (Array.isArray(old) && old.length) m['Phóng Sự Cưới'] = old; } catch (e) {}
-            return m;
+                const res = await fetch(API_URL + (API_URL.includes('?') ? '&' : '?') + 'mode=prices&t=' + Date.now());
+                const d = await res.json();
+                if (d && d.prices && d.hasData) { priceMap = cleanPriceMap(d.prices); cachePrices(); refreshVariantSelect(); }
+            } catch (e) { /* offline: dùng bản trên máy */ }
         }
-        function variantRowHTML(n, p) {
-            return `<div class="price-row variant-row"><input type="text" class="form-control v-name" placeholder="Tên mức (VD: Chụp 1 buổi)" value="${esc(n || '')}" style="flex:1; width:auto;"><input type="text" inputmode="numeric" class="form-control money-input v-price" placeholder="0" value="${p ? fmtNum(p) : ''}" style="width:100px;"><button type="button" class="close-btn" style="flex:none; width:32px; height:32px; margin:0;" onclick="this.parentNode.remove()"><i data-ic="x" data-s="14"></i></button></div>`;
+
+        function collectPriceDraft() {
+            if (!priceDraft) return;
+            const items = [...document.querySelectorAll('#pmBody .pm-item')].map(el => ({ n: el.querySelector('.v-name').value, p: parseNum(el.querySelector('.v-price').value) }));
+            priceDraft[priceCur] = items;
         }
-        function addVariantRow(i) {
-            const box = document.getElementById('vrows_' + i);
-            box.insertAdjacentHTML('beforeend', variantRowHTML('', 0));
-            hydrateIcons(box);
-        }
-        function openPriceList() {
-            const m = loadPriceMap();
-            document.getElementById('priceRows').innerHTML = PACKAGES.map((n, i) => {
-                const vs = m[n] || [];
-                return `<details class="price-sec" ${vs.length ? 'open' : ''}><summary>${esc(n)} <span class="price-cnt">${vs.length ? vs.length + ' mức' : 'chưa có giá'}</span></summary><div class="pkg-block" data-pkg="${esc(n)}"><div id="vrows_${i}">${vs.map(v => variantRowHTML(v.n, v.p)).join('')}</div><button type="button" class="rev-chip" style="width:100%; text-align:center;" onclick="addVariantRow(${i})">+ Thêm mức giá</button></div></details>`;
+        function renderPriceModal() {
+            document.getElementById('pmChips').innerHTML = PACKAGES.map((n, i) => {
+                const c = (priceDraft[n] || []).filter(v => String(v.n).trim() && v.p > 0).length;
+                return `<button type="button" class="pm-chip ${n === priceCur ? 'active' : ''}" onclick="selectPricePkg(${i})">${esc(n)}${c ? `<small>${c}</small>` : ''}</button>`;
             }).join('');
-            hydrateIcons(document.getElementById('priceRows'));
+            const list = priceDraft[priceCur] || [];
+            document.getElementById('pmBody').innerHTML =
+                (list.length ? list.map((v, k) =>
+                    `<div class="pm-item"><input type="text" class="form-control v-name" placeholder="Tên mức (VD: Chụp 1 buổi)" value="${esc(v.n)}"><div class="pm-line"><input type="text" inputmode="numeric" class="form-control v-price" placeholder="Giá" value="${v.p ? fmtNum(v.p) : ''}" oninput="const d=this.value.replace(/\\D/g,'');this.value=d?fmtNum(d):''"><span class="pm-unit">đ</span><button type="button" class="pm-del" aria-label="Xóa mức" onclick="removePriceItem(${k})"><i data-ic="x" data-s="15"></i></button></div></div>`).join('')
+                    : `<div class="pm-empty">Gói "${esc(priceCur)}" chưa có mức giá nào.</div>`) +
+                `<button type="button" class="rev-chip" style="width:100%; text-align:center;" onclick="addPriceItem()">+ Thêm mức giá</button>`;
+            hydrateIcons(document.getElementById('pmChips')); hydrateIcons(document.getElementById('pmBody'));
+        }
+        function selectPricePkg(i) { collectPriceDraft(); priceCur = PACKAGES[i]; renderPriceModal(); document.getElementById('pmBody').scrollTop = 0; }
+        function addPriceItem() { collectPriceDraft(); (priceDraft[priceCur] = priceDraft[priceCur] || []).push({ n: '', p: 0 }); renderPriceModal(); const b = document.getElementById('pmBody'); b.scrollTop = b.scrollHeight; }
+        function removePriceItem(k) { collectPriceDraft(); priceDraft[priceCur].splice(k, 1); renderPriceModal(); }
+        function openPriceList() {
+            priceDraft = JSON.parse(JSON.stringify(loadPriceMap()));
+            priceCur = PACKAGES[0];
+            renderPriceModal();
             document.body.classList.add('modal-open');
             document.getElementById('modalPrice').style.display = 'flex';
         }
         function closePriceList() { document.getElementById('modalPrice').style.display = 'none'; removeModalOpenClass(); }
-        function savePriceList() {
-            const m = {};
-            document.querySelectorAll('#priceRows .pkg-block').forEach(blk => {
-                const vs = [...blk.querySelectorAll('.variant-row')].map(r => ({ n: r.querySelector('.v-name').value.trim(), p: parseNum(r.querySelector('.v-price').value) })).filter(v => v.n && v.p > 0);
-                m[blk.dataset.pkg] = vs;
-            });
-            try { localStorage.setItem('ctfPrices2', JSON.stringify(m)); } catch (e) {}
-            closePriceList(); showToast('Đã lưu bảng giá');
-            refreshVariantSelect();
+        async function savePriceList() {
+            if (priceSaving) return;
+            collectPriceDraft();
+            const m = cleanPriceMap(priceDraft);
+            priceMap = m; cachePrices(); refreshVariantSelect();
+            const btn = document.getElementById('pmSave');
+            priceSaving = true; btn.disabled = true; btn.innerText = 'ĐANG LƯU VÀO SHEET...';
+            let ok = false;
+            try {
+                await fetch(API_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'SET_PRICES', prices: m }) });
+                const want = JSON.stringify(m);
+                for (let i = 0; i < 4 && !ok; i++) {
+                    await sleep(i === 0 ? 1200 : 1500);
+                    try {
+                        const res = await fetch(API_URL + (API_URL.includes('?') ? '&' : '?') + 'mode=prices&t=' + Date.now());
+                        const d = await res.json();
+                        if (d && d.prices && JSON.stringify(cleanPriceMap(d.prices)) === want) ok = true;
+                    } catch (e) {}
+                }
+            } catch (e) {}
+            priceSaving = false; btn.disabled = false; btn.innerText = 'LƯU VÀO SHEET';
+            closePriceList();
+            showToast(ok ? 'Đã lưu bảng giá vào Google Sheet' : 'Đã lưu trên máy nhưng chưa ghi được vào Sheet — kiểm tra mạng / đã triển khai Code.gs mới chưa.');
         }
         // Form tạo lịch: chọn gói -> hiện ô chọn mức giá của gói đó -> tự điền giá
         let lastAutoPrice = '';
@@ -3706,6 +3757,7 @@ function isRowHasDate(row, targetDate) {
                 if (v) setAutoPrice(v.p);
             }
         });
+        setTimeout(syncPricesFromSheet, 1500);
 
         function proceedOpenRevenueModal(rowIndex) {
             const item = rowByIndex(allValidData, rowIndex);
