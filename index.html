@@ -847,10 +847,9 @@
 
         /* ==== ICON ==== */
         .widget-actions-row > :nth-child(1) .widget-icon-circle { color: #3b82f6; }
-        .widget-actions-row > :nth-child(2) .widget-icon-circle { color: #a855f7; }
-        .widget-actions-row > :nth-child(3) .widget-icon-circle { color: #22c55e; }
-        .widget-actions-row > :nth-child(4) .widget-icon-circle { color: #f59e0b; }
-        .widget-actions-row > :nth-child(5) .widget-icon-circle { color: #ec4899; }
+        .widget-actions-row > :nth-child(2) .widget-icon-circle { color: #22c55e; }
+        .widget-actions-row > :nth-child(3) .widget-icon-circle { color: #f59e0b; }
+        .widget-actions-row > :nth-child(4) .widget-icon-circle { color: #ec4899; }
         .widget-actions-row > .widget-btn { flex: 1 1 0; min-width: 0; }
 
         .price-modal { background: var(--modal-bg); border-top: 1px solid var(--glass-border-top); border-radius: 28px 28px 0 0; width: 100%; max-width: 560px; height: 82vh; max-height: 82vh; display: flex; flex-direction: column; padding: 22px 18px calc(18px + env(safe-area-inset-bottom)) 18px; box-shadow: 0 -20px 60px rgba(0,0,0,0.5); animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
@@ -1147,8 +1146,10 @@
     
         /* ======== LỊCH THÁNG NÂNG CAO ======== */
         .cal-summary { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: -6px 0 14px 0; }
+        button.cal-sum-item:not(.on) { background: rgba(40,190,105,0.14); border-color: rgba(30,160,90,0.4); }
         button.cal-sum-item { font-family: inherit; cursor: pointer; touch-action: manipulation; color: inherit; }
-        button.cal-sum-item.on { background: rgba(48,180,100,0.18); border-color: rgba(48,180,100,0.55); }
+        button.cal-sum-item.on { background: rgba(40,190,105,0.45); border-color: rgba(30,160,90,0.8); }
+        .cal-sum-item.gold { background: linear-gradient(150deg, rgba(240,203,126,0.42), rgba(240,203,126,0.14)); border-color: rgba(230,180,70,0.65); }
         button.cal-sum-item:active { transform: scale(0.97); }
         .ios-cal-cell.has-ev:not(.is-selected) > span:first-child, .ios-cal-cell.is-full:not(.is-selected) > span:first-child {
             display: inline-flex; align-items: center; justify-content: center; min-width: 28px; height: 25px; padding: 0 5px; margin-top: -4px; border-radius: 9px;
@@ -1171,8 +1172,8 @@
         .cal-toggle.on { background: var(--tag-gold-bg); color: var(--accent-gold); border-color: rgba(223,185,110,0.5); }
         .cal-second-title { font-size: 13px; font-weight: 800; color: var(--text-muted); text-align: center; margin: 16px 0 10px; letter-spacing: .5px; }
         .cal-hint { text-align: center; font-size: 10.5px; color: var(--text-sub); margin-top: 12px; }
-        .ios-cal-cell.is-free { background: rgba(48, 180, 100, 0.11); }
-        .ios-cal-cell.is-today.is-free { background: rgba(48, 180, 100, 0.11); }
+        .ios-cal-cell.is-free { background: rgba(40, 190, 105, 0.50); box-shadow: inset 0 0 0 1px rgba(30,160,90,0.55); }
+        .ios-cal-cell.is-today.is-free { background: rgba(40, 190, 105, 0.50); }
         .ios-cal-cell.is-selected { background: linear-gradient(135deg, var(--accent-gold), #a67f1e) !important; color: #fff !important; }
         .ios-cal-cell.is-today:not(.is-selected) { box-shadow: inset 0 0 0 2px var(--accent-gold); color: var(--accent-gold); }
         .widget-actions-row > .widget-btn { padding-left: 2px; padding-right: 2px; }
@@ -2774,7 +2775,7 @@ function isRowHasDate(row, targetDate) {
             const st = monthStats(calViewYear, calViewMonth);
             document.getElementById('iosCalMonthCount').innerText = `${st.count} lịch`;
             document.getElementById('calSummary').innerHTML =
-                `<div class="cal-sum-item"><b>${st.count}</b><span>lịch chụp</span></div>` +
+                `<div class="cal-sum-item gold"><b>${st.count}</b><span>lịch chụp</span></div>` +
                 `<button type="button" class="cal-sum-item green ${calOpts.free ? 'on' : ''}" onclick="toggleCalOpt('free')"><b>${st.free}</b><span>ngày trống</span></button>`;
 
             const g1 = document.getElementById('iosCalGrid');
