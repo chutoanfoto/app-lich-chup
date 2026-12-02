@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="theme-color" content="#060606" media="(prefers-color-scheme: dark)">
-    <meta name="theme-color" content="#f0f2f5" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#cdd4e6" media="(prefers-color-scheme: light)">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Lịch Chụp Ảnh">
@@ -1081,6 +1081,38 @@
         .form-more > summary span { font-size: 11px; font-weight: 600; color: var(--text-muted); text-align: right; }
         .form-more[open] > summary { border-bottom: 1px solid var(--divider-line); margin-bottom: 10px; }
         .form-more[open] { padding-bottom: 4px; }
+    
+        /* ======== SÁNG DỊU (giảm chói, vẫn bắt mắt) — chỉ áp dụng khi điện thoại ở chế độ Sáng ======== */
+        @media (prefers-color-scheme: light), (prefers-color-scheme: no-preference) {
+            :root {
+                --bg-base: #c9d1e4;
+                --bg-mesh:
+                    radial-gradient(circle at 8% 6%, rgba(255, 176, 96, 0.55), transparent 42%),
+                    radial-gradient(circle at 95% 16%, rgba(96, 148, 255, 0.50), transparent 46%),
+                    radial-gradient(circle at 80% 62%, rgba(176, 124, 255, 0.38), transparent 48%),
+                    radial-gradient(circle at 14% 82%, rgba(88, 204, 170, 0.36), transparent 50%),
+                    linear-gradient(180deg, #d3d9ea 0%, #bfc8de 100%);
+                --glass-bg: rgba(246, 247, 252, 0.50);
+                --card-solid-bg: rgba(246, 247, 252, 0.62);
+                --widget-inner-bg: rgba(248, 249, 253, 0.66);
+                --widget-icon-bg: #e3e7f2;
+                --modal-bg: rgba(228, 232, 243, 0.98);
+                --input-bg: rgba(250, 251, 254, 0.85);
+                --input-border: rgba(40, 55, 100, 0.16);
+                --btn-secondary-bg: #eef0f8;
+                --badge-bg: rgba(246, 247, 252, 0.85);
+                --glass-border: rgba(255, 255, 255, 0.55);
+                --glass-border-top: rgba(255, 255, 255, 0.85);
+                --glass-border-left: rgba(255, 255, 255, 0.65);
+                --divider-line: rgba(40, 55, 100, 0.12);
+                --text-main: #161b2e; --text-muted: #566079; --text-sub: #7a849b;
+                --accent-gold: #b8861a; --tag-gold-text: #8a620a;
+                --glass-shadow: 0 20px 40px -18px rgba(30, 45, 100, 0.38), 0 6px 14px -6px rgba(30, 45, 100, 0.14), var(--lens);
+            }
+            .sticky-search.glass-fx { --glass-bg: rgba(236, 240, 250, 0.92); }
+            .money-bar { background: rgba(40, 55, 100, 0.07); }
+            .detail-note { background: rgba(40, 55, 100, 0.06); }
+        }
     </style>
 </head>
 <body>
