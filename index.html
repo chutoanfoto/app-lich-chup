@@ -854,7 +854,13 @@
         .widget-actions-row > .widget-btn { flex: 1 1 0; min-width: 0; }
         .price-row { display:flex; align-items:center; gap:10px; margin-bottom:10px; }
         .price-row label { flex:1; font-weight:700; font-size:14px; }
-        .price-row input { width: 140px; text-align:right; }
+        .price-row input { width: 140px; min-width:0; text-align:right; }
+        .price-row input.v-name { text-align:left; }
+        .price-sec { margin-bottom: 10px; border-radius: 16px; background: var(--widget-inner-bg); border: 1px solid var(--divider-line); padding: 4px 12px; }
+        .price-sec summary { cursor: pointer; font-weight: 800; font-size: 14px; padding: 10px 0; list-style: none; display:flex; justify-content:space-between; align-items:center; }
+        .price-sec summary::-webkit-details-marker { display:none; }
+        .price-cnt { font-weight: 600; font-size: 12px; color: var(--text-muted); }
+        .pkg-block { padding-bottom: 10px; }
         .widget-search-btn svg { color: #f59e0b; }
         .ios-cal-nav-btn svg { color: #c59b27; }
         .stats-section-title svg { color: #3b82f6; }
@@ -1429,6 +1435,7 @@
 
                     <div class="form-section">Gói &amp; tiền</div>
                     <div class="form-group"><label>Gói dịch vụ</label><select id="c_noidung" class="form-select"><option value="Phóng Sự Cưới">Phóng Sự Cưới</option><option value="Ăn Hỏi">Ăn Hỏi</option><option value="Chụp Studio">Chụp Studio</option><option value="Sự Kiện">Sự Kiện</option><option value="Tốt Nghiệp">Tốt Nghiệp</option><option value="Kỷ Yếu Đơn">Kỷ Yếu Đơn</option><option value="Kỷ Yếu Nhóm 2">Kỷ Yếu Nhóm 2</option><option value="Kỷ Yếu Nhóm 3">Kỷ Yếu Nhóm 3</option><option value="Kỷ yếu lớp">Kỷ yếu lớp</option><option value="Khác">Khác</option></select></div>
+                    <div class="form-group" id="c_variant_group" style="display:none"><label>Mức giá của gói</label><select id="c_variant" class="form-select"></select></div>
                     <div class="form-row3">
                         <div class="form-group"><label>Giá gói</label><input type="text" inputmode="numeric" id="c_gia" class="form-control money-input" placeholder="0"></div>
                         <div class="form-group"><label>Phí đi lại</label><input type="text" inputmode="numeric" id="c_phi" class="form-control money-input" placeholder="0"></div>
@@ -3356,7 +3363,7 @@ function isRowHasDate(row, targetDate) {
 
         function proceedOpenCreateModal(prefillDateISO = '') {
             if (guardSyncBusy()) return;
-            lastAutoPrice = '';
+            lastAutoPrice = ''; setTimeout(refreshVariantSelect, 0);
             document.getElementById('modalTitle').innerText = "TẠO LỊCH MỚI";
             document.getElementById('tab-create').classList.add('active');
             updateFormTotal('c');
@@ -3622,33 +3629,81 @@ function isRowHasDate(row, targetDate) {
             if (id && /^[ce]_(gia|phi|coc)$/.test(id)) updateFormTotal(id[0]);
         });
 
-        // ======== BẢNG GIÁ GÓI CHỤP (lưu trên máy) ========
+        // ======== BẢNG GIÁ GÓI CHỤP (lưu trên máy) — mỗi gói có thể có nhiều mức giá ========
         const PACKAGES = ['Phóng Sự Cưới','Ăn Hỏi','Chụp Studio','Sự Kiện','Tốt Nghiệp','Kỷ Yếu Đơn','Kỷ Yếu Nhóm 2','Kỷ Yếu Nhóm 3','Kỷ yếu lớp','Khác'];
+        const DEFAULT_PRICES = {
+            'Phóng Sự Cưới': [{ n: 'Gộp 2 Lễ / Buổi', p: 1800000 }, { n: 'Chụp 1 buổi', p: 1500000 }, { n: 'Chụp 2 buổi (Sáng - Chiều)', p: 2600000 }],
+            'Kỷ Yếu Đơn': [{ n: 'Chụp 1 buổi', p: 1300000 }, { n: 'Chụp 2 buổi (Sáng - Chiều)', p: 1700000 }],
+            'Kỷ Yếu Nhóm 2': [{ n: 'Chụp 1 buổi (2 bạn)', p: 2000000 }, { n: 'Chụp 2 buổi (2 bạn)', p: 2800000 }]
+        };
         const fmtNum = v => new Intl.NumberFormat('vi-VN').format(v);
-        document.addEventListener('input', e => { if (e.target && e.target.closest && e.target.closest('#priceRows')) { const v = e.target.value.replace(/\D/g, ''); e.target.value = v ? fmtNum(v) : ''; } });
-        function loadPrices() { try { return JSON.parse(localStorage.getItem('ctfPrices') || '{}') || {}; } catch (e) { return {}; } }
+        document.addEventListener('input', e => { if (e.target && e.target.closest && e.target.closest('#priceRows') && e.target.classList.contains('money-input')) { const v = e.target.value.replace(/\D/g, ''); e.target.value = v ? fmtNum(v) : ''; } });
+        function loadPriceMap() {
+            try {
+                const m = JSON.parse(localStorage.getItem('ctfPrices2'));
+                if (m && typeof m === 'object') {
+                    // chuyển bản giá cũ (giá / bạn) sang giá 2 bạn
+                    const g = m['Kỷ Yếu Nhóm 2'];
+                    if (Array.isArray(g) && g.some(v => /giá \/ bạn/.test(v.n))) m['Kỷ Yếu Nhóm 2'] = JSON.parse(JSON.stringify(DEFAULT_PRICES['Kỷ Yếu Nhóm 2']));
+                    return m;
+                }
+            } catch (e) {}
+            const m = JSON.parse(JSON.stringify(DEFAULT_PRICES));
+            try { const old = JSON.parse(localStorage.getItem('ctfVariants')); if (Array.isArray(old) && old.length) m['Phóng Sự Cưới'] = old; } catch (e) {}
+            return m;
+        }
+        function variantRowHTML(n, p) {
+            return `<div class="price-row variant-row"><input type="text" class="form-control v-name" placeholder="Tên mức (VD: Chụp 1 buổi)" value="${esc(n || '')}" style="flex:1; width:auto;"><input type="text" inputmode="numeric" class="form-control money-input v-price" placeholder="0" value="${p ? fmtNum(p) : ''}" style="width:100px;"><button type="button" class="close-btn" style="flex:none; width:32px; height:32px; margin:0;" onclick="this.parentNode.remove()"><i data-ic="x" data-s="14"></i></button></div>`;
+        }
+        function addVariantRow(i) {
+            const box = document.getElementById('vrows_' + i);
+            box.insertAdjacentHTML('beforeend', variantRowHTML('', 0));
+            hydrateIcons(box);
+        }
         function openPriceList() {
-            const pr = loadPrices();
-            document.getElementById('priceRows').innerHTML = PACKAGES.map((n, i) =>
-                `<div class="price-row"><label for="pr_${i}">${esc(n)}</label><input type="text" inputmode="numeric" id="pr_${i}" class="form-control money-input" placeholder="0" value="${pr[n] ? fmtNum(pr[n]) : ''}"></div>`).join('');
+            const m = loadPriceMap();
+            document.getElementById('priceRows').innerHTML = PACKAGES.map((n, i) => {
+                const vs = m[n] || [];
+                return `<details class="price-sec" ${vs.length ? 'open' : ''}><summary>${esc(n)} <span class="price-cnt">${vs.length ? vs.length + ' mức' : 'chưa có giá'}</span></summary><div class="pkg-block" data-pkg="${esc(n)}"><div id="vrows_${i}">${vs.map(v => variantRowHTML(v.n, v.p)).join('')}</div><button type="button" class="rev-chip" style="width:100%; text-align:center;" onclick="addVariantRow(${i})">+ Thêm mức giá</button></div></details>`;
+            }).join('');
+            hydrateIcons(document.getElementById('priceRows'));
             document.body.classList.add('modal-open');
             document.getElementById('modalPrice').style.display = 'flex';
         }
         function closePriceList() { document.getElementById('modalPrice').style.display = 'none'; removeModalOpenClass(); }
         function savePriceList() {
-            const pr = {};
-            PACKAGES.forEach((n, i) => { const v = parseNum(document.getElementById('pr_' + i).value); if (v > 0) pr[n] = v; });
-            try { localStorage.setItem('ctfPrices', JSON.stringify(pr)); } catch (e) {}
+            const m = {};
+            document.querySelectorAll('#priceRows .pkg-block').forEach(blk => {
+                const vs = [...blk.querySelectorAll('.variant-row')].map(r => ({ n: r.querySelector('.v-name').value.trim(), p: parseNum(r.querySelector('.v-price').value) })).filter(v => v.n && v.p > 0);
+                m[blk.dataset.pkg] = vs;
+            });
+            try { localStorage.setItem('ctfPrices2', JSON.stringify(m)); } catch (e) {}
             closePriceList(); showToast('Đã lưu bảng giá');
+            refreshVariantSelect();
         }
-        // Chọn gói ở form tạo lịch -> tự điền giá (chỉ khi ô giá trống hoặc đang là giá tự điền trước đó)
+        // Form tạo lịch: chọn gói -> hiện ô chọn mức giá của gói đó -> tự điền giá
         let lastAutoPrice = '';
-        document.addEventListener('change', e => {
-            if (!e.target || e.target.id !== 'c_noidung') return;
-            const price = loadPrices()[e.target.value];
+        function setAutoPrice(price) {
             const g = document.getElementById('c_gia');
-            if (price && (!g.value.trim() || g.value === lastAutoPrice)) {
-                g.value = fmtNum(price); lastAutoPrice = g.value; updateFormTotal('c');
+            if (!price) return;
+            g.value = fmtNum(price); lastAutoPrice = g.value; updateFormTotal('c');
+        }
+        function refreshVariantSelect() {
+            const grp = document.getElementById('c_variant_group'), sel = document.getElementById('c_variant');
+            if (!grp || !sel) return;
+            const vs = loadPriceMap()[document.getElementById('c_noidung').value] || [];
+            if (!vs.length) { grp.style.display = 'none'; sel.innerHTML = ''; return; }
+            const keep = sel.value;
+            sel.innerHTML = `<option value="">— Chọn mức giá —</option>` + vs.map((v, i) => `<option value="${i}">${esc(v.n)} — ${fmtNum(v.p)} đ</option>`).join('');
+            sel.value = keep && sel.querySelector(`option[value="${keep}"]`) ? keep : '';
+            grp.style.display = '';
+        }
+        document.addEventListener('change', e => {
+            const id = e.target && e.target.id;
+            if (id === 'c_noidung') { document.getElementById('c_variant').value = ''; refreshVariantSelect(); }
+            else if (id === 'c_variant') {
+                const v = (loadPriceMap()[document.getElementById('c_noidung').value] || [])[Number(e.target.value)];
+                if (v) setAutoPrice(v.p);
             }
         });
 
