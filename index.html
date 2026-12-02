@@ -1150,7 +1150,17 @@
         button.cal-sum-item { font-family: inherit; cursor: pointer; touch-action: manipulation; color: inherit; }
         button.cal-sum-item.on { background: rgba(48,180,100,0.18); border-color: rgba(48,180,100,0.55); }
         button.cal-sum-item:active { transform: scale(0.97); }
-        .ios-cal-cell.has-ev:not(.is-selected) { box-shadow: inset 0 0 0 1.5px rgba(240,203,126,0.65), 0 0 7px rgba(240,203,126,0.40); }
+        .ios-cal-cell.has-ev:not(.is-selected) > span:first-child, .ios-cal-cell.is-full:not(.is-selected) > span:first-child {
+            display: inline-flex; align-items: center; justify-content: center; min-width: 28px; height: 25px; padding: 0 5px; margin-top: -4px; border-radius: 9px;
+            background: linear-gradient(150deg, rgba(240,203,126,0.34), rgba(240,203,126,0.08));
+            border: 1px solid rgba(240,203,126,0.55);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.28), 0 3px 8px -2px rgba(230,170,60,0.35);
+        }
+        .ios-cal-cell.is-full:not(.is-selected) > span:first-child {
+            background: linear-gradient(150deg, rgba(255,100,90,0.36), rgba(255,100,90,0.08));
+            border-color: rgba(255,100,90,0.65);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.25), 0 3px 8px -2px rgba(255,80,70,0.35);
+        }
         .cal-sum-item { background: var(--widget-inner-bg); border: 1px solid var(--divider-line); border-radius: 14px; padding: 8px 4px; text-align: center; min-width: 0; }
         .cal-sum-item b { display: block; font-size: 15px; font-weight: 800; color: var(--text-main); white-space: nowrap; }
         .cal-sum-item span { display: block; font-size: 10.5px; font-weight: 700; color: var(--text-muted); margin-top: 1px; white-space: nowrap; }
@@ -1167,7 +1177,7 @@
         .ios-cal-cell.is-today:not(.is-selected) { box-shadow: inset 0 0 0 2px var(--accent-gold); color: var(--accent-gold); }
         .widget-actions-row > .widget-btn { padding-left: 2px; padding-right: 2px; }
         .widget-actions-row > .widget-btn span { letter-spacing: 0 !important; font-size: 10px !important; text-transform: none !important; white-space: nowrap; }
-        .ios-cal-cell.is-full:not(.is-selected) { box-shadow: inset 0 0 0 2px rgba(255, 90, 80, 0.75); }
+        
         .ios-cal-cell.is-blocked:not(.is-selected) { background: repeating-linear-gradient(135deg, rgba(120,120,130,0.30) 0 4px, rgba(120,120,130,0.10) 4px 8px); color: var(--text-muted); }
         .ios-cal-cell.is-blocked::after { content: ''; }
         .ios-cal-cell.is-past:not(.is-selected):not(.is-today) { opacity: .55; }
