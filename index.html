@@ -1217,12 +1217,37 @@
         .cal-handle.open .cnb-chev { animation: none; transform: rotate(180deg); }
         @keyframes calNudge { 0%, 70%, 100% { transform: translateY(0); } 85% { transform: translateY(3px); } }
         .cal-second-label { text-align: center; font-size: 12.5px; font-weight: 800; letter-spacing: .8px; color: var(--accent-gold); margin: 4px 0 12px; }
+
+        /* ======== THU GỌN BÁO CÁO / HOÀN TÁC / NÚT + ======== */
+        .inline-stats-header { cursor: pointer; margin-bottom: 8px; -webkit-tap-highlight-color: transparent; }
+        .stats-chev { color: var(--text-muted); transition: transform .3s ease; flex: none; }
+        .inline-stats-section.open .stats-chev { transform: rotate(180deg); }
+        .stats-mini { padding: 0 4px; font-size: 13px; font-weight: 700; color: var(--text-muted); cursor: pointer; line-height: 1.6; }
+        .stats-mini b { color: var(--text-main); }
+        .stats-mini .debt { color: var(--alert-red); }
+        .inline-stats-section.open .stats-mini { display: none; }
+        .stats-body { display: none; padding-top: 14px; }
+        .inline-stats-section.open .stats-body { display: block; animation: fadeIn .25s ease; }
+        .inline-stats-section:not(.open) { padding-bottom: 18px; }
+        .stats-tele-btn { width: 100%; margin-bottom: 16px; padding: 11px; border-radius: 14px; border: 1px solid var(--divider-line); background: var(--widget-inner-bg); color: var(--text-main); font-family: inherit; font-weight: 800; font-size: 13px; cursor: pointer; touch-action: manipulation; }
+        .stats-tele-btn:active { transform: scale(0.98); }
+        .stats-tele-btn:disabled { opacity: .6; }
+        .fab-create-btn { transition: transform .28s ease, opacity .28s ease; }
+        .fab-create-btn.fab-hide { transform: translateY(90px) scale(0.85); opacity: 0; pointer-events: none; }
+        .undo-bar { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translate(-50%, 140%); z-index: 2500; width: calc(100% - 32px); max-width: 420px; display: flex; align-items: center; gap: 12px; padding: 12px 14px 14px; border-radius: 18px; background: var(--card-solid-bg); border: 1px solid var(--accent-gold); box-shadow: 0 16px 40px rgba(0,0,0,.4); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); transition: transform .35s cubic-bezier(.2,.8,.2,1); overflow: hidden; color: var(--text-main); }
+        .undo-bar.show { transform: translate(-50%, 0); }
+        .undo-bar span { flex: 1; font-size: 13.5px; font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .undo-bar button { flex: none; border: none; border-radius: 12px; padding: 9px 16px; background: var(--accent-gold); color: #fff; font-family: inherit; font-weight: 800; font-size: 13.5px; cursor: pointer; }
+        .undo-bar i { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: var(--accent-gold); transform-origin: left; }
+        .undo-bar.show i { animation: undoCount 10s linear forwards; }
+        @keyframes undoCount { from { transform: scaleX(1); } to { transform: scaleX(0); } }
 </style>
 </head>
 <body>
     <div class="status-cap" aria-hidden="true"></div>
 
     <div id="appToast" class="toast-msg"></div>
+    <div id="undoBar" class="undo-bar" role="status"><span id="undoText"></span><button type="button" onclick="undoDelete()">Hoàn tác</button><i></i></div>
     <div id="syncBadge" class="sync-badge"></div>
 
     <!-- NÚT DẤU CỘNG (+) TẠO LỊCH NỔI GÓC DƯỚI BÊN PHẢI -->
@@ -1486,12 +1511,17 @@
 
         <!-- BÁO CÁO TÀI CHÍNH CUỐI TRANG -->
         <div id="inlineStatsSection" class="inline-stats-section glass-fx">
-            <div class="inline-stats-header">
+            <div class="inline-stats-header" id="statsHeader" onclick="toggleStatsBody()" role="button" tabindex="0">
                 <h3>
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
                     BÁO CÁO TÀI CHÍNH
                 </h3>
+                <svg class="stats-chev" id="statsChev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
             </div>
+            <div class="stats-mini" id="statsMini" onclick="toggleStatsBody()"></div>
+            <div id="statsBody" class="stats-body">
+            <button type="button" class="stats-tele-btn" onclick="sendMonthReport()">Gửi báo cáo tháng này qua Telegram</button>
+
             
             <div style="display: flex; gap: 12px; margin-bottom: 22px;">
                 <select id="filterYear" class="select-filter" style="flex: 1;" onchange="updateStatsUI()"><option value="ALL">Tất cả năm</option></select>
@@ -1568,6 +1598,7 @@
             </div>
             <div class="service-list-container" id="serviceBreakdownList"></div>
         </div>
+            </div><!-- /statsBody -->
         <!-- END BÁO CÁO TÀI CHÍNH CUỐI TRANG -->
     </div>
 
@@ -2121,7 +2152,7 @@
             let today0 = new Date();
             today0.setHours(0, 0, 0, 0);
             let cAll = allValidData.length;
-            let cUpcoming = 0, cDebt = 0, cNoDrive = 0;
+            let cUpcoming = 0, cDebt = 0, cNoDrive = 0, sDebt = 0;
 
             allValidData.forEach(row => {
                 let dObj = getLastShootDate(row);
@@ -2129,13 +2160,13 @@
                 let driveVal = (findVal(row, 'drive') || row['Link Drive'] || '').toString().trim();
 
                 if (dObj && dObj >= today0) cUpcoming++;
-                if (conLai > 0) cDebt++;
+                if (conLai > 0) { cDebt++; sDebt += conLai; }
                 if (dObj && dObj < today0 && !driveVal) cNoDrive++;
             });
 
             document.getElementById('qfCountAll').innerText = cAll;
             document.getElementById('qfCountUpcoming').innerText = cUpcoming;
-            document.getElementById('qfCountDebt').innerText = cDebt;
+            document.getElementById('qfCountDebt').innerText = cDebt ? `${cDebt} · ${shortMoney(sDebt)}` : '0';
             document.getElementById('qfCountNoDrive').innerText = cNoDrive;
         }
 
@@ -2736,6 +2767,50 @@ function isRowHasDate(row, targetDate) {
                 </div>`;
         }
 
+        // ======== BÁO CÁO TÀI CHÍNH: thu gọn / mở + gửi báo cáo tháng qua Telegram ========
+        function setStatsOpen(open) {
+            const sec = document.getElementById('inlineStatsSection'); if (!sec) return;
+            sec.classList.toggle('open', open);
+            try { localStorage.setItem('ctfStatsOpen', open ? '1' : '0'); } catch (e) {}
+        }
+        function toggleStatsBody() { setStatsOpen(!document.getElementById('inlineStatsSection').classList.contains('open')); }
+        function updateStatsMini(rev, debt) {
+            const el = document.getElementById('statsMini'); if (!el) return;
+            const y = document.getElementById('filterYear').value, m = document.getElementById('filterMonth').value;
+            const when = (m === 'ALL' ? (y === 'ALL' ? 'Tất cả' : 'Năm ' + y) : `Tháng ${Number(m) + 1}${y === 'ALL' ? '' : '/' + y}`);
+            el.innerHTML = `${when} · Doanh thu <b>${shortMoney(rev)}</b> · Nợ <b class="debt">${shortMoney(debt)}</b> · bấm để xem`;
+        }
+        async function sendMonthReport() {
+            const btn = document.querySelector('.stats-tele-btn');
+            const now = new Date();
+            let y = document.getElementById('filterYear').value, m = document.getElementById('filterMonth').value;
+            y = y === 'ALL' ? now.getFullYear() : Number(y);
+            m = m === 'ALL' ? now.getMonth() + 1 : Number(m) + 1;
+            if (!confirm(`Gửi báo cáo tháng ${m}/${y} vào Telegram của bạn?`)) return;
+            btn.disabled = true; const old = btn.innerText; btn.innerText = 'Đang gửi...';
+            try {
+                await fetch(API_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'SEND_REPORT', year: y, month: m }) });
+                showToast('Đã gửi yêu cầu');
+                setSyncBadge('ok', ic('checkCircle', 14, 'margin-right:6px') + `Đã gửi báo cáo tháng ${m}/${y} qua Telegram`);
+            } catch (e) {
+                setSyncBadge('error', ic('alert', 14, 'margin-right:6px') + 'Mất kết nối — chưa gửi được báo cáo');
+            }
+            btn.disabled = false; btn.innerText = old;
+        }
+        (function initStatsOpen() { let o = false; try { o = localStorage.getItem('ctfStatsOpen') === '1'; } catch (e) {} const sec = document.getElementById('inlineStatsSection'); if (sec && o) sec.classList.add('open'); })();
+        // Nút + tự ẩn khi cuộn xuống, hiện lại khi cuộn lên
+        (function initFabScroll() {
+            let last = window.scrollY, ticking = false;
+            window.addEventListener('scroll', () => {
+                if (ticking) return; ticking = true;
+                requestAnimationFrame(() => {
+                    const y = window.scrollY, fab = document.querySelector('.fab-create-btn');
+                    if (fab) { if (y > last + 8 && y > 120) fab.classList.add('fab-hide'); else if (y < last - 8 || y <= 120) fab.classList.remove('fab-hide'); }
+                    last = y; ticking = false;
+                });
+            }, { passive: true });
+        })();
+
         // ======== LỊCH THÁNG: ngày trống, ngày kín, ngày bận riêng, 2 tháng, vuốt đổi tháng ========
         let calOpts = { free: false, two: false };
         try { const o = JSON.parse(localStorage.getItem('ctfCalOpts2')); if (o) calOpts = Object.assign(calOpts, o); } catch (e) {}
@@ -2794,7 +2869,7 @@ function isRowHasDate(row, targetDate) {
             const owe = list.reduce((t, r) => t + Math.max(0, moneyOf(r).conLai), 0);
             return { count: list.length, free, owe };
         }
-        const shortMoney = v => v >= 1e6 ? (Math.round(v / 1e5) / 10).toString().replace('.', ',') + 'tr' : v >= 1e3 ? Math.round(v / 1e3) + 'k' : String(v);
+        function shortMoney(v) { v = Number(v) || 0; return v >= 1e6 ? (Math.round(v / 1e5) / 10).toString().replace('.', ',') + 'tr' : v >= 1e3 ? Math.round(v / 1e3) + 'k' : String(v); }
         function renderCalendarView(anim) {
             const label = (y, m) => `${("0" + (m + 1)).slice(-2)} / ${y}`;
             document.getElementById('iosCalMonthLabel').innerText = label(calViewYear, calViewMonth);
@@ -3479,7 +3554,8 @@ function isRowHasDate(row, targetDate) {
                 el.innerHTML = `<span style="color:${up ? 'var(--success-green)' : 'var(--alert-red)'};">${up ? '▲' : '▼'} ${Math.abs(pct)}%</span> so với ${label}`;
             })();
             document.getElementById('totalCollected').innerText = formatMoney(tPaid); 
-            document.getElementById('totalDebt').innerText = formatMoney(tDebt); 
+            document.getElementById('totalDebt').innerText = formatMoney(tDebt);
+            try { updateStatsMini(tRev, tDebt); } catch (e) {} 
             document.getElementById('totalShows').innerText = totalJobs;
 
             document.getElementById('totalTravelFee').innerText = formatMoney(tTravelFee);
@@ -4231,24 +4307,57 @@ function isRowHasDate(row, targetDate) {
             }, snap);
         }
 
+        // Xóa lịch: có 10 giây "Hoàn tác" (tạo lại đúng lịch đó, giữ nguyên tiền cọc, tiền đã trả thêm, ghi chú, link)
+        let undoTimer = null, undoCtx = null;
+        function hideUndoBar() {
+            clearTimeout(undoTimer); undoTimer = null; undoCtx = null;
+            const bar = document.getElementById('undoBar'); if (bar) bar.classList.remove('show');
+        }
+        function showUndoBar(name, ctx) {
+            undoCtx = ctx;
+            document.getElementById('undoText').innerText = `Đã xóa "${name}"`;
+            const bar = document.getElementById('undoBar');
+            bar.classList.remove('show'); void bar.offsetWidth; bar.classList.add('show');
+            clearTimeout(undoTimer);
+            undoTimer = setTimeout(hideUndoBar, 10000);
+        }
+        async function undoDelete() {
+            const ctx = undoCtx; if (!ctx) return;
+            hideUndoBar();
+            while (syncBusy > 0) await sleep(150);   // đợi lệnh xóa xong rồi mới tạo lại
+            const payload = ctx.payload;
+            const snap = snapshotData();
+            const before = countSimilar(allValidData, payload.khachHang, ctx.firstISO);
+            const restored = Object.assign({}, ctx.item, { _rowIndex: Date.now() });
+            allValidData.push(restored);
+            saveCache(allValidData);
+            renderUI(allValidData);
+            showToast(`Đã hoàn tác: khôi phục lịch của "${payload.khachHang}"`);
+            pushChange(payload, list => countSimilar(list, payload.khachHang, ctx.firstISO) > before, snap);
+        }
+
         async function proceedDeleteBooking(rowIndex) {
             let item = rowByIndex(allValidData, rowIndex);
             if (!item) return;
             let name = item['Khách hàng'] || findVal(item, 'khách') || 'Khách hàng';
 
-            if (!confirm(`Hành động này KHÔNG THỂ HOÀN TÁC.\nBạn có chắc chắn muốn XÓA vĩnh viễn lịch của khách "${name}" không?`)) return;
-
+            const payload = buildPayloadFromRow(item);
+            payload.action = 'CREATE'; payload.restore = true;
+            payload.thanhToanThem = moneyOf(item).extra || 0;
+            delete payload.rowIndex;
+            const firstISO = item._dateObj ? dateToISO(item._dateObj) : '';
             const snap = snapshotData();
             const beforeLen = allValidData.length;
             allValidData = allValidData.filter(r => String(r._rowIndex) !== String(rowIndex));
             saveCache(allValidData);
             renderUI(allValidData);
-            showToast(`Đã xóa lịch của "${name}"`);
-            pushChange(
+            showUndoBar(name, { payload, item, firstISO });
+            const ok = await pushChange(
                 { action: "DELETE_ROW", rowIndex: rowIndex, khachHang: name },
                 list => list.length < beforeLen,
                 snap
             );
+            if (!ok && undoCtx && undoCtx.payload === payload) hideUndoBar();
         }
 
         // ======== GỘP LỊCH 2 NGÀY LIỀN NHAU (CÙNG KHÁCH) ========
