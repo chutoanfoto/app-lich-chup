@@ -1253,6 +1253,14 @@
         .coc-row b { color: var(--text-main); font-weight: 800; white-space: nowrap; }
         .coc-more { width: 100%; padding: 9px; border-radius: 12px; border: 1px dashed var(--divider-line); background: transparent; color: var(--text-muted); font-family: inherit; font-weight: 700; font-size: 12.5px; cursor: pointer; }
         .stats-grid > .stat-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
+
+        .day-sheet { background: var(--modal-bg); border-top: 1px solid var(--glass-border-top); border-radius: 28px 28px 0 0; width: 100%; max-width: 560px; margin: auto auto 0; max-height: 86vh; display: flex; flex-direction: column; padding: 18px 14px calc(14px + env(safe-area-inset-bottom)); box-shadow: 0 -20px 60px rgba(0,0,0,0.5); animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
+        .day-sheet-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding: 0 4px; flex: none; }
+        .day-sheet-head h3 { margin: 0; font-size: 16px; color: var(--accent-gold); font-weight: 800; letter-spacing: .4px; text-transform: uppercase; }
+        .day-sheet-body { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+        .day-sheet-body .card { margin: 0 0 12px 0; }
+        .day-sheet-add { flex: none; margin-top: 8px; padding: 12px; border-radius: 14px; border: 1px dashed var(--divider-line); background: transparent; color: var(--text-muted); font-family: inherit; font-weight: 700; font-size: 13px; cursor: pointer; }
+        .day-reopen { width: 100%; padding: 14px; border-radius: 16px; border: 1px solid var(--accent-gold); background: var(--tag-gold-bg); color: var(--accent-gold); font-family: inherit; font-weight: 800; font-size: 14px; cursor: pointer; }
 </style>
 </head>
 <body>
@@ -1269,6 +1277,18 @@
             <line x1="5" y1="12" x2="19" y2="12"></line>
         </svg>
     </button>
+
+    <!-- CỬA SỔ XEM LỊCH CỦA NGÀY (chạm ra ngoài để đóng) -->
+    <div class="modal" id="modalDay" onclick="if(event.target === this) closeDayModal()">
+        <div class="day-sheet" onclick="event.stopPropagation()">
+            <div class="day-sheet-head">
+                <h3 id="dayModalTitle"></h3>
+                <span class="close-btn" onclick="closeDayModal()"><i data-ic="x" data-s="18"></i></span>
+            </div>
+            <div class="day-sheet-body" id="dayModalCards"></div>
+            <button type="button" class="day-sheet-add" onclick="addBookingFromDayModal()">+ Thêm lịch ngày này</button>
+        </div>
+    </div>
 
     <!-- MODAL TẤT TOÁN -->
     <div class="modal" id="modalPayment" onclick="if(event.target === this) closePaymentModal()">
@@ -2921,9 +2941,14 @@ function isRowHasDate(row, targetDate) {
 
             const cardsContainer = document.getElementById('calSelectedDayCards');
             if (!selEvents.length) {
+                closeDayModal();
                 cardsContainer.innerHTML = `<div style="text-align:center; padding: 24px 16px; border-radius: 20px; background: var(--widget-inner-bg); border: 1px dashed var(--divider-line); color: var(--text-muted); font-size: 13.5px; font-weight: 600;">${reason ? 'Ngày này đã đánh dấu bận.' : 'Ngày này còn trống — chưa có lịch chụp.'}</div>`;
             } else {
-                cardsContainer.innerHTML = selEvents.map(row => buildCardHTML(row, 'expanded-cal')).join('');
+                cardsContainer.innerHTML = `<button type="button" class="day-reopen" onclick="openDayModal()">Xem ${selEvents.length} lịch ngày ${formatDateDisplay(calSelectedDate).slice(0, 5)}</button>`;
+                document.getElementById('dayModalCards').innerHTML = selEvents.map(row => buildCardHTML(row, 'expanded-cal')).join('');
+                document.getElementById('dayModalTitle').innerText = `Ngày ${formatDateDisplay(calSelectedDate)} · ${selEvents.length} lịch`;
+                hydrateIcons(document.getElementById('dayModalCards'));
+                document.querySelectorAll('#dayModalCards .card-expanded-content').forEach(el => el.classList.add('show'));
             }
         }
         // Chạm = chọn ngày; giữ 0,5s vào ngày trống = tạo lịch; vuốt ngang = đổi tháng
@@ -2963,10 +2988,23 @@ function isRowHasDate(row, targetDate) {
             box.addEventListener('click', e => {
                 if (moved || fired) { moved = false; fired = false; return; }
                 const c = cellOf(e.target);
-                if (c) selectCalendarDay(+c.dataset.y, +c.dataset.m, +c.dataset.d);
+                if (c) { selectCalendarDay(+c.dataset.y, +c.dataset.m, +c.dataset.d); if (allValidData.some(r => isRowHasDate(r, calSelectedDate))) openDayModal(); }
             });
             box.addEventListener('contextmenu', e => { if (cellOf(e.target)) e.preventDefault(); });
         })();
+
+        // ---- Cửa sổ xem lịch của ngày: chạm vào ngày có lịch thì hiện ngay, chạm ra ngoài để thoát ----
+        function openDayModal() {
+            if (!document.getElementById('dayModalCards').innerHTML) return;
+            document.body.classList.add('modal-open');
+            document.getElementById('modalDay').style.display = 'flex';
+        }
+        function closeDayModal() {
+            const m = document.getElementById('modalDay'); if (!m || m.style.display !== 'flex') return;
+            m.style.display = 'none';
+            removeModalOpenClass();
+        }
+        function addBookingFromDayModal() { closeDayModal(); openCreateFromCalendarDay(); }
 
         // ---- Ngày bận riêng (lưu trong sheet "NgayBan") ----
         function openBlockModal() {
