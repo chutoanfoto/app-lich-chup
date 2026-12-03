@@ -1241,6 +1241,18 @@
         .undo-bar i { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: var(--accent-gold); transform-origin: left; }
         .undo-bar.show i { animation: undoCount 10s linear forwards; }
         @keyframes undoCount { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+
+        .coc-section { border-radius: 24px; padding: 18px 16px; margin-bottom: 22px; border: 1px solid rgba(240,203,126,0.45); background: linear-gradient(150deg, rgba(240,203,126,0.16), rgba(240,203,126,0.04)); }
+        .coc-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+        .coc-title { font-size: 11px; font-weight: 800; letter-spacing: .6px; color: var(--accent-gold); }
+        .coc-sub { font-size: 11.5px; font-weight: 700; color: var(--text-muted); }
+        .coc-total { font-size: 26px; font-weight: 800; color: var(--accent-gold); margin-bottom: 12px; }
+        .coc-rows { display: flex; flex-direction: column; gap: 9px; margin-bottom: 12px; }
+        .coc-row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 13.5px; font-weight: 600; color: var(--text-muted); }
+        .coc-row small { font-size: 11px; opacity: .8; }
+        .coc-row b { color: var(--text-main); font-weight: 800; white-space: nowrap; }
+        .coc-more { width: 100%; padding: 9px; border-radius: 12px; border: 1px dashed var(--divider-line); background: transparent; color: var(--text-muted); font-family: inherit; font-weight: 700; font-size: 12.5px; cursor: pointer; }
+        .stats-grid > .stat-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
 </style>
 </head>
 <body>
@@ -1560,16 +1572,25 @@
             <!-- KHUNG CHI TIẾT CHƯA THANH TOÁN -->
             <div id="debtDetailsContainer" style="display: none; margin-bottom: 22px; animation: fadeIn 0.25s ease;"></div>
 
+            <!-- TIỀN CỌC (thống kê riêng) -->
+            <div class="coc-section glass-fx">
+                <div class="coc-head"><span class="coc-title">TIỀN CỌC ĐÃ NHẬN</span><span class="coc-sub" id="cocCount">0 lịch</span></div>
+                <div class="coc-total" id="cocTotal">0 đ</div>
+                <div class="coc-rows">
+                    <div class="coc-row"><span><i class="dot" style="background:#f59e0b"></i>Cọc lịch chưa chụp <small>(đang giữ cho khách)</small></span><b id="cocUpcoming">0 đ</b></div>
+                    <div class="coc-row"><span><i class="dot" style="background:#22c55e"></i>Cọc lịch đã chụp</span><b id="cocDone">0 đ</b></div>
+                    <div class="coc-row"><span><i class="dot" style="background:#3b82f6"></i>Thu thêm khi tất toán</span><b id="cocExtra">0 đ</b></div>
+                </div>
+                <button type="button" class="coc-more" onclick="toggleFutureDepositDetails()">Xem chi tiết từng khách <span id="toggleFutureDepositIcon" style="display:inline-block; transition: transform .2s;"><i data-ic="chevron" data-s="13"></i></span></button>
+                <div id="futureDepositDetailsContainer" style="display: none; margin-top: 12px; animation: fadeIn 0.25s ease;"></div>
+            </div>
+
             <!-- CHỈ SỐ MỞ RỘNG -->
             <div class="stats-section-title">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px; margin-top:-2px"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg> 
                 Chỉ số mở rộng
             </div>
             <div class="stats-grid" style="margin-bottom: 22px; gap: 10px; grid-template-columns: 1fr 1fr;">
-                <div class="stat-card glass-fx clickable-card" style="padding: 16px; cursor: pointer; touch-action: manipulation;" onclick="toggleFutureDepositDetails()">
-                    <div class="stat-label">Tiền cọc đã thu <span id="toggleFutureDepositIcon" style="display:inline-block; transition: transform 0.2s; margin-left:2px;"><i data-ic="chevron" data-s="13"></i></span></div>
-                    <div class="stat-value" id="totalFutureDeposit" style="font-size: 17px; color: var(--accent-gold);">0 đ</div>
-                </div>
                 <div class="stat-card glass-fx" style="padding: 16px;">
                     <div class="stat-label">DT Thuần Gói Chụp</div>
                     <div class="stat-value" id="netPackageRevenue" style="font-size: 17px; color: var(--success-green);">0 đ</div>
@@ -1586,7 +1607,6 @@
             </div>
 
             <!-- KHUNG CHI TIẾT TIỀN CỌC ĐÃ THU -->
-            <div id="futureDepositDetailsContainer" style="display: none; margin-bottom: 22px; animation: fadeIn 0.25s ease;"></div>
 
             <!-- KHUNG CHI TIẾT PHỤ PHÍ ĐI LẠI -->
             <div id="travelFeeDetailsContainer" style="display: none; margin-bottom: 22px; animation: fadeIn 0.25s ease;"></div>
@@ -3427,7 +3447,8 @@ function isRowHasDate(row, targetDate) {
             let fYear = document.getElementById('filterYear').value;
             let fMonth = document.getElementById('filterMonth').value;
             let tRev = 0, tPaid = 0, tDebt = 0, tTravelFee = 0, tNetPkgRev = 0;
-            let tFutureDeposit = 0;
+            let tFutureDeposit = 0, cocTotal = 0, cocUp = 0, cocDone = 0, extraTotal = 0, cocCount = 0;
+            const todayZ = new Date(); todayZ.setHours(0, 0, 0, 0);
 
             let nameMap = {};
             let serviceMap = {};
@@ -3456,18 +3477,16 @@ function isRowHasDate(row, targetDate) {
                     let displayDate = dObj ? formatDateDisplay(dObj) : (findVal(row, 'ngày') || 'Không rõ ngày');
                     if (moved) displayDate += ' (đã chuyển DT)';
 
-                    if (conLai > 0 && coc > 0) {
-                        tFutureDeposit += coc;
-                        let depositPkg = pkgName;
-                        if (mo.extra > 0) depositPkg += ` • cọc ${formatMoney(mo.cocOrig)} + trả thêm ${formatMoney(mo.extra)}`;
-                        futureDepositArr.push({
-                            name: rawName,
-                            date: displayDate,
-                            pkg: depositPkg,
-                            amount: coc,
-                            dObj: dObj,
-                            rowIndex: row._rowIndex
-                        });
+                    if (mo.cocOrig > 0 || mo.extra > 0) {
+                        const lastD = getLastShootDate(row);
+                        const upcoming = !!(lastD && lastD >= todayZ);
+                        extraTotal += mo.extra;
+                        if (mo.cocOrig > 0) {
+                            cocTotal += mo.cocOrig; cocCount++;
+                            if (upcoming) cocUp += mo.cocOrig; else cocDone += mo.cocOrig;
+                            const stt = upcoming ? 'Chưa chụp' : (conLai > 0 ? `Đã chụp • còn nợ ${formatMoney(conLai)}` : 'Đã chụp • đã tất toán');
+                            futureDepositArr.push({ name: rawName, date: displayDate, pkg: `${pkgName} • ${stt}`, amount: mo.cocOrig, dObj: dObj, rowIndex: row._rowIndex });
+                        }
                     }
 
                     if (!serviceMap[pkgName]) serviceMap[pkgName] = { count: 0, revenue: 0 };
@@ -3559,7 +3578,11 @@ function isRowHasDate(row, targetDate) {
             document.getElementById('totalShows').innerText = totalJobs;
 
             document.getElementById('totalTravelFee').innerText = formatMoney(tTravelFee);
-            document.getElementById('totalFutureDeposit').innerText = formatMoney(tFutureDeposit);
+            document.getElementById('cocTotal').innerText = formatMoney(cocTotal);
+            document.getElementById('cocCount').innerText = cocCount + ' lịch có cọc';
+            document.getElementById('cocUpcoming').innerText = formatMoney(cocUp);
+            document.getElementById('cocDone').innerText = formatMoney(cocDone);
+            document.getElementById('cocExtra').innerText = formatMoney(extraTotal);
             document.getElementById('netPackageRevenue').innerText = formatMoney(tNetPkgRev);
 
             let avgRev = totalJobs > 0 ? Math.round(tRev / totalJobs) : 0;
@@ -3618,10 +3641,10 @@ function isRowHasDate(row, targetDate) {
 
             // CHI TIẾT "TIỀN CỌC ĐÃ THU"
             futureDepositArr.sort((a,b) => (a.dObj ? a.dObj.getTime() : 0) - (b.dObj ? b.dObj.getTime() : 0));
-            let fdHtml = `<div class="stats-section-title">${ICON_CALENDAR} CHI TIẾT TIỀN CỌC ĐÃ THU</div><div class="service-list-container">`;
+            let fdHtml = `<div class="stats-section-title">${ICON_CALENDAR} CHI TIẾT TIỀN CỌC TỪNG KHÁCH</div><div class="service-list-container">`;
 
             if(futureDepositArr.length === 0) {
-                fdHtml += `<div style="text-align:center; font-size:12px; color:var(--text-muted); padding:10px;">Không có khoản cọc nào chưa tất toán</div>`;
+                fdHtml += `<div style="text-align:center; font-size:12px; color:var(--text-muted); padding:10px;">Chưa có khoản cọc nào trong kỳ này</div>`;
             } else {
                 futureDepositArr.forEach(item => {
                     fdHtml += `
