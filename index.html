@@ -1262,188 +1262,163 @@
         .day-sheet-add { flex: none; margin-top: 8px; padding: 12px; border-radius: 14px; border: 1px dashed var(--divider-line); background: transparent; color: var(--text-muted); font-family: inherit; font-weight: 700; font-size: 13px; cursor: pointer; }
         .day-reopen { width: 100%; padding: 14px; border-radius: 16px; border: 1px solid var(--accent-gold); background: var(--tag-gold-bg); color: var(--accent-gold); font-family: inherit; font-weight: 800; font-size: 14px; cursor: pointer; }
 
-        /* ======== LỊCH PRO v2: tối giản, đồng bộ, chuyên nghiệp ======== */
+        /* ======== GIAO DIỆN v6: nền hiện đại + màu sắc + bóng loáng nổi khối + liquid glass ======== */
         :root {
-            --c-free-bg: rgba(16,163,112,.14); --c-free-bd: rgba(5,150,105,.42); --c-free-tx: #065f46;
-            --c-book-bg: rgba(197,155,39,.17); --c-book-bd: rgba(176,132,20,.55); --c-book-tx: #4a3406;
-            --c-full-bg: rgba(220,70,60,.13);  --c-full-bd: rgba(205,60,50,.55);  --c-full-tx: #8a1f17;
-            --c-sel-bg: #1d2233; --c-sel-tx: #ffffff; --c-ink-soft: rgba(29,34,51,.55);
-            --c-hair: rgba(29,34,51,.09);
+            --m-ink: #171a23; --m-on-ink: #fff; --m-hair: rgba(23,26,35,.08); --m-soft: rgba(23,26,35,.52);
+            --m-free-tx: #0b7a55; --m-acc: #c9921a;
+            --card-solid-bg: rgba(255,255,255,.46);
+            --widget-inner-bg: rgba(255,255,255,.42);
+            --glass-border: rgba(255,255,255,.75);
+            --gl-hi: inset 0 1.5px 0 rgba(255,255,255,.85), inset 0 -3px 5px rgba(0,0,0,.16);
+            --bg-mesh:
+                radial-gradient(60% 38% at 6% 0%, rgba(255,205,140,.55), transparent 70%),
+                radial-gradient(55% 38% at 100% 8%, rgba(150,170,255,.48), transparent 70%),
+                radial-gradient(60% 40% at 50% 100%, rgba(150,225,200,.34), transparent 70%),
+                linear-gradient(#f4f5f9, #e9ecf4);
         }
         @media (prefers-color-scheme: dark) {
             :root:not([data-theme="light"]) {
-                --c-free-bg: rgba(52,211,153,.15); --c-free-bd: rgba(52,211,153,.45); --c-free-tx: #7ee8bd;
-                --c-book-bg: rgba(240,203,126,.15); --c-book-bd: rgba(240,203,126,.5); --c-book-tx: #f6dd9f;
-                --c-full-bg: rgba(255,107,97,.15); --c-full-bd: rgba(255,107,97,.55); --c-full-tx: #ffaaa3;
-                --c-sel-bg: #f0cb7e; --c-sel-tx: #2a1f05; --c-ink-soft: rgba(255,255,255,.55);
-                --c-hair: rgba(255,255,255,.09);
+                --m-ink: #f3f4f7; --m-on-ink: #12141a; --m-hair: rgba(255,255,255,.10); --m-soft: rgba(255,255,255,.58);
+                --m-free-tx: #8cf0c4; --m-acc: #f0cb7e;
+                --card-solid-bg: rgba(34,36,46,.52);
+                --widget-inner-bg: rgba(44,46,58,.50);
+                --glass-border: rgba(255,255,255,.14);
+                --gl-hi: inset 0 1.5px 0 rgba(255,255,255,.45), inset 0 -3px 5px rgba(0,0,0,.35);
+                --bg-mesh:
+                    radial-gradient(60% 34% at 0% 0%, rgba(201,146,26,.16), transparent 70%),
+                    radial-gradient(55% 34% at 100% 6%, rgba(90,110,255,.14), transparent 70%),
+                    radial-gradient(60% 36% at 50% 100%, rgba(40,150,120,.11), transparent 70%),
+                    #090a0e;
             }
         }
-        .ios-cal-box { border-radius: 26px; padding: 18px 14px 12px; border: 1px solid var(--c-hair); box-shadow: 0 1px 0 rgba(255,255,255,.5) inset, 0 18px 40px -22px rgba(20,28,60,.35); }
+        @keyframes mIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+        /* ---- Liquid glass cho khung & nút ---- */
+        .ios-cal-box { border-radius: 28px; padding: 18px 14px 12px; background: var(--card-solid-bg); -webkit-backdrop-filter: blur(26px) saturate(190%); backdrop-filter: blur(26px) saturate(190%); box-shadow: var(--glass-shadow); border: 1px solid var(--glass-border); animation: mIn .5s cubic-bezier(.2,.8,.2,1) both; }
+        .widget-btn, .filter-pill { background: var(--widget-inner-bg); border: 1px solid var(--glass-border); box-shadow: 0 8px 18px -10px rgba(30,45,90,.35), var(--lens); }
+        .widget-btn { border-radius: 20px; }
+
+        /* ---- Tiêu đề & điều hướng ---- */
         .ios-cal-top { margin-bottom: 14px; }
-        .ios-cal-month-title { font-size: 22px; font-weight: 800; letter-spacing: -.4px; color: var(--text-main); text-transform: none; }
-        .ios-cal-month-badge { font-size: 11px; font-weight: 700; padding: 4px 10px; background: transparent; border: 1px solid var(--c-book-bd); color: var(--tag-gold-text); letter-spacing: .2px; }
-        .ios-cal-nav { gap: 6px; }
-        .ios-cal-nav-btn { width: 34px; height: 34px; border-radius: 11px; background: transparent; border: 1px solid var(--c-hair); box-shadow: none; }
-        .ios-cal-today-btn { height: 34px; border-radius: 11px; padding: 0 12px; background: transparent; border: 1px solid var(--c-hair); box-shadow: none; font-size: 11px; letter-spacing: .6px; }
-        .ios-cal-nav-btn:active, .ios-cal-today-btn:active { background: var(--c-hair); transform: scale(.94); }
+        .ios-cal-month-title { font-size: 22px; font-weight: 800; letter-spacing: -.5px; color: var(--text-main); text-transform: none; }
+        .ios-cal-month-badge { background: linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,0) 60%), linear-gradient(145deg, #ffd36b, #f0a420); color: #4a2e00; border: none; font-size: 11px; font-weight: 800; padding: 4px 10px; box-shadow: inset 0 1px 0 rgba(255,255,255,.8), 0 4px 10px -4px rgba(240,160,30,.7); }
+        .ios-cal-nav-btn, .ios-cal-today-btn { height: 34px; border-radius: 12px; background: var(--widget-inner-bg); border: 1px solid var(--glass-border); box-shadow: var(--lens), 0 6px 12px -8px rgba(30,45,90,.4); color: var(--text-main); }
+        .ios-cal-nav-btn { width: 34px; }
+        .ios-cal-today-btn { padding: 0 12px; font-size: 11px; letter-spacing: .5px; }
+        .ios-cal-nav-btn svg { color: #3b82f6 !important; stroke-width: 2.4; }
+        .ios-cal-nav-btn:active, .ios-cal-today-btn:active { transform: scale(.9); }
 
-        /* thanh thống kê */
-        .cal-summary { gap: 8px; margin: 0 0 16px; }
+        /* ---- Thống kê: kính màu ---- */
+        .cal-summary { gap: 10px; margin: 0 0 16px; }
         .cal-sum-item, button.cal-sum-item, button.cal-sum-item:not(.on), button.cal-sum-item.on, .cal-sum-item.gold {
-            display: grid; grid-template-columns: 4px 1fr; column-gap: 11px; align-items: center; text-align: left;
-            padding: 10px 12px; border-radius: 14px; background: transparent; border: 1px solid var(--c-hair); box-shadow: none;
-            transition: background .2s ease, border-color .2s ease, transform .15s ease;
+            display: grid; grid-template-columns: 5px 1fr; column-gap: 11px; align-items: center; text-align: left; padding: 10px 12px; border-radius: 16px;
+            transition: background .25s ease, transform .15s ease, box-shadow .25s ease;
         }
-        .cal-sum-item::before { content: ''; grid-row: 1 / 3; align-self: stretch; border-radius: 4px; background: var(--c-book-bd); }
-        .cal-sum-item.green::before { background: var(--c-free-bd); }
-        .cal-sum-item b { grid-column: 2; font-size: 22px; line-height: 1.05; font-weight: 800; letter-spacing: -.5px; color: var(--text-main); }
-        .cal-sum-item.green b { color: var(--c-free-tx); }
-        .cal-sum-item.gold b { color: var(--c-book-tx); }
-        .cal-sum-item span { grid-column: 2; font-size: 11px; font-weight: 600; letter-spacing: .2px; color: var(--c-ink-soft); margin-top: 2px; }
-        button.cal-sum-item.green.on { background: var(--c-free-bg); border-color: var(--c-free-bd); }
-        button.cal-sum-item:active { transform: scale(.98); }
+        .cal-sum-item::before { content: ''; grid-row: 1 / 3; align-self: stretch; border-radius: 5px; }
+        .cal-sum-item b { grid-column: 2; font-size: 25px; line-height: 1.05; font-weight: 800; letter-spacing: -.6px; font-variant-numeric: tabular-nums; }
+        .cal-sum-item span { grid-column: 2; font-size: 11px; font-weight: 700; margin-top: 2px; color: var(--m-soft); }
+        .cal-sum-item.gold { background: linear-gradient(160deg, rgba(255,214,120,.62), rgba(255,170,40,.20)); border: 1px solid rgba(255,255,255,.7); box-shadow: var(--lens), 0 10px 20px -12px rgba(240,160,30,.8); }
+        .cal-sum-item.gold::before { background: linear-gradient(180deg, #ffd36b, #f0a420); }
+        .cal-sum-item.gold b { color: #7a4a00; }
+        button.cal-sum-item:not(.on) { background: linear-gradient(160deg, rgba(120,235,185,.38), rgba(40,200,140,.10)); border: 1px solid rgba(255,255,255,.65); box-shadow: var(--lens), 0 10px 20px -14px rgba(20,170,115,.7); }
+        button.cal-sum-item.on { background: linear-gradient(160deg, rgba(120,235,185,.72), rgba(40,200,140,.30)); border: 1px solid rgba(255,255,255,.75); box-shadow: var(--lens), 0 12px 24px -10px rgba(20,170,115,.85); }
+        .cal-sum-item.green::before { background: linear-gradient(180deg, #5eeaa8, #16b777); }
+        .cal-sum-item.green b { color: var(--m-free-tx); }
+        button.cal-sum-item:active { transform: scale(.96); }
 
-        /* thứ trong tuần */
-        .ios-cal-weekdays { font-size: 10.5px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; color: var(--c-ink-soft); border-bottom: 1px solid var(--c-hair); padding-bottom: 10px; margin-bottom: 12px; }
-        .ios-cal-weekdays div:last-child { color: var(--alert-red); opacity: .85; }
+        .ios-cal-weekdays { font-size: 10.5px; font-weight: 800; letter-spacing: .9px; text-transform: uppercase; color: var(--m-soft); border-bottom: 1px solid var(--m-hair); padding-bottom: 10px; margin-bottom: 12px; }
+        .ios-cal-weekdays div:last-child { color: #ef5b52; }
 
-        /* ô ngày */
-        .ios-cal-grid { gap: 7px 4px; }
-        .ios-cal-cell { width: 42px; height: 42px; border-radius: 13px; font-size: 15px; font-weight: 600; border: 1px solid transparent; transition: background .2s ease, border-color .2s ease, transform .15s ease, box-shadow .2s ease; font-variant-numeric: tabular-nums; }
-        .ios-cal-cell:active { transform: scale(.92); }
-        .ios-cal-cell.other-month { opacity: .22; }
-        .ios-cal-cell.is-past:not(.is-selected):not(.is-today) { opacity: .5; }
-        .ios-cal-cell.is-today:not(.is-selected) { border: 1.5px solid var(--accent-gold); box-shadow: none; color: var(--text-main); font-weight: 800; }
-
-        .ios-cal-cell.has-ev:not(.is-selected), .ios-cal-cell.is-full:not(.is-selected) { background: var(--c-book-bg); border-color: var(--c-book-bd); color: var(--c-book-tx); font-weight: 800; box-shadow: none; }
-        .ios-cal-cell.is-full:not(.is-selected) { background: var(--c-full-bg); border-color: var(--c-full-bd); color: var(--c-full-tx); }
-        .ios-cal-cell.has-ev:not(.is-selected) > span:first-child, .ios-cal-cell.is-full:not(.is-selected) > span:first-child { display: inline; min-width: 0; height: auto; padding: 0; margin: -5px 0 0; border: none; background: none; box-shadow: none; border-radius: 0; }
-        .ios-cal-cell.is-free { background: var(--c-free-bg); border-color: var(--c-free-bd); color: var(--c-free-tx); box-shadow: none; font-weight: 700; }
-        .ios-cal-cell.is-today.is-free:not(.is-selected) { background: var(--c-free-bg); border: 1.5px solid var(--c-free-bd); }
-        .ios-cal-cell.is-blocked:not(.is-selected) { background: repeating-linear-gradient(135deg, rgba(120,125,140,.22) 0 3px, transparent 3px 7px); border-color: rgba(120,125,140,.35); color: var(--c-ink-soft); }
-        .ios-cal-cell.is-selected { background: var(--c-sel-bg) !important; color: var(--c-sel-tx) !important; border-color: transparent; font-weight: 800; box-shadow: 0 8px 18px -6px rgba(20,28,60,.5); animation: calSelPop .26s cubic-bezier(.2,.9,.3,1.3); }
-        @keyframes calSelPop { from { transform: scale(.86); } to { transform: scale(1); } }
-
-        .ios-cal-dots { bottom: 4px; gap: 3px; }
-        .ios-cal-dot { width: 5px; height: 5px; }
-        .ios-cal-dot.paid { background: #16a36a; }
-        .ios-cal-dot.debt { background: #d99a0b; }
-        .ios-cal-cell.is-selected .ios-cal-dot { background: var(--c-sel-tx) !important; opacity: .85; }
-
-        .ios-cal-grid.slide-l .ios-cal-cell, .ios-cal-grid.slide-r .ios-cal-cell { animation: calCellIn .32s ease both; }
-        @keyframes calCellIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
-        .cal-hint { color: var(--c-ink-soft); font-size: 11px; letter-spacing: .1px; margin-top: 4px; padding-bottom: 4px; }
-        .cal-handle { color: var(--c-ink-soft); }
+        /* ---- Ô ngày ---- */
+        .ios-cal-grid { gap: 9px 4px; }
+        .ios-cal-cell { width: 38px; height: 38px; border-radius: 13px; border: none; font-size: 15px; font-weight: 600; color: var(--text-main); font-variant-numeric: tabular-nums; box-shadow: none; animation: none; overflow: hidden; transition: transform .2s cubic-bezier(.3,1.4,.5,1), box-shadow .2s ease; }
+        .ios-cal-cell:active { transform: scale(.86); }
+        .ios-cal-cell.other-month { opacity: .2; }
+        .ios-cal-cell.is-past:not(.is-selected):not(.is-today):not(.has-ev):not(.is-free) { opacity: .5; }
+        /* trống: bong bóng kính xanh */
+        .ios-cal-cell.is-free { width: 34px; height: 34px; border-radius: 50%; color: var(--m-free-tx); font-weight: 700; font-size: 14px;
+            background: radial-gradient(120% 90% at 30% 8%, rgba(255,255,255,.75), rgba(255,255,255,0) 55%), linear-gradient(160deg, rgba(110,235,180,.55), rgba(30,190,130,.22));
+            box-shadow: inset 0 1px 1px rgba(255,255,255,.9), inset 0 -2px 4px rgba(10,120,80,.18), 0 5px 10px -6px rgba(20,170,115,.7); }
+        .ios-cal-cell.is-blocked:not(.is-selected) { background: repeating-linear-gradient(135deg, var(--m-hair) 0 3px, transparent 3px 7px); color: var(--m-soft); }
+        /* có lịch: kẹo bóng nổi khối */
+        .ios-cal-cell.has-ev:not(.is-selected), .ios-cal-cell.is-full:not(.is-selected) { width: 40px; height: 40px; border: none; font-weight: 800; color: #4a2e00; border-radius: 14px;
+            background: linear-gradient(180deg, rgba(255,255,255,.62) 0%, rgba(255,255,255,.08) 46%, rgba(255,255,255,0) 50%), linear-gradient(150deg, #ffd96e 0%, #ffb52e 55%, #f09a12 100%);
+            box-shadow: inset 0 1.5px 0 rgba(255,255,255,.9), inset 0 -3px 5px rgba(160,80,0,.30), 0 9px 16px -7px rgba(240,150,20,.85); }
+        .ios-cal-cell.is-full:not(.is-selected) { color: #fff; background: linear-gradient(180deg, rgba(255,255,255,.55) 0%, rgba(255,255,255,.06) 46%, rgba(255,255,255,0) 50%), linear-gradient(150deg, #ff9a8c 0%, #f0584a 55%, #d93a30 100%);
+            box-shadow: inset 0 1.5px 0 rgba(255,255,255,.85), inset 0 -3px 5px rgba(120,10,10,.32), 0 9px 16px -7px rgba(235,70,55,.85); }
+        .ios-cal-cell.has-ev:not(.is-selected) > span:first-child, .ios-cal-cell.is-full:not(.is-selected) > span:first-child { display: inline; padding: 0; margin: -4px 0 0; background: none; border: none; box-shadow: none; min-width: 0; height: auto; border-radius: 0; position: relative; z-index: 1; text-shadow: 0 1px 0 rgba(255,255,255,.35); }
+        .ios-cal-cell.is-full:not(.is-selected) > span:first-child { text-shadow: 0 1px 2px rgba(120,10,10,.45); }
+        .ios-cal-dots { bottom: 5px; gap: 3px; z-index: 1; }
+        .ios-cal-dot { width: 4.5px; height: 4.5px; }
+        .ios-cal-cell.has-ev .ios-cal-dot.debt { background: #7a3d00; }
+        .ios-cal-cell.has-ev .ios-cal-dot.paid { background: #fff; box-shadow: 0 0 0 .5px rgba(120,60,0,.4); }
+        .ios-cal-cell.is-full .ios-cal-dot { background: #fff; }
+        /* vệt sáng quét qua ô có lịch */
+        .ios-cal-cell.has-ev:not(.is-selected)::after, .ios-cal-cell.is-full:not(.is-selected)::after { content: ''; display: block !important; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 38%, rgba(255,255,255,.65) 50%, transparent 62%); transform: translateX(-130%); animation: mSheen 5.5s ease-in-out infinite; pointer-events: none; }
+        .ios-cal-cell.has-ev:nth-child(3n+2)::after { animation-delay: 1.8s; } .ios-cal-cell.has-ev:nth-child(3n)::after { animation-delay: 3.6s; }
+        @keyframes mSheen { 0%, 68% { transform: translateX(-130%); } 100% { transform: translateX(130%); } }
+        /* hôm nay */
+        .ios-cal-cell.is-today:not(.is-selected):not(.has-ev):not(.is-full) { box-shadow: inset 0 0 0 2px #f0a420, 0 0 14px -2px rgba(240,160,30,.6); color: var(--text-main); font-weight: 800; }
+        .ios-cal-cell.is-today.is-free:not(.is-selected) { box-shadow: inset 0 0 0 2px #f0a420, inset 0 1px 1px rgba(255,255,255,.9), 0 0 14px -2px rgba(240,160,30,.6); }
+        .ios-cal-cell.is-today.has-ev:not(.is-selected), .ios-cal-cell.is-today.is-full:not(.is-selected) { box-shadow: inset 0 1.5px 0 rgba(255,255,255,.9), 0 0 0 2px var(--card-solid-bg), 0 0 0 4px #3b82f6; }
+        /* đang chọn: kẹo xanh dương */
+        .ios-cal-cell.is-selected:not(.has-ev):not(.is-full) { width: 38px; height: 38px; border-radius: 13px; color: #fff !important; font-weight: 800;
+            background: linear-gradient(180deg, rgba(255,255,255,.5) 0%, rgba(255,255,255,.06) 46%, rgba(255,255,255,0) 50%), linear-gradient(150deg, #7bb4ff 0%, #3c7dff 55%, #2757e6 100%) !important;
+            box-shadow: inset 0 1.5px 0 rgba(255,255,255,.8), inset 0 -3px 5px rgba(10,30,120,.35), 0 10px 18px -7px rgba(50,100,255,.85); }
+        .ios-cal-cell.is-selected.has-ev { background: linear-gradient(180deg, rgba(255,255,255,.62) 0%, rgba(255,255,255,.08) 46%, rgba(255,255,255,0) 50%), linear-gradient(150deg, #ffd96e 0%, #ffb52e 55%, #f09a12 100%) !important; color: #4a2e00 !important; box-shadow: inset 0 1.5px 0 rgba(255,255,255,.9), 0 0 0 2px var(--card-solid-bg), 0 0 0 4px #3b82f6, 0 10px 18px -6px rgba(50,100,255,.7); }
+        .ios-cal-cell.is-selected.is-full { background: linear-gradient(180deg, rgba(255,255,255,.55) 0%, rgba(255,255,255,.06) 46%, rgba(255,255,255,0) 50%), linear-gradient(150deg, #ff9a8c 0%, #f0584a 55%, #d93a30 100%) !important; color: #fff !important; box-shadow: inset 0 1.5px 0 rgba(255,255,255,.85), 0 0 0 2px var(--card-solid-bg), 0 0 0 4px #3b82f6; }
+        .ios-cal-cell.is-selected { animation: mPop .34s cubic-bezier(.2,1.2,.3,1.4); }
+        .ios-cal-cell.is-selected .ios-cal-dot { background: #fff !important; }
+        @keyframes mPop { from { transform: scale(.82); } to { transform: scale(1); } }
+        .ios-cal-grid.slide-l .ios-cal-cell, .ios-cal-grid.slide-r .ios-cal-cell { animation: mCell .4s cubic-bezier(.2,.9,.3,1.15) both; }
+        @keyframes mCell { from { opacity: 0; transform: translateY(8px) scale(.8); } to { opacity: 1; transform: none; } }
+        .cal-hint, .cal-handle { color: var(--m-soft); }
+        .cal-hint { font-size: 11px; margin-top: 4px; padding-bottom: 4px; }
         .cal-second-label { color: var(--text-main); font-size: 12px; letter-spacing: .6px; }
 
-        /* thanh Hoàn tác: ẩn hẳn khi không dùng, nằm trên nút + */
-        .undo-bar { bottom: calc(96px + env(safe-area-inset-bottom)); transform: translate(-50%, 220%); opacity: 0; visibility: hidden; pointer-events: none; backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--c-sel-bg); color: var(--c-sel-tx); border-color: transparent; transition: transform .35s cubic-bezier(.2,.8,.2,1), opacity .25s ease, visibility 0s linear .35s; }
+        /* ---- Icon màu: ô kính bóng kiểu app iOS ---- */
+        .widget-actions-row > .widget-btn .widget-icon-circle { width: 38px; height: 38px; border-radius: 13px; color: #fff; border: none; transition: transform .2s cubic-bezier(.3,1.4,.5,1);
+            background: linear-gradient(180deg, rgba(255,255,255,.55) 0%, rgba(255,255,255,.05) 48%, rgba(255,255,255,0) 52%), linear-gradient(150deg, var(--ic1), var(--ic2));
+            box-shadow: inset 0 1.5px 0 rgba(255,255,255,.8), inset 0 -3px 5px rgba(0,0,0,.2), 0 9px 16px -7px var(--ic2); }
+        .widget-actions-row > .widget-btn:nth-child(1) .widget-icon-circle { --ic1: #7bb4ff; --ic2: #2f6bff; }
+        .widget-actions-row > .widget-btn:nth-child(2) .widget-icon-circle { --ic1: #6eeaa8; --ic2: #16a869; }
+        .widget-actions-row > .widget-btn:nth-child(3) .widget-icon-circle { --ic1: #ffc36b; --ic2: #f27a1a; }
+        .widget-actions-row > .widget-btn:nth-child(4) .widget-icon-circle { --ic1: #ff8fc2; --ic2: #e1307f; }
+        .widget-btn:active .widget-icon-circle { transform: scale(.9); }
+        .widget-icon-circle svg { stroke-width: 2; }
+        .widget-btn:active { transform: scale(.95); }
+        .filter-pill.active { background: linear-gradient(180deg, rgba(255,255,255,.55) 0%, rgba(255,255,255,.06) 48%, rgba(255,255,255,0) 52%), linear-gradient(150deg, #ffd96e, #f0a420) !important; color: #4a2e00 !important; border-color: rgba(255,255,255,.6); box-shadow: inset 0 1.5px 0 rgba(255,255,255,.85), inset 0 -3px 5px rgba(160,80,0,.25), 0 10px 18px -8px rgba(240,150,20,.85); }
+        .filter-pill.active .filter-pill-count { background: rgba(255,255,255,.55) !important; color: #4a2e00; }
+
+        /* ---- Nút + và thanh Hoàn tác ---- */
+        .fab-create-btn { width: 58px; height: 58px; border-radius: 20px !important; color: #4a2e00 !important; border: 1px solid rgba(255,255,255,.6) !important;
+            background: linear-gradient(180deg, rgba(255,255,255,.6) 0%, rgba(255,255,255,.08) 48%, rgba(255,255,255,0) 52%), linear-gradient(150deg, #ffd96e 0%, #ffb52e 55%, #f09a12 100%) !important;
+            box-shadow: inset 0 1.5px 0 rgba(255,255,255,.9), inset 0 -4px 7px rgba(160,80,0,.3), 0 16px 28px -10px rgba(240,150,20,.9) !important; }
+        .fab-create-btn svg { stroke-width: 2.6; }
+        .fab-create-btn:active { transform: scale(.9); }
+        .undo-bar { bottom: calc(96px + env(safe-area-inset-bottom)); transform: translate(-50%, 220%); opacity: 0; visibility: hidden; pointer-events: none; background: rgba(23,26,35,.82); -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%); color: #fff; border: 1px solid rgba(255,255,255,.18); border-radius: 18px; box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 18px 36px -12px rgba(0,0,0,.6); transition: transform .35s cubic-bezier(.2,.8,.2,1), opacity .25s ease, visibility 0s linear .35s; }
         .undo-bar.show { transform: translate(-50%, 0); opacity: 1; visibility: visible; pointer-events: auto; transition: transform .35s cubic-bezier(.2,.8,.2,1), opacity .25s ease, visibility 0s; }
-        .undo-bar button { background: var(--accent-gold); color: #fff; }
-
-        /* ======== LỊCH PRO v3: tinh gọn, ít nổi bật ======== */
-        :root { --c-free-bg: rgba(16,163,112,.11); --c-free-tx: #0b6b4b; --c-book-dot: #c9921a; --c-full-dot: #e0483c; }
-        @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --c-free-bg: rgba(52,211,153,.12); --c-free-tx: #8fe3c0; --c-book-dot: #f0cb7e; --c-full-dot: #ff7a70; } }
-        .ios-cal-grid { gap: 6px 4px; }
-        .ios-cal-cell { width: 38px; height: 38px; border-radius: 50%; font-size: 15px; font-weight: 500; border: none; color: var(--text-main); }
-        /* ngày có lịch: không tô nền, chữ đậm + chấm nhỏ */
-        .ios-cal-cell.has-ev:not(.is-selected), .ios-cal-cell.is-full:not(.is-selected) { background: transparent; border: none; box-shadow: none; color: var(--text-main); font-weight: 800; }
-        .ios-cal-cell.is-full:not(.is-selected) { color: var(--c-full-dot); }
-        .ios-cal-cell.has-ev:not(.is-selected) > span:first-child, .ios-cal-cell.is-full:not(.is-selected) > span:first-child { margin: -4px 0 0; }
-        .ios-cal-dots { bottom: 3px; gap: 3px; }
-        .ios-cal-dot { width: 4px; height: 4px; }
-        .ios-cal-dot.debt { background: var(--c-book-dot); }
-        .ios-cal-cell.is-full:not(.is-selected) .ios-cal-dot { background: var(--c-full-dot); }
-        /* ngày trống: nền xanh rất nhạt, chữ thường */
-        .ios-cal-cell.is-free { background: var(--c-free-bg); border: none; color: var(--c-free-tx); font-weight: 600; box-shadow: none; }
-        .ios-cal-cell.is-today.is-free:not(.is-selected) { background: var(--c-free-bg); border: 1.5px solid var(--accent-gold); }
-        .ios-cal-cell.is-today:not(.is-selected) { border: 1.5px solid var(--accent-gold); font-weight: 800; }
-        .ios-cal-cell.is-blocked:not(.is-selected) { border: none; background: repeating-linear-gradient(135deg, rgba(120,125,140,.18) 0 3px, transparent 3px 7px); }
-        .ios-cal-cell.is-selected { border-radius: 50%; box-shadow: 0 6px 14px -6px rgba(20,28,60,.45); }
-        .ios-cal-cell.is-selected .ios-cal-dot { background: var(--c-sel-tx) !important; }
-        .ios-cal-grid { gap: 10px 4px; }
-        .ios-cal-cell { width: 34px; height: 34px; font-size: 14px; }
-        :root { --c-free-bg: rgba(16,163,112,.085); }
-        @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --c-free-bg: rgba(52,211,153,.09); } }
-        .ios-cal-cell.is-free { font-weight: 500; }
-        .ios-cal-cell.has-ev:not(.is-selected), .ios-cal-cell.is-full:not(.is-selected) { font-weight: 700; }
-
-        /* ======== LỊCH PRO v4: ngày có lịch nổi bật + hiệu ứng cao cấp ======== */
-        .ios-cal-cell.has-ev:not(.is-selected), .ios-cal-cell.is-full:not(.is-selected) {
-            width: 38px; height: 38px; border-radius: 13px; overflow: hidden; border: none; font-weight: 800; color: #2b1d02;
-            background: linear-gradient(145deg, #f7d98a 0%, #e0aa33 55%, #c9921a 100%);
-            box-shadow: inset 0 1px 0 rgba(255,255,255,.6), inset 0 -2px 4px rgba(120,75,0,.18), 0 8px 16px -6px rgba(201,146,26,.7);
-        }
-        .ios-cal-cell.is-full:not(.is-selected) { color: #fff; background: linear-gradient(145deg, #ff9d8c 0%, #ee5a4a 55%, #d63a2c 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,.5), inset 0 -2px 4px rgba(120,20,10,.22), 0 8px 16px -6px rgba(220,60,48,.7); }
-        .ios-cal-cell.has-ev:not(.is-selected) > span:first-child, .ios-cal-cell.is-full:not(.is-selected) > span:first-child { margin: -5px 0 0; text-shadow: 0 1px 0 rgba(255,255,255,.25); position: relative; z-index: 1; }
-        .ios-cal-cell.is-full:not(.is-selected) > span:first-child { text-shadow: 0 1px 1px rgba(120,20,10,.35); }
-        .ios-cal-cell.has-ev:not(.is-selected) .ios-cal-dot.debt { background: #5a3a00; }
-        .ios-cal-cell.has-ev:not(.is-selected) .ios-cal-dot.paid { background: #fff; box-shadow: 0 0 0 1px rgba(90,58,0,.25); }
-        .ios-cal-cell.is-full:not(.is-selected) .ios-cal-dot { background: #fff; }
-        .ios-cal-dots { z-index: 1; }
-        .ios-cal-cell.has-ev:not(.is-selected)::after, .ios-cal-cell.is-full:not(.is-selected)::after { content: ''; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.7) 50%, transparent 65%); transform: translateX(-120%); animation: calSheen 6s ease-in-out infinite; pointer-events: none; }
-        .ios-cal-cell.has-ev:nth-child(3n+1)::after { animation-delay: 0s; } .ios-cal-cell.has-ev:nth-child(3n+2)::after { animation-delay: 1.6s; } .ios-cal-cell.has-ev:nth-child(3n)::after { animation-delay: 3.2s; }
-        @keyframes calSheen { 0%, 70% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }
-        /* ngày trống: rất nhẹ, lùi về sau */
-        .ios-cal-cell.is-free { width: 32px; height: 32px; font-size: 13.5px; background: var(--c-free-bg); color: var(--c-free-tx); font-weight: 500; opacity: .92; }
-        /* hôm nay: vòng sáng nhịp thở */
-        .ios-cal-cell.is-today:not(.is-selected) { animation: calPulse 2.6s ease-in-out infinite; }
-        @keyframes calPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(201,146,26,.45); } 50% { box-shadow: 0 0 0 6px rgba(201,146,26,0); } }
-        .ios-cal-cell.is-selected { border-radius: 13px; animation: calSelPop .34s cubic-bezier(.2,1.2,.3,1.4); box-shadow: 0 10px 22px -8px rgba(20,28,60,.6), 0 0 0 3px rgba(201,146,26,.35); }
-        /* thẻ lịch chụp đồng màu với ngày có lịch */
-        .cal-sum-item.gold { background: linear-gradient(145deg, rgba(247,217,138,.38), rgba(201,146,26,.12)); border-color: rgba(201,146,26,.5); }
-        .cal-sum-item.gold::before { background: linear-gradient(180deg, #f7d98a, #c9921a); }
-        .cal-sum-item b { font-variant-numeric: tabular-nums; }
-        .ios-cal-box { position: relative; }
-        .ios-cal-box::before { content: ''; position: absolute; left: 12%; right: 12%; top: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(255,255,255,.9), transparent); pointer-events: none; }
-        .ios-cal-box { animation: calBoxIn .5s cubic-bezier(.2,.8,.2,1) both; }
-        @keyframes calBoxIn { from { opacity: 0; transform: translateY(12px) scale(.985); } to { opacity: 1; transform: none; } }
-        .ios-cal-grid.slide-l .ios-cal-cell, .ios-cal-grid.slide-r .ios-cal-cell { animation: calCellIn .38s cubic-bezier(.2,.9,.3,1.2) both; }
-        @keyframes calCellIn { from { opacity: 0; transform: translateY(8px) scale(.8); } to { opacity: 1; transform: none; } }
-        .ios-cal-grid.slide-l .ios-cal-cell:nth-child(1), .ios-cal-grid.slide-r .ios-cal-cell:nth-child(1) { animation-delay: 9ms; }
-        .ios-cal-grid.slide-l .ios-cal-cell:nth-child(2), .ios-cal-grid.slide-r .ios-cal-cell:nth-child(2) { animation-delay: 18ms; }
-        .ios-cal-grid.slide-l .ios-cal-cell:nth-child(3), .ios-cal-grid.slide-r .ios-cal-cell:nth-child(3) { animation-delay: 27ms; }
-        .ios-cal-grid.slide-l .ios-cal-cell:nth-child(4), .ios-cal-grid.slide-r .ios-cal-cell:nth-child(4) { animation-delay: 36ms; }
-        .ios-cal-grid.slide-l .ios-cal-cell:nth-child(5), .ios-cal-grid.slide-r .ios-cal-cell:nth-child(5) { animation-delay: 45ms; }
-        .ios-cal-grid.slide-l .ios-cal-cell:nth-child(6), .ios-cal-grid.slide-r .ios-cal-cell:nth-child(6) { animation-delay: 54ms; }
-        .ios-cal-grid.slide-l .ios-cal-cell:nth-child(7), .ios-cal-grid.slide-r .ios-cal-cell:nth-child(7) { animation-delay: 63ms; }
-        .ios-cal-grid.slide-l .ios-cal-cell:nth-child(8), .ios-cal-grid.slide-r .ios-cal-cell:nth-child(8) { animation-delay: 72ms; }
-        .ios-cal-grid.slide-l .ios-cal-cell:nth-child(9), .ios-cal-grid.slide-r .ios-cal-cell:nth-child(9) { animation-delay: 81ms; }
-        .ios-cal-grid.slide-l .ios-cal-cell:nth-child(10), .ios-cal-grid.slide-r .ios-cal-cell:nth-child(10) { animation-delay: 90ms; }
-        .ios-cal-grid.slide-l .ios-cal-cell:nth-child(11), .ios-cal-grid.slide-r .ios-cal-cell:nth-child(11) { animation-delay: 99ms; }
-        .ios-cal-grid.slide-l .ios-cal-cell:nth-child(12), .ios-cal-grid.slide-r .ios-cal-cell:nth-child(12) { animation-delay: 108ms; }
-        .ios-cal-grid.slide-l .ios-cal-cell:nth-child(13), .ios-cal-grid.slide-r .ios-cal-cell:nth-child(13) { animation-delay: 117ms; }
-        .ios-cal-grid.slide-l .ios-cal-cell:nth-child(14), .ios-cal-grid.slide-r .ios-cal-cell:nth-child(14) { animation-delay: 126ms; }
-        .ios-cal-grid.slide-l .ios-cal-cell:nth-child(15), .ios-cal-grid.slide-r .ios-cal-cell:nth-child(15) { animation-delay: 135ms; }
-        .ios-cal-grid.slide-l .ios-cal-cell:nth-child(16), .ios-cal-grid.slide-r .ios-cal-cell:nth-child(16) { animation-delay: 144ms; }
-        .ios-cal-grid.slide-l .ios-cal-cell:nth-child(17), .ios-cal-grid.slide-r .ios-cal-cell:nth-child(17) { animation-delay: 153ms; }
-        .ios-cal-grid.slide-l .ios-cal-cell:nth-child(18), .ios-cal-grid.slide-r .ios-cal-cell:nth-child(18) { animation-delay: 162ms; }
-        .ios-cal-grid.slide-l .ios-cal-cell:nth-child(19), .ios-cal-grid.slide-r .ios-cal-cell:nth-child(19) { animation-delay: 171ms; }
-        .ios-cal-grid.slide-l .ios-cal-cell:nth-child(20), .ios-cal-grid.slide-r .ios-cal-cell:nth-child(20) { animation-delay: 180ms; }
-        .ios-cal-grid.slide-l .ios-cal-cell:nth-child(21), .ios-cal-grid.slide-r .ios-cal-cell:nth-child(21) { animation-delay: 189ms; }
-        .ios-cal-grid.slide-l .ios-cal-cell:nth-child(22), .ios-cal-grid.slide-r .ios-cal-cell:nth-child(22) { animation-delay: 198ms; }
-        .ios-cal-grid.slide-l .ios-cal-cell:nth-child(23), .ios-cal-grid.slide-r .ios-cal-cell:nth-child(23) { animation-delay: 207ms; }
-        .ios-cal-grid.slide-l .ios-cal-cell:nth-child(24), .ios-cal-grid.slide-r .ios-cal-cell:nth-child(24) { animation-delay: 216ms; }
-        .ios-cal-grid.slide-l .ios-cal-cell:nth-child(25), .ios-cal-grid.slide-r .ios-cal-cell:nth-child(25) { animation-delay: 225ms; }
-        .ios-cal-grid.slide-l .ios-cal-cell:nth-child(26), .ios-cal-grid.slide-r .ios-cal-cell:nth-child(26) { animation-delay: 234ms; }
-        .ios-cal-grid.slide-l .ios-cal-cell:nth-child(27), .ios-cal-grid.slide-r .ios-cal-cell:nth-child(27) { animation-delay: 243ms; }
-        .ios-cal-grid.slide-l .ios-cal-cell:nth-child(28), .ios-cal-grid.slide-r .ios-cal-cell:nth-child(28) { animation-delay: 252ms; }
-        .ios-cal-grid.slide-l .ios-cal-cell:nth-child(29), .ios-cal-grid.slide-r .ios-cal-cell:nth-child(29) { animation-delay: 261ms; }
-        .ios-cal-grid.slide-l .ios-cal-cell:nth-child(30), .ios-cal-grid.slide-r .ios-cal-cell:nth-child(30) { animation-delay: 270ms; }
-        .ios-cal-grid.slide-l .ios-cal-cell:nth-child(31), .ios-cal-grid.slide-r .ios-cal-cell:nth-child(31) { animation-delay: 279ms; }
-        .ios-cal-grid.slide-l .ios-cal-cell:nth-child(32), .ios-cal-grid.slide-r .ios-cal-cell:nth-child(32) { animation-delay: 288ms; }
-        .ios-cal-grid.slide-l .ios-cal-cell:nth-child(33), .ios-cal-grid.slide-r .ios-cal-cell:nth-child(33) { animation-delay: 297ms; }
-        .ios-cal-grid.slide-l .ios-cal-cell:nth-child(34), .ios-cal-grid.slide-r .ios-cal-cell:nth-child(34) { animation-delay: 306ms; }
-        .ios-cal-grid.slide-l .ios-cal-cell:nth-child(35), .ios-cal-grid.slide-r .ios-cal-cell:nth-child(35) { animation-delay: 315ms; }
-        .ios-cal-grid.slide-l .ios-cal-cell:nth-child(36), .ios-cal-grid.slide-r .ios-cal-cell:nth-child(36) { animation-delay: 324ms; }
-        .ios-cal-grid.slide-l .ios-cal-cell:nth-child(37), .ios-cal-grid.slide-r .ios-cal-cell:nth-child(37) { animation-delay: 333ms; }
-        .ios-cal-grid.slide-l .ios-cal-cell:nth-child(38), .ios-cal-grid.slide-r .ios-cal-cell:nth-child(38) { animation-delay: 342ms; }
-        .ios-cal-grid.slide-l .ios-cal-cell:nth-child(39), .ios-cal-grid.slide-r .ios-cal-cell:nth-child(39) { animation-delay: 351ms; }
-        .ios-cal-grid.slide-l .ios-cal-cell:nth-child(40), .ios-cal-grid.slide-r .ios-cal-cell:nth-child(40) { animation-delay: 360ms; }
-        .ios-cal-grid.slide-l .ios-cal-cell:nth-child(41), .ios-cal-grid.slide-r .ios-cal-cell:nth-child(41) { animation-delay: 369ms; }
-        .ios-cal-grid.slide-l .ios-cal-cell:nth-child(42), .ios-cal-grid.slide-r .ios-cal-cell:nth-child(42) { animation-delay: 378ms; }
-        @media (prefers-reduced-motion: reduce) { .ios-cal-cell::after, .ios-cal-cell, .ios-cal-box { animation: none !important; } }
+        .undo-bar button { background: linear-gradient(150deg, #ffd96e, #f0a420); color: #4a2e00; box-shadow: inset 0 1px 0 rgba(255,255,255,.8); }
+        .undo-bar i { background: #ffb52e; }
+        /* ---- v6.1: giảm màu, chỉ icon có màu ---- */
+        .widget-actions-row > .widget-btn .widget-icon-circle { background: var(--card-solid-bg) !important; box-shadow: var(--lens) !important; border: 1px solid var(--glass-border); color: var(--ic2); }
+        .widget-actions-row > .widget-btn:nth-child(1) .widget-icon-circle { --ic2: #3b82f6; }
+        .widget-actions-row > .widget-btn:nth-child(2) .widget-icon-circle { --ic2: #16a869; }
+        .widget-actions-row > .widget-btn:nth-child(3) .widget-icon-circle { --ic2: #f27a1a; }
+        .widget-actions-row > .widget-btn:nth-child(4) .widget-icon-circle { --ic2: #e1307f; }
+        .widget-icon-circle svg { stroke-width: 2.1; }
+        .ios-cal-month-badge { background: var(--m-hair); color: var(--text-muted); box-shadow: none; font-weight: 700; }
+        .ios-cal-nav-btn svg { color: var(--text-main) !important; }
+        .cal-sum-item.gold, button.cal-sum-item:not(.on) { background: var(--widget-inner-bg); box-shadow: var(--lens); border: 1px solid var(--glass-border); }
+        button.cal-sum-item.on { background: linear-gradient(160deg, rgba(120,235,185,.30), rgba(40,200,140,.08)); box-shadow: var(--lens); }
+        .cal-sum-item.gold b { color: var(--text-main); }
+        .cal-sum-item.green b { color: var(--text-main); }
+        .ios-cal-cell.is-free { background: radial-gradient(120% 90% at 30% 8%, rgba(255,255,255,.6), rgba(255,255,255,0) 55%), linear-gradient(160deg, rgba(110,235,180,.26), rgba(30,190,130,.10)); box-shadow: inset 0 1px 1px rgba(255,255,255,.8), 0 3px 6px -5px rgba(20,170,115,.5); font-weight: 600; }
+        .ios-cal-cell.has-ev:not(.is-selected) { background: linear-gradient(180deg, rgba(255,255,255,.55) 0%, rgba(255,255,255,0) 50%), linear-gradient(150deg, #ffe08a 0%, #ffc24a 100%); box-shadow: inset 0 1.5px 0 rgba(255,255,255,.85), inset 0 -2px 4px rgba(160,80,0,.18), 0 6px 12px -8px rgba(240,150,20,.6); }
+        .ios-cal-cell.is-full:not(.is-selected) { background: linear-gradient(180deg, rgba(255,255,255,.5) 0%, rgba(255,255,255,0) 50%), linear-gradient(150deg, #ff9f92 0%, #f06a5c 100%); box-shadow: inset 0 1.5px 0 rgba(255,255,255,.8), inset 0 -2px 4px rgba(120,10,10,.2), 0 6px 12px -8px rgba(235,70,55,.6); }
+        .ios-cal-cell.has-ev:not(.is-selected)::after, .ios-cal-cell.is-full:not(.is-selected)::after { opacity: .5; }
+        @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .cal-sum-item.gold b { color: var(--text-main); } }
+        @media (prefers-reduced-motion: reduce) { .ios-cal-cell, .ios-cal-cell::after, .ios-cal-box, .ios-cal-grid .ios-cal-cell { animation: none !important; } }
 </style>
 </head>
 <body>
@@ -2002,7 +1977,7 @@
             facebook: '#1877F2', instagram: '#E1306C', chat: '#0068FF'
         };
         function ic(name, size, extra) {
-            return `<svg class="ic" width="${size || 16}" height="${size || 16}" viewBox="0 0 24 24" fill="none" stroke="${IC_COLOR[name] || 'currentColor'}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${extra ? ' style="' + extra + '"' : ''}>${ICONS[name] || ''}</svg>`;
+            return `<svg class="ic" width="${size || 16}" height="${size || 16}" viewBox="0 0 24 24" fill="none" stroke="${IC_COLOR[name] || 'currentColor'}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${extra ? ' style="' + extra + '"' : ''}>${ICONS[name] || ''}</svg>`;
         }
         const dot = c => `<i class="dot" style="background:${c}"></i>`;
         // Icon tĩnh trong HTML: <i data-ic="tên" data-s="kích thước"></i>
