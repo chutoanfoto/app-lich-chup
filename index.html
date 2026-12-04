@@ -1417,6 +1417,42 @@
         .ios-cal-cell.has-ev:not(.is-selected) { background: linear-gradient(180deg, rgba(255,255,255,.55) 0%, rgba(255,255,255,0) 50%), linear-gradient(150deg, #ffe08a 0%, #ffc24a 100%); box-shadow: inset 0 1.5px 0 rgba(255,255,255,.85), inset 0 -2px 4px rgba(160,80,0,.18), 0 6px 12px -8px rgba(240,150,20,.6); }
         .ios-cal-cell.is-full:not(.is-selected) { background: linear-gradient(180deg, rgba(255,255,255,.5) 0%, rgba(255,255,255,0) 50%), linear-gradient(150deg, #ff9f92 0%, #f06a5c 100%); box-shadow: inset 0 1.5px 0 rgba(255,255,255,.8), inset 0 -2px 4px rgba(120,10,10,.2), 0 6px 12px -8px rgba(235,70,55,.6); }
         .ios-cal-cell.has-ev:not(.is-selected)::after, .ios-cal-cell.is-full:not(.is-selected)::after { opacity: .5; }
+        /* ---- v6.2: thống kê dạng nút nhỏ + nổi khối mạnh hơn ---- */
+        .cal-summary { display: flex; gap: 8px; margin: 0 0 14px; }
+        .cal-sum-item, button.cal-sum-item, button.cal-sum-item:not(.on), button.cal-sum-item.on, .cal-sum-item.gold {
+            display: inline-flex; flex: none; align-items: center; gap: 7px; padding: 0 12px 0 10px; height: 32px; border-radius: 999px; text-align: left; width: auto;
+        }
+        .cal-sum-item::before { content: ''; grid-row: auto; align-self: auto; width: 8px; height: 8px; border-radius: 50%; flex: none; box-shadow: inset 0 1px 1px rgba(255,255,255,.7), 0 2px 4px -1px currentColor; }
+        .cal-sum-item.gold::before { background: linear-gradient(150deg, #ffd96e, #f0a420); color: #f0a420; }
+        .cal-sum-item.green::before { background: linear-gradient(150deg, #6eeaa8, #16a869); color: #16a869; }
+        .cal-sum-item b { grid-column: auto; font-size: 14px; line-height: 1; font-weight: 800; letter-spacing: -.2px; }
+        .cal-sum-item span { grid-column: auto; font-size: 11.5px; font-weight: 700; margin: 0; }
+        .cal-sum-item.gold, button.cal-sum-item:not(.on) { box-shadow: inset 0 1.5px 0 rgba(255,255,255,.9), inset 0 -2px 3px rgba(0,0,0,.08), 0 6px 12px -7px rgba(30,45,90,.45); }
+        button.cal-sum-item.on { box-shadow: inset 0 1.5px 0 rgba(255,255,255,.9), inset 0 -2px 3px rgba(10,120,80,.2), 0 6px 12px -6px rgba(20,170,115,.7); background: linear-gradient(160deg, rgba(120,235,185,.5), rgba(40,200,140,.18)); }
+
+        /* nổi khối mạnh hơn */
+        .ios-cal-box { box-shadow: 0 2px 3px rgba(20,30,70,.08), 0 30px 54px -22px rgba(25,40,90,.5), inset 0 2px 1px rgba(255,255,255,.95), inset 0 -3px 6px rgba(20,30,70,.06), var(--lens) !important; }
+        .ios-cal-nav-btn, .ios-cal-today-btn { box-shadow: inset 0 1.5px 0 rgba(255,255,255,.95), inset 0 -2px 3px rgba(20,30,70,.10), 0 7px 12px -6px rgba(25,40,90,.5); }
+        .ios-cal-cell.is-free { box-shadow: inset 0 2px 1px rgba(255,255,255,.95), inset 0 -3px 5px rgba(10,120,80,.22), 0 7px 11px -6px rgba(20,170,115,.75); }
+        .ios-cal-cell.has-ev:not(.is-selected) { box-shadow: inset 0 2px 0 rgba(255,255,255,.95), inset 0 -4px 6px rgba(160,80,0,.30), 0 10px 16px -7px rgba(240,150,20,.85); }
+        .ios-cal-cell.is-full:not(.is-selected) { box-shadow: inset 0 2px 0 rgba(255,255,255,.9), inset 0 -4px 6px rgba(120,10,10,.32), 0 10px 16px -7px rgba(235,70,55,.85); }
+        .ios-cal-cell.is-selected:not(.has-ev):not(.is-full) { box-shadow: inset 0 2px 0 rgba(255,255,255,.85), inset 0 -4px 6px rgba(10,30,120,.4), 0 12px 20px -7px rgba(50,100,255,.9); }
+        @media (prefers-color-scheme: dark) {
+            :root:not([data-theme="light"]) .ios-cal-box { box-shadow: 0 2px 3px rgba(0,0,0,.5), 0 30px 54px -20px rgba(0,0,0,.9), inset 0 1.5px 1px rgba(255,255,255,.28), inset 0 -3px 6px rgba(0,0,0,.4), var(--lens) !important; }
+            :root:not([data-theme="light"]) .ios-cal-nav-btn, :root:not([data-theme="light"]) .ios-cal-today-btn, :root:not([data-theme="light"]) .cal-sum-item { box-shadow: inset 0 1.5px 0 rgba(255,255,255,.3), inset 0 -2px 3px rgba(0,0,0,.35), 0 7px 12px -6px rgba(0,0,0,.8); }
+        }
+        /* ---- v6.3: màu số tự đổi theo sáng/tối ---- */
+        .ios-cal-cell.is-free, .ios-cal-cell.has-ev:not(.is-selected), .ios-cal-cell.is-selected.has-ev { color: var(--text-main) !important; }
+        .ios-cal-cell.has-ev:not(.is-selected) > span:first-child, .ios-cal-cell.is-selected.has-ev > span:first-child { text-shadow: none; }
+        @media (prefers-color-scheme: dark) {
+            :root:not([data-theme="light"]) .ios-cal-cell.has-ev:not(.is-full):not(.is-selected), :root:not([data-theme="light"]) .ios-cal-cell.is-selected.has-ev:not(.is-full) {
+                background: linear-gradient(180deg, rgba(255,255,255,.38) 0%, rgba(255,255,255,0) 50%), linear-gradient(150deg, #d9930f 0%, #b87408 100%) !important; }
+            :root:not([data-theme="light"]) .ios-cal-cell.has-ev .ios-cal-dot.debt { background: #fff; opacity: .95; }
+            :root:not([data-theme="light"]) .ios-cal-cell.has-ev .ios-cal-dot.paid { background: #7dffc0; box-shadow: none; }
+            :root:not([data-theme="light"]) .ios-cal-cell.has-ev:not(.is-selected) > span:first-child { text-shadow: 0 1px 2px rgba(80,40,0,.5); }
+        }
+        .ios-cal-cell.is-full, .ios-cal-cell.is-full > span:first-child { color: #fff !important; }
+        @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .ios-cal-cell.is-full:not(.is-selected) { background: linear-gradient(180deg, rgba(255,255,255,.34) 0%, rgba(255,255,255,0) 50%), linear-gradient(150deg, #e5483c 0%, #bf3025 100%); } }
         @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .cal-sum-item.gold b { color: var(--text-main); } }
         @media (prefers-reduced-motion: reduce) { .ios-cal-cell, .ios-cal-cell::after, .ios-cal-box, .ios-cal-grid .ios-cal-cell { animation: none !important; } }
 </style>
