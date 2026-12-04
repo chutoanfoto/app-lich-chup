@@ -2300,6 +2300,7 @@
             const el = document.getElementById('syncBadge');
             if (!el) return;
             clearTimeout(syncBadgeTimer);
+            if (state !== 'error') { el.classList.remove('show'); return; } // chỉ báo khi LỖI, không hiện 'đang/đã đồng bộ'
             el.className = 'sync-badge show ' + state;
             el.innerHTML = text;
             if (state !== 'busy') syncBadgeTimer = setTimeout(() => el.classList.remove('show'), state === 'error' ? 7000 : 2200);
