@@ -1453,6 +1453,130 @@
         }
         .ios-cal-cell.is-full, .ios-cal-cell.is-full > span:first-child { color: #fff !important; }
         @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .ios-cal-cell.is-full:not(.is-selected) { background: linear-gradient(180deg, rgba(255,255,255,.34) 0%, rgba(255,255,255,0) 50%), linear-gradient(150deg, #e5483c 0%, #bf3025 100%); } }
+        /* ======== iOS 27 Liquid Glass: kính khuếch tán, viền tối + điểm sáng gắt hơn ======== */
+        :root {
+            --lens: inset 0 0 0 .5px rgba(20,30,60,.16), inset 1.5px 1.5px 1px -.5px rgba(255,255,255,1), inset -1px -1px 1px -.5px rgba(255,255,255,.55), inset 0 0 18px -6px rgba(255,255,255,.6);
+            --glass-edge: rgba(20,30,60,.14);
+        }
+        @media (prefers-color-scheme: dark) {
+            :root:not([data-theme="light"]) {
+                --lens: inset 0 0 0 .5px rgba(0,0,0,.6), inset 1.5px 1.5px 1px -.5px rgba(255,255,255,.6), inset -1px -1px 1px -.5px rgba(255,255,255,.18), inset 0 0 18px -8px rgba(255,255,255,.18);
+                --glass-edge: rgba(0,0,0,.55);
+            }
+        }
+        .ios-cal-box, .widget-btn, .filter-pill, .ios-cal-nav-btn, .ios-cal-today-btn, .sticky-search, .ios-widget-container, .cal-sum-item, .undo-bar, .day-sheet, .modal-content {
+            -webkit-backdrop-filter: blur(34px) saturate(170%) brightness(1.03); backdrop-filter: blur(34px) saturate(170%) brightness(1.03);
+        }
+        .ios-cal-box { border: 1px solid var(--glass-edge) !important; }
+        .widget-btn, .filter-pill, .ios-cal-nav-btn, .ios-cal-today-btn { border-color: var(--glass-edge); }
+        /* thanh tìm kiếm: vệt mờ đồng nhất phía trên khi cuộn (scroll edge effect) */
+        .sticky-search::before { content: ''; position: fixed; left: 0; right: 0; top: 0; height: calc(env(safe-area-inset-top, 0px) + 64px); z-index: -1; pointer-events: none;
+            background: linear-gradient(180deg, var(--bg-edge, rgba(240,242,248,.92)) 0%, rgba(240,242,248,.6) 55%, transparent 100%);
+            -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent); mask-image: linear-gradient(180deg, #000 55%, transparent); }
+        @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .sticky-search::before { background: linear-gradient(180deg, rgba(9,10,14,.92) 0%, rgba(9,10,14,.6) 55%, transparent 100%); } }
+        /* thân thiện trợ năng: giảm trong suốt / tăng tương phản */
+        @media (prefers-reduced-transparency: reduce) {
+            .ios-cal-box, .widget-btn, .filter-pill, .ios-cal-nav-btn, .ios-cal-today-btn, .sticky-search, .ios-widget-container, .cal-sum-item { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--card-solid-bg) !important; --card-solid-bg: Canvas; }
+        }
+        @media (prefers-contrast: more) { :root { --glass-edge: rgba(0,0,0,.55); } .ios-cal-box { border-width: 1.5px !important; } }
+        /* ======== v8: bảng màu tinh tế — Graphite + Champagne + Sage (bớt rực, sang hơn) ======== */
+        :root { --k-gold1: #ecd9a6; --k-gold2: #cfae62; --k-gold-tx: #3b2d0e; --k-gr1: #4a4e5b; --k-gr2: #272a33; --k-sage: rgba(118,158,138,.20); --k-terra1: #d0695a; --k-terra2: #a94539; }
+        @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --k-gold1: #efdcab; --k-gold2: #c9a75c; --k-gr1: #6a6e7d; --k-gr2: #444855; --k-sage: rgba(130,175,150,.20); --k-terra1: #d9705f; --k-terra2: #b04a3d; } }
+        .ios-cal-cell.has-ev:not(.is-selected):not(.is-full), :root:not([data-theme="light"]) .ios-cal-cell.has-ev:not(.is-full):not(.is-selected) {
+            background: linear-gradient(180deg, rgba(255,255,255,.30) 0%, rgba(255,255,255,0) 52%), linear-gradient(155deg, var(--k-gr1), var(--k-gr2)) !important;
+            color: #fff !important; box-shadow: inset 0 1.5px 0 rgba(255,255,255,.45), inset 0 -3px 5px rgba(0,0,0,.35), 0 9px 16px -8px rgba(20,24,40,.65) !important; }
+        .ios-cal-cell.has-ev:not(.is-selected):not(.is-full) > span:first-child { color: #fff !important; text-shadow: 0 1px 2px rgba(0,0,0,.35) !important; }
+        .ios-cal-cell.has-ev .ios-cal-dot.debt, :root:not([data-theme="light"]) .ios-cal-cell.has-ev .ios-cal-dot.debt { background: var(--k-gold1); opacity: 1; box-shadow: 0 0 4px rgba(236,217,166,.8); }
+        .ios-cal-cell.has-ev .ios-cal-dot.paid, :root:not([data-theme="light"]) .ios-cal-cell.has-ev .ios-cal-dot.paid { background: #9fe3bd; box-shadow: none; }
+        .ios-cal-cell.is-full:not(.is-selected), :root:not([data-theme="light"]) .ios-cal-cell.is-full:not(.is-selected) {
+            background: linear-gradient(180deg, rgba(255,255,255,.32) 0%, rgba(255,255,255,0) 52%), linear-gradient(155deg, var(--k-terra1), var(--k-terra2)) !important;
+            box-shadow: inset 0 1.5px 0 rgba(255,255,255,.5), inset 0 -3px 5px rgba(80,10,5,.35), 0 9px 16px -8px rgba(150,50,40,.7) !important; }
+        .ios-cal-cell.is-free { background: radial-gradient(120% 90% at 30% 8%, rgba(255,255,255,.6), rgba(255,255,255,0) 55%), var(--k-sage); color: var(--text-main) !important; font-weight: 600;
+            box-shadow: inset 0 1.5px 1px rgba(255,255,255,.8), inset 0 -2px 4px rgba(60,100,80,.14), 0 4px 8px -6px rgba(60,100,80,.5); }
+        /* đang chọn / hôm nay: champagne */
+        .ios-cal-cell.is-selected:not(.has-ev):not(.is-full) { color: var(--k-gold-tx) !important;
+            background: linear-gradient(180deg, rgba(255,255,255,.55) 0%, rgba(255,255,255,0) 52%), linear-gradient(155deg, var(--k-gold1), var(--k-gold2)) !important;
+            box-shadow: inset 0 1.5px 0 rgba(255,255,255,.85), inset 0 -3px 5px rgba(120,85,20,.3), 0 10px 18px -8px rgba(190,150,60,.8) !important; }
+        .ios-cal-cell.is-selected.has-ev:not(.is-full) { background: linear-gradient(180deg, rgba(255,255,255,.30) 0%, rgba(255,255,255,0) 52%), linear-gradient(155deg, var(--k-gr1), var(--k-gr2)) !important; color: #fff !important; box-shadow: inset 0 1.5px 0 rgba(255,255,255,.45), 0 0 0 2px var(--card-solid-bg), 0 0 0 4px var(--k-gold2) !important; }
+        .ios-cal-cell.is-selected.is-full { box-shadow: inset 0 1.5px 0 rgba(255,255,255,.5), 0 0 0 2px var(--card-solid-bg), 0 0 0 4px var(--k-gold2) !important; }
+        .ios-cal-cell.is-today:not(.is-selected):not(.has-ev):not(.is-full) { box-shadow: inset 0 0 0 1.8px var(--k-gold2); }
+        .ios-cal-cell.is-today.is-free:not(.is-selected) { box-shadow: inset 0 0 0 1.8px var(--k-gold2), inset 0 1.5px 1px rgba(255,255,255,.8); }
+        .ios-cal-cell.is-today.has-ev:not(.is-selected), .ios-cal-cell.is-today.is-full:not(.is-selected) { box-shadow: inset 0 1.5px 0 rgba(255,255,255,.45), 0 0 0 2px var(--card-solid-bg), 0 0 0 3.5px var(--k-gold2) !important; }
+        .ios-cal-cell.has-ev:not(.is-selected)::after, .ios-cal-cell.is-full:not(.is-selected)::after { opacity: .28; }
+        /* thống kê, huy hiệu, nút */
+        .cal-sum-item.gold::before { background: linear-gradient(150deg, var(--k-gr1), var(--k-gr2)); color: var(--k-gr2); }
+        .cal-sum-item.green::before { background: linear-gradient(150deg, #9fd0b4, #6aa585); color: #6aa585; }
+        button.cal-sum-item.on { background: linear-gradient(160deg, rgba(130,175,150,.38), rgba(130,175,150,.12)); }
+        .filter-pill.active, .undo-bar button { background: linear-gradient(180deg, rgba(255,255,255,.55) 0%, rgba(255,255,255,0) 52%), linear-gradient(155deg, var(--k-gold1), var(--k-gold2)) !important; color: var(--k-gold-tx) !important; box-shadow: inset 0 1.5px 0 rgba(255,255,255,.85), inset 0 -3px 5px rgba(120,85,20,.25), 0 8px 14px -8px rgba(190,150,60,.8); }
+        .fab-create-btn { color: var(--k-gold-tx) !important; background: linear-gradient(180deg, rgba(255,255,255,.6) 0%, rgba(255,255,255,0) 52%), linear-gradient(155deg, var(--k-gold1), var(--k-gold2)) !important; box-shadow: inset 0 1.5px 0 rgba(255,255,255,.9), inset 0 -4px 7px rgba(120,85,20,.3), 0 16px 26px -10px rgba(170,130,50,.85) !important; }
+        .ios-cal-today-btn { color: var(--text-main); }
+        .widget-actions-row > .widget-btn:nth-child(1) .widget-icon-circle { --ic2: #4a7fd6; }
+        .widget-actions-row > .widget-btn:nth-child(2) .widget-icon-circle { --ic2: #3e9a72; }
+        .widget-actions-row > .widget-btn:nth-child(3) .widget-icon-circle { --ic2: #d98a3d; }
+        .widget-actions-row > .widget-btn:nth-child(4) .widget-icon-circle { --ic2: #c4577f; }
+        /* ======== v9: Dòng thời gian • Dải kế tiếp • Giao diện ======== */
+        .tl { margin: 0 0 14px; padding: 12px 12px 10px; border-radius: 20px; background: var(--widget-inner-bg); border: 1px solid var(--glass-border); box-shadow: var(--lens); }
+        .tl-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; font-size: 11px; font-weight: 800; letter-spacing: .8px; text-transform: uppercase; color: var(--m-soft); }
+        .tl-head small { font-size: 10px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+        .tl-track { position: relative; border-radius: 14px; background: var(--m-hair); overflow: hidden; }
+        .tl-track > i { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--m-hair); }
+        .tl-now { position: absolute; top: 0; bottom: 0; width: 2px; background: #ff453a; box-shadow: 0 0 8px rgba(255,69,58,.8); z-index: 3; }
+        .tl-blk { position: absolute; height: 30px; border: none; border-radius: 10px; padding: 0 7px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; overflow: hidden; text-align: left; cursor: pointer; color: #fff; z-index: 2;
+            background: linear-gradient(180deg, rgba(255,255,255,.28) 0%, rgba(255,255,255,0) 52%), linear-gradient(155deg, var(--k-gr1), var(--k-gr2));
+            box-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 5px 9px -5px rgba(20,24,40,.6); transition: transform .2s cubic-bezier(.3,1.4,.5,1); }
+        .tl-blk:active { transform: scale(.94); }
+        .tl-blk b { font-size: 11px; line-height: 1.1; font-weight: 800; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .tl-blk i { font-style: normal; font-size: 9.5px; opacity: .8; line-height: 1.1; }
+        .tl-blk.approx { outline: 1.5px dashed rgba(255,255,255,.6); outline-offset: -3px; }
+        .tl-blk.warn { background: linear-gradient(180deg, rgba(255,255,255,.3) 0%, rgba(255,255,255,0) 52%), linear-gradient(155deg, var(--k-terra1), var(--k-terra2)); }
+        .tl-axis { position: relative; height: 16px; margin-top: 4px; }
+        .tl-axis span { position: absolute; transform: translateX(-50%); font-size: 10px; font-weight: 700; color: var(--m-soft); font-variant-numeric: tabular-nums; }
+        .tl-warn { margin-top: 8px; padding: 8px 10px; border-radius: 12px; font-size: 12px; line-height: 1.45; color: var(--text-main); background: rgba(239,91,82,.14); border: 1px solid rgba(239,91,82,.4); }
+        .tl-free { margin-top: 8px; font-size: 12px; color: var(--m-soft); }
+        .tl-free b { color: var(--text-main); font-weight: 800; }
+        .card.tl-flash { animation: tlFlash 1.2s ease; }
+        @keyframes tlFlash { 0%, 100% { box-shadow: none; } 30% { box-shadow: 0 0 0 3px var(--k-gold2), 0 12px 28px -8px rgba(190,150,60,.6); } }
+
+        .island { display: block; margin: 10px 0 14px; border-radius: 26px; color: #fff; overflow: hidden; background: rgba(16,17,22,.9); -webkit-backdrop-filter: blur(30px) saturate(170%); backdrop-filter: blur(30px) saturate(170%);
+            border: 1px solid rgba(255,255,255,.12); box-shadow: inset 0 1px 0 rgba(255,255,255,.28), 0 16px 30px -14px rgba(0,0,0,.65);
+            opacity: 0; transform: translateY(-8px) scale(.94); transition: opacity .35s ease, transform .5s cubic-bezier(.2,1.2,.3,1.1); }
+        .island[hidden] { display: none; }
+        .island.show { opacity: 1; transform: none; }
+        .isl-main { all: unset; box-sizing: border-box; width: 100%; display: flex; align-items: center; gap: 11px; padding: 11px 14px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+        .isl-dot { width: 9px; height: 9px; border-radius: 50%; flex: none; background: var(--k-gold1); box-shadow: 0 0 10px rgba(236,217,166,.9); }
+        .isl-dot.live { background: #ff453a; box-shadow: 0 0 0 0 rgba(255,69,58,.7); animation: islPulse 1.6s infinite; }
+        @keyframes islPulse { 70% { box-shadow: 0 0 0 9px rgba(255,69,58,0); } 100% { box-shadow: 0 0 0 0 rgba(255,69,58,0); } }
+        .isl-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+        .isl-txt b { font-size: 14px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .isl-txt small { font-size: 12px; font-weight: 600; opacity: .72; font-variant-numeric: tabular-nums; }
+        .isl-chev { flex: none; opacity: .6; transition: transform .35s cubic-bezier(.2,1.2,.3,1); }
+        .island.open .isl-chev { transform: rotate(180deg); }
+        .isl-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .4s cubic-bezier(.2,.9,.3,1); }
+        .island.open .isl-body { grid-template-rows: 1fr; }
+        .isl-inner { overflow: hidden; min-height: 0; padding: 0 14px; }
+        .island.open .isl-inner { padding-bottom: 13px; }
+        .isl-where { font-size: 12.5px; opacity: .8; margin-bottom: 10px; line-height: 1.4; }
+        .isl-act { display: flex; gap: 8px; flex-wrap: wrap; }
+        .isl-act a, .isl-act button { all: unset; box-sizing: border-box; padding: 8px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 700; color: #fff; cursor: pointer; background: rgba(255,255,255,.12); box-shadow: inset 0 1px 0 rgba(255,255,255,.25); }
+        .isl-act a:first-child { background: linear-gradient(155deg, var(--k-gold1), var(--k-gold2)); color: var(--k-gold-tx); }
+        .isl-act a:active, .isl-act button:active { transform: scale(.94); }
+
+        .look-btn { margin-right: 8px; }
+        .look-btn { display: flex; align-items: center; justify-content: center; }
+        #modalLook .day-sheet { padding-bottom: calc(22px + env(safe-area-inset-bottom)); }
+        .look-sec { margin: 0 0 18px; }
+        .look-sec > label { display: flex; justify-content: space-between; font-size: 12px; font-weight: 800; letter-spacing: .7px; text-transform: uppercase; color: var(--m-soft); margin-bottom: 9px; }
+        .look-sec > label span { text-transform: none; letter-spacing: 0; color: var(--text-main); font-weight: 700; }
+        .look-seg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 4px; border-radius: 16px; background: var(--m-hair); }
+        .look-seg button { all: unset; box-sizing: border-box; text-align: center; padding: 10px 2px; border-radius: 12px; font-size: 12px; font-weight: 700; color: var(--text-main); cursor: pointer; transition: background .25s ease, box-shadow .25s ease; }
+        .look-seg button.on { background: var(--card-solid-bg); box-shadow: var(--lens), 0 5px 10px -5px rgba(20,30,70,.45); }
+        .look-hint { font-size: 12px; color: var(--m-soft); margin-top: 8px; line-height: 1.45; }
+        .look-range { -webkit-appearance: none; appearance: none; width: 100%; height: 30px; background: transparent; }
+        .look-range::-webkit-slider-runnable-track { height: 8px; border-radius: 8px; background: linear-gradient(90deg, rgba(120,140,200,.25), rgba(120,140,200,.85)); box-shadow: inset 0 1px 2px rgba(0,0,0,.2); }
+        .look-range::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -10px; border-radius: 50%; background: radial-gradient(120% 90% at 30% 10%, #fff, #e9ecf4); border: 1px solid rgba(20,30,70,.18); box-shadow: inset 0 1px 1px #fff, 0 6px 12px -3px rgba(20,30,70,.5); }
+        .look-range::-moz-range-track { height: 8px; border-radius: 8px; background: rgba(120,140,200,.5); }
+        .look-range::-moz-range-thumb { width: 26px; height: 26px; border-radius: 50%; background: #fff; border: 1px solid rgba(20,30,70,.18); }
+        .look-reset { all: unset; cursor: pointer; font-size: 13px; font-weight: 700; color: var(--m-soft); padding: 6px 0; }
         @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .cal-sum-item.gold b { color: var(--text-main); } }
         @media (prefers-reduced-motion: reduce) { .ios-cal-cell, .ios-cal-cell::after, .ios-cal-box, .ios-cal-grid .ios-cal-cell { animation: none !important; } }
 </style>
@@ -1481,6 +1605,27 @@
             </div>
             <div class="day-sheet-body" id="dayModalCards"></div>
             <button type="button" class="day-sheet-add" onclick="addBookingFromDayModal()">+ Thêm lịch ngày này</button>
+        </div>
+    </div>
+
+    <!-- GIAO DIỆN: sáng/tối + độ kính -->
+    <div class="modal" id="modalLook" onclick="if(event.target === this) closeLookModal()">
+        <div class="day-sheet" onclick="event.stopPropagation()">
+            <div class="day-sheet-head"><h3>Giao diện</h3><span class="close-btn" onclick="closeLookModal()"><i data-ic="x" data-s="18"></i></span></div>
+            <div class="look-sec"><label>Chế độ</label>
+                <div class="look-seg" id="lookTheme">
+                    <button type="button" data-t="auto" onclick="setLookTheme('auto')">Theo giờ</button>
+                    <button type="button" data-t="system" onclick="setLookTheme('system')">Theo máy</button>
+                    <button type="button" data-t="light" onclick="setLookTheme('light')">Sáng</button>
+                    <button type="button" data-t="dark" onclick="setLookTheme('dark')">Tối</button>
+                </div>
+                <div class="look-hint">"Theo giờ": sáng từ 6h đến 18h, tối từ 18h đến 6h sáng.</div>
+            </div>
+            <div class="look-sec"><label>Độ kính <span id="lookGlassVal">Mặc định</span></label>
+                <input type="range" class="look-range" id="lookGlass" min="0" max="100" step="1" value="45" oninput="setLookGlass(this.value)">
+                <div class="look-hint">Kéo trái để kính trong suốt hơn, kéo phải để đục hơn (dễ đọc chữ hơn).</div>
+            </div>
+            <button type="button" class="look-reset" onclick="resetLook()">Khôi phục mặc định</button>
         </div>
     </div>
 
@@ -1632,11 +1777,13 @@
                     <img src="https://i.postimg.cc/wvF7Hr48/chutoanfoto2026-logo-new.png" alt="ChuToan Foto Logo">
                     <input type="text" id="liveSearch" placeholder="Tìm Kiếm..." autocomplete="off">
                 </div>
+                <div class="widget-search-btn look-btn" onclick="openLookModal()" aria-label="Giao diện"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="9" cy="7" r="2.6" fill="var(--card-solid-bg)"/><circle cx="15" cy="17" r="2.6" fill="var(--card-solid-bg)"/></svg></div>
                 <div class="widget-search-btn" onclick="document.getElementById('liveSearch').focus()">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
                 </div>
             </div>
         </div>
+        <div id="island" class="island" hidden></div>
 
         <!-- WIDGET ĐIỀU KHIỂN CHUẨN iOS -->
         <div class="ios-widget-container glass-fx" style="border-radius: 28px;">
@@ -3150,11 +3297,12 @@ function isRowHasDate(row, targetDate) {
                 cardsContainer.innerHTML = `<div style="text-align:center; padding: 24px 16px; border-radius: 20px; background: var(--widget-inner-bg); border: 1px dashed var(--divider-line); color: var(--text-muted); font-size: 13.5px; font-weight: 600;">${reason ? 'Ngày này đã đánh dấu bận.' : 'Ngày này còn trống — chưa có lịch chụp.'}</div>`;
             } else {
                 cardsContainer.innerHTML = `<button type="button" class="day-reopen" onclick="openDayModal()">Xem ${selEvents.length} lịch ngày ${formatDateDisplay(calSelectedDate).slice(0, 5)}</button>`;
-                document.getElementById('dayModalCards').innerHTML = selEvents.map(row => buildCardHTML(row, 'expanded-cal')).join('');
+                document.getElementById('dayModalCards').innerHTML = buildDayTimeline(selEvents, calSelectedDate) + selEvents.map(row => buildCardHTML(row, 'expanded-cal')).join('');
                 document.getElementById('dayModalTitle').innerText = `Ngày ${formatDateDisplay(calSelectedDate)} · ${selEvents.length} lịch`;
                 hydrateIcons(document.getElementById('dayModalCards'));
                 document.querySelectorAll('#dayModalCards .card-expanded-content').forEach(el => el.classList.add('show'));
             }
+            try { updateIsland(); } catch (e) {}
         }
         // Chạm = chọn ngày; giữ 0,5s vào ngày trống = tạo lịch; vuốt ngang = đổi tháng
         (function initCalGestures() {
@@ -4784,6 +4932,211 @@ function isRowHasDate(row, targetDate) {
         })();
         hydrateIcons();
         loadData();
+    </script>
+    <script>
+// ======== TÍNH NĂNG MỚI: Dòng thời gian • Dải "Lịch kế tiếp" • Giao diện (độ kính + sáng/tối theo giờ) ========
+(function () {
+    'use strict';
+    // ---------- phân tích giờ ----------
+    function parseSpan(str) {
+        const s = String(str || '').toLowerCase();
+        const period = /sáng/.test(s) ? 's' : /chiều/.test(s) ? 'c' : /tối|đêm/.test(s) ? 't' : '';
+        const re = /(\d{1,2})\s*(?:h|giờ|:)\s*(\d{1,2})?/g; const ts = []; let m;
+        while ((m = re.exec(s)) && ts.length < 2) {
+            let h = +m[1], mi = m[2] ? +m[2] : 0;
+            if ((period === 'c' || period === 't') && h < 12) h += 12;
+            if (h > 24 || mi > 59) continue;
+            ts.push(h * 60 + mi);
+        }
+        if (ts.length) {
+            let st = ts[0], en = ts[1];
+            if (!(en > st)) en = st + 180;
+            return { s: st, e: en, approx: false };
+        }
+        if (period === 's') return { s: 420, e: 690, approx: true };
+        if (period === 'c') return { s: 780, e: 1050, approx: true };
+        if (period === 't') return { s: 1080, e: 1260, approx: true };
+        return { s: 420, e: 1050, approx: true };
+    }
+    function fmt(m) { const h = Math.floor(m / 60), mi = m % 60; return h + 'h' + (mi ? String(mi).padStart(2, '0') : ''); }
+    function nameOf(r) { return (r['Khách hàng'] || findVal(r, 'khách') || '').toString().trim() || 'Khách'; }
+    const T0 = 300, T1 = 1320; // 5h → 22h
+
+    // ---------- 1. DÒNG THỜI GIAN ----------
+    window.buildDayTimeline = function (rows, date) {
+        if (!rows || !rows.length) return '';
+        const items = rows.map((r, i) => Object.assign({ i, name: nameOf(r) }, parseSpan(timeOnDate(r, date))))
+            .sort((a, b) => a.s - b.s);
+        const lanesEnd = [];
+        items.forEach(it => {
+            let l = lanesEnd.findIndex(e => e <= it.s);
+            if (l < 0) { l = lanesEnd.length; lanesEnd.push(0); }
+            lanesEnd[l] = it.e; it.lane = l;
+        });
+        const warns = []; const bad = new Set();
+        for (let a = 0; a < items.length; a++) for (let b = a + 1; b < items.length; b++) {
+            const x = items[a], y = items[b];
+            if (x.s < y.e && y.s < x.e) { warns.push(`Trùng giờ: <b>${esc(x.name)}</b> và <b>${esc(y.name)}</b>`); bad.add(x.i); bad.add(y.i); }
+            else { const gap = y.s - x.e; if (gap >= 0 && gap < 45 && b === a + 1) warns.push(`Sát giờ: <b>${esc(x.name)}</b> → <b>${esc(y.name)}</b> chỉ cách ${gap} phút`); }
+        }
+        // khoảng trống 6h–20h
+        const busy = items.map(i => [Math.max(i.s, 360), Math.min(i.e, 1200)]).filter(b => b[1] > b[0]).sort((a, b) => a[0] - b[0]);
+        const free = []; let cur = 360;
+        busy.forEach(b => { if (b[0] - cur >= 90) free.push([cur, b[0]]); cur = Math.max(cur, b[1]); });
+        if (1200 - cur >= 90) free.push([cur, 1200]);
+        const pct = m => ((Math.min(Math.max(m, T0), T1) - T0) / (T1 - T0) * 100);
+        const LH = 34, H = lanesEnd.length * LH + 8;
+        let ticks = '', axis = '';
+        for (let h = 6; h <= 21; h += 3) { ticks += `<i style="left:${pct(h * 60)}%"></i>`; axis += `<span style="left:${pct(h * 60)}%">${h}h</span>`; }
+        const blocks = items.map(it => {
+            const l = pct(it.s), w = Math.max(pct(it.e) - l, 15);
+            return `<button type="button" class="tl-blk${bad.has(it.i) ? ' warn' : ''}${it.approx ? ' approx' : ''}" style="left:${l}%;width:${w}%;top:${4 + it.lane * LH}px" onclick="tlJump(${it.i})" title="${esc(it.name)} · ${fmt(it.s)}–${fmt(it.e)}"><b>${esc(it.name)}</b><i>${fmt(it.s)}</i></button>`;
+        }).join('');
+        const now = new Date(); let nowLine = '';
+        if (isSameDate(now, date)) { const nm = now.getHours() * 60 + now.getMinutes(); if (nm >= T0 && nm <= T1) nowLine = `<em class="tl-now" style="left:${pct(nm)}%"></em>`; }
+        const anyApprox = items.some(i => i.approx);
+        return `<div class="tl"><div class="tl-head"><span>Dòng thời gian</span>${anyApprox ? '<small>nét đứt = giờ ước lượng</small>' : ''}</div>
+            <div class="tl-track" style="height:${H}px">${ticks}${nowLine}${blocks}</div><div class="tl-axis">${axis}</div>
+            ${warns.length ? `<div class="tl-warn">${warns.join('<br>')}</div>` : ''}
+            <div class="tl-free">${free.length ? 'Còn trống: ' + free.map(f => `<b>${fmt(f[0])}–${fmt(f[1])}</b>`).join(' · ') : 'Ngày kín giờ'}</div></div>`;
+    };
+    window.tlJump = function (i) {
+        const c = document.querySelectorAll('#dayModalCards .card')[i]; if (!c) return;
+        c.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        c.classList.remove('tl-flash'); void c.offsetWidth; c.classList.add('tl-flash');
+    };
+
+    // ---------- 5. DẢI "LỊCH KẾ TIẾP" ----------
+    let islOpen = false, islKey = '';
+    function nextShoot() {
+        const now = new Date(); let cur = null, nxt = null;
+        (window.allValidData || allValidData || []).forEach(r => {
+            [r._dateObj, r._dateObj2].forEach(d => {
+                if (!d) return;
+                const sp = parseSpan(timeOnDate(r, d));
+                const st = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, sp.s), en = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, sp.e);
+                const o = { r, d, st, en, sp };
+                if (st <= now && now < en) { if (!cur || st < cur.st) cur = o; }
+                else if (st > now && (!nxt || st < nxt.st)) nxt = o;
+            });
+        });
+        return cur ? { live: true, o: cur } : (nxt ? { live: false, o: nxt } : null);
+    }
+    function remain(ms) {
+        const m = Math.max(1, Math.round(ms / 60000));
+        if (m < 60) return m + ' phút';
+        if (m < 1440) return Math.floor(m / 60) + 'g' + (m % 60 ? String(m % 60).padStart(2, '0') : '');
+        return Math.floor(m / 1440) + ' ngày';
+    }
+    function dayLabel(d) {
+        const t = new Date(); t.setHours(0, 0, 0, 0); const diff = Math.round((d - t) / 86400000);
+        if (diff === 0) return 'Hôm nay'; if (diff === 1) return 'Ngày mai';
+        return ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'][d.getDay()] + ' ' + String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0');
+    }
+    window.updateIsland = function () {
+        const el = document.getElementById('island'); if (!el) return;
+        let res = null; try { res = nextShoot(); } catch (e) {}
+        if (!res || (!res.live && res.o.st - new Date() > 14 * 86400000)) { el.classList.remove('show'); el.hidden = true; return; }
+        const { r, d, st, en, sp } = res.o, now = new Date();
+        const name = nameOf(r), where = (findVal(r, 'địa điểm') || '').toString().trim();
+        const main = res.live ? `Đang chụp · còn ${remain(en - now)}` : `${dayLabel(d)} · ${fmt(sp.s)}${sp.approx ? '*' : ''} · còn ${remain(st - now)}`;
+        const phone = cleanPhoneOf(getPhone(r));
+        const mapsRaw = safeUrl(findVal(r, 'maps') || r['Link Maps'] || '');
+        const mapsUrl = mapsRaw || (where ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(where) : '');
+        const key = [r._rowIndex, d.getTime(), res.live].join('|');
+        const html = `<button type="button" class="isl-main" onclick="toggleIsland()" aria-expanded="${islOpen}">
+                <span class="isl-dot${res.live ? ' live' : ''}"></span>
+                <span class="isl-txt"><b>${esc(name)}</b><small>${esc(main)}</small></span>
+                <svg class="isl-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button>
+            <div class="isl-body"><div class="isl-inner">
+                ${where ? `<div class="isl-where">${esc(where)}</div>` : ''}
+                <div class="isl-act">
+                    ${mapsUrl ? `<a href="${esc(mapsUrl)}" target="_blank" rel="noopener">Chỉ đường</a>` : ''}
+                    ${phone ? `<a href="tel:${esc(phone)}">Gọi</a><a href="https://zalo.me/${esc(phone)}" target="_blank" rel="noopener">Zalo</a>` : ''}
+                    <button type="button" onclick="islOpenDay(${d.getFullYear()},${d.getMonth()},${d.getDate()})">Xem lịch</button>
+                </div></div></div>`;
+        if (key !== islKey || !el.dataset.k) { el.innerHTML = html; islKey = key; el.dataset.k = '1'; }
+        else { const sm = el.querySelector('.isl-txt small'); if (sm) sm.textContent = main; }
+        el.hidden = false; el.classList.toggle('open', islOpen);
+        requestAnimationFrame(() => el.classList.add('show'));
+    };
+    window.toggleIsland = function () {
+        islOpen = !islOpen; const el = document.getElementById('island');
+        el.classList.toggle('open', islOpen);
+        const b = el.querySelector('.isl-main'); if (b) b.setAttribute('aria-expanded', islOpen);
+    };
+    window.islOpenDay = function (y, m, d) {
+        islOpen = false; document.getElementById('island').classList.remove('open');
+        calViewYear = y; calViewMonth = m; selectCalendarDay(y, m, d);
+        if (allValidData.some(r => isRowHasDate(r, calSelectedDate))) openDayModal();
+    };
+    setInterval(() => { try { updateIsland(); } catch (e) {} }, 20000);
+    [800, 2500, 6000].forEach(t => setTimeout(() => { try { updateIsland(); } catch (e) {} }, t));
+
+    // ---------- 6. GIAO DIỆN: sáng/tối theo giờ + độ kính ----------
+    const KEY = 'ctfLook';
+    let look = { theme: 'auto', glass: null };
+    try { Object.assign(look, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+    const orig = new Map();
+    const reD = /\(prefers-color-scheme:\s*dark\)/g, reL = /\(prefers-color-scheme:\s*light\)/g, TRUE_ = '(min-width: 0px)', FALSE_ = '(max-width: 0px)';
+    let ruleList = null;
+    function eachMediaRule(fn) {
+        if (!ruleList) {
+            ruleList = [];
+            for (const sh of Array.from(document.styleSheets)) {
+                let rules; try { rules = sh.cssRules; } catch (e) { continue; }
+                for (const r of Array.from(rules || [])) if (r.type === 4 && /prefers-color-scheme/.test(r.media.mediaText)) ruleList.push(r);
+            }
+        }
+        ruleList.forEach(fn);
+    }
+    function resolveTheme() {
+        if (look.theme === 'light' || look.theme === 'dark') return look.theme;
+        if (look.theme === 'auto') { const h = new Date().getHours(); return (h >= 6 && h < 18) ? 'light' : 'dark'; }
+        return null; // theo máy
+    }
+    function sysDark() { return window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches; }
+    function applyTheme() {
+        const t = resolveTheme();
+        try {
+            eachMediaRule(r => {
+                if (!orig.has(r)) orig.set(r, r.media.mediaText);
+                const o = orig.get(r);
+                if (t === null) { r.media.mediaText = o; return; }
+                r.media.mediaText = o.replace(reD, t === 'dark' ? TRUE_ : FALSE_).replace(reL, t === 'light' ? TRUE_ : FALSE_);
+            });
+        } catch (e) {}
+        const root = document.documentElement;
+        if (t === 'light') root.setAttribute('data-theme', 'light'); else root.removeAttribute('data-theme');
+        const dark = t ? t === 'dark' : sysDark();
+        document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.setAttribute('content', dark ? '#060606' : '#cdd4e6'));
+        applyGlass(dark);
+    }
+    function applyGlass(dark) {
+        const root = document.documentElement.style;
+        ['--card-solid-bg', '--widget-inner-bg', '--glass-bg'].forEach(p => root.removeProperty(p));
+        if (look.glass == null) return;
+        const k = Math.min(1, Math.max(0, look.glass / 100)), lerp = (a, b) => (a + (b - a) * k).toFixed(2);
+        const c = dark ? '34,36,46' : '255,255,255', w = dark ? '44,46,58' : '255,255,255', g = dark ? '28,28,30' : '255,255,255';
+        root.setProperty('--card-solid-bg', `rgba(${c},${lerp(.10, .90)})`);
+        root.setProperty('--widget-inner-bg', `rgba(${w},${lerp(.08, .85)})`);
+        root.setProperty('--glass-bg', `rgba(${g},${lerp(.12, .88)})`);
+    }
+    function save() { try { localStorage.setItem(KEY, JSON.stringify(look)); } catch (e) {} }
+    window.setLookTheme = function (t) { look.theme = t; save(); applyTheme(); syncLookUI(); };
+    window.setLookGlass = function (v) { look.glass = +v; save(); applyGlass(resolveTheme() ? resolveTheme() === 'dark' : sysDark()); const o = document.getElementById('lookGlassVal'); if (o) o.textContent = v < 25 ? 'Trong suốt' : v < 70 ? 'Cân bằng' : 'Đục'; };
+    window.resetLook = function () { look = { theme: 'system', glass: null }; save(); applyTheme(); syncLookUI(); };
+    function syncLookUI() {
+        document.querySelectorAll('#lookTheme button').forEach(b => b.classList.toggle('on', b.dataset.t === look.theme));
+        const s = document.getElementById('lookGlass'); if (s) s.value = look.glass == null ? 45 : look.glass;
+        const o = document.getElementById('lookGlassVal'); if (o) { const v = look.glass == null ? 45 : look.glass; o.textContent = look.glass == null ? 'Mặc định' : v < 25 ? 'Trong suốt' : v < 70 ? 'Cân bằng' : 'Đục'; }
+    }
+    window.openLookModal = function () { syncLookUI(); document.body.classList.add('modal-open'); document.getElementById('modalLook').style.display = 'flex'; };
+    window.closeLookModal = function () { document.getElementById('modalLook').style.display = 'none'; removeModalOpenClass(); };
+    applyTheme();
+    setInterval(() => { if (look.theme === 'auto') applyTheme(); }, 60000);
+    if (window.matchMedia) { try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (look.theme === 'system') applyTheme(); }); } catch (e) {} }
+})();
     </script>
 </body>
 </html>
