@@ -1577,6 +1577,69 @@
         .look-range::-moz-range-track { height: 8px; border-radius: 8px; background: rgba(120,140,200,.5); }
         .look-range::-moz-range-thumb { width: 26px; height: 26px; border-radius: 50%; background: #fff; border: 1px solid rgba(20,30,70,.18); }
         .look-reset { all: unset; cursor: pointer; font-size: 13px; font-weight: 700; color: var(--m-soft); padding: 6px 0; }
+        /* ======== v10: ngày có lịch vàng • ngày trống chỉ sáng số • kính siêu thực ======== */
+        :root:not([data-theme="none"]) .ios-cal-cell.has-ev:not(.is-selected):not(.is-full) {
+            background: linear-gradient(180deg, rgba(255,255,255,.6) 0%, rgba(255,255,255,0) 50%), linear-gradient(150deg, #ffe38f 0%, #ffc24a 60%, #f7a823 100%) !important;
+            color: #2b1d02 !important; box-shadow: inset 0 1.5px 0 rgba(255,255,255,.9), inset 0 -3px 5px rgba(160,80,0,.24), 0 9px 16px -7px rgba(240,150,20,.8) !important; }
+        :root:not([data-theme="none"]) .ios-cal-cell.has-ev:not(.is-selected):not(.is-full) > span:first-child { color: #2b1d02 !important; text-shadow: 0 1px 0 rgba(255,255,255,.4) !important; }
+        :root:not([data-theme="none"]) .ios-cal-cell.has-ev .ios-cal-dot.debt { background: #7a3d00; opacity: 1; box-shadow: none; }
+        :root:not([data-theme="none"]) .ios-cal-cell.has-ev .ios-cal-dot.paid { background: #fff; box-shadow: 0 0 0 .5px rgba(120,60,0,.4); }
+        :root:not([data-theme="none"]) .ios-cal-cell.is-full:not(.is-selected) { background: linear-gradient(180deg, rgba(255,255,255,.5) 0%, rgba(255,255,255,0) 50%), linear-gradient(150deg, #ff9f92 0%, #f06a5c 100%) !important; box-shadow: inset 0 1.5px 0 rgba(255,255,255,.85), inset 0 -3px 5px rgba(120,10,10,.25), 0 9px 16px -7px rgba(235,70,55,.8) !important; }
+        /* đang chọn: xanh dương dịu (khác hẳn màu vàng của ngày có lịch) */
+        :root:not([data-theme="none"]) .ios-cal-cell.is-selected:not(.has-ev):not(.is-full) { color: #fff !important;
+            background: linear-gradient(180deg, rgba(255,255,255,.5) 0%, rgba(255,255,255,0) 50%), linear-gradient(150deg, #7fb6ff 0%, #4a86ff 60%, #3568e8 100%) !important;
+            box-shadow: inset 0 1.5px 0 rgba(255,255,255,.8), inset 0 -3px 5px rgba(10,30,120,.3), 0 10px 18px -7px rgba(60,110,255,.8) !important; }
+        :root:not([data-theme="none"]) .ios-cal-cell.is-selected.has-ev:not(.is-full) { background: linear-gradient(180deg, rgba(255,255,255,.6) 0%, rgba(255,255,255,0) 50%), linear-gradient(150deg, #ffe38f 0%, #ffc24a 60%, #f7a823 100%) !important; color: #2b1d02 !important; box-shadow: inset 0 1.5px 0 rgba(255,255,255,.9), 0 0 0 2px var(--card-solid-bg), 0 0 0 4px #4a86ff !important; }
+        :root:not([data-theme="none"]) .ios-cal-cell.is-selected.is-full { box-shadow: inset 0 1.5px 0 rgba(255,255,255,.7), 0 0 0 2px var(--card-solid-bg), 0 0 0 4px #4a86ff !important; }
+        :root:not([data-theme="none"]) .ios-cal-cell.is-today:not(.is-selected):not(.has-ev):not(.is-full) { box-shadow: inset 0 0 0 1.8px #f5a623 !important; }
+        :root:not([data-theme="none"]) .ios-cal-cell.is-today.has-ev:not(.is-selected), :root:not([data-theme="none"]) .ios-cal-cell.is-today.is-full:not(.is-selected) { box-shadow: inset 0 1.5px 0 rgba(255,255,255,.8), 0 0 0 2px var(--card-solid-bg), 0 0 0 3.5px #4a86ff !important; }
+        /* ngày trống: không nút, chỉ sáng nhẹ phần số */
+        :root:not([data-theme="none"]) .ios-cal-cell.is-free { width: 38px; height: 38px; border-radius: 13px; background: none !important; box-shadow: none !important; border: none; font-size: 15px; font-weight: 700; color: #0e9e70 !important; text-shadow: 0 0 12px rgba(40,205,150,.55), 0 0 2px rgba(40,205,150,.35); }
+        :root:not([data-theme="none"]) .ios-cal-cell.is-today.is-free:not(.is-selected) { box-shadow: inset 0 0 0 1.8px #f5a623 !important; }
+        .cal-sum-item.gold::before { background: linear-gradient(150deg, #ffe38f, #f7a823); color: #f7a823; }
+        .cal-sum-item.green::before { background: linear-gradient(150deg, #6eeaa8, #16a869); color: #16a869; }
+        @media (prefers-color-scheme: dark) {
+            :root:not([data-theme="light"]) .ios-cal-cell.has-ev:not(.is-selected):not(.is-full), :root:not([data-theme="light"]) .ios-cal-cell.is-selected.has-ev:not(.is-full) {
+                background: linear-gradient(180deg, rgba(255,255,255,.42) 0%, rgba(255,255,255,0) 50%), linear-gradient(150deg, #e6a21a 0%, #c98308 100%) !important; color: #fff !important; }
+            :root:not([data-theme="light"]) .ios-cal-cell.has-ev:not(.is-selected):not(.is-full) > span:first-child { color: #fff !important; text-shadow: 0 1px 2px rgba(80,40,0,.5) !important; }
+            :root:not([data-theme="light"]) .ios-cal-cell.has-ev .ios-cal-dot.debt { background: #fff; }
+            :root:not([data-theme="light"]) .ios-cal-cell.has-ev .ios-cal-dot.paid { background: #7dffc0; box-shadow: none; }
+            :root:not([data-theme="light"]) .ios-cal-cell.is-free { color: #9af5cf !important; text-shadow: 0 0 12px rgba(80,240,180,.6), 0 0 2px rgba(80,240,180,.4); }
+        }
+
+        /* ---- Kính siêu thực: mỏng, trong, khúc xạ nền, mép sáng, độ dày ---- */
+        :root {
+            --card-solid-bg: rgba(255,255,255,.28); --widget-inner-bg: rgba(255,255,255,.24);
+            --lens: inset 0 1px 0 rgba(255,255,255,.95), inset 0 -1px 0 rgba(255,255,255,.28), inset 1px 0 0 rgba(255,255,255,.55), inset -1px 0 0 rgba(255,255,255,.22), inset 0 0 26px rgba(255,255,255,.38), inset 0 0 0 .5px rgba(20,30,60,.12);
+            --glass-sheen: linear-gradient(135deg, rgba(255,255,255,.62) 0%, rgba(255,255,255,.10) 34%, rgba(255,255,255,0) 58%, rgba(255,255,255,.22) 100%);
+            --bg-mesh:
+                radial-gradient(45% 28% at 12% 6%, rgba(255,196,120,.72), transparent 70%),
+                radial-gradient(42% 30% at 92% 12%, rgba(130,160,255,.62), transparent 70%),
+                radial-gradient(40% 26% at 85% 48%, rgba(255,150,200,.38), transparent 70%),
+                radial-gradient(45% 30% at 8% 62%, rgba(120,225,235,.45), transparent 70%),
+                radial-gradient(55% 32% at 50% 100%, rgba(150,230,190,.42), transparent 70%),
+                linear-gradient(#f3f5fa, #e6eaf3);
+        }
+        @media (prefers-color-scheme: dark) {
+            :root:not([data-theme="light"]) {
+                --card-solid-bg: rgba(46,48,62,.30); --widget-inner-bg: rgba(60,62,78,.28);
+                --lens: inset 0 1px 0 rgba(255,255,255,.55), inset 0 -1px 0 rgba(255,255,255,.10), inset 1px 0 0 rgba(255,255,255,.22), inset -1px 0 0 rgba(255,255,255,.08), inset 0 0 26px rgba(255,255,255,.10), inset 0 0 0 .5px rgba(0,0,0,.6);
+                --glass-sheen: linear-gradient(135deg, rgba(255,255,255,.22) 0%, rgba(255,255,255,.04) 34%, rgba(255,255,255,0) 58%, rgba(255,255,255,.07) 100%);
+                --bg-mesh:
+                    radial-gradient(45% 28% at 10% 5%, rgba(214,150,30,.30), transparent 70%),
+                    radial-gradient(42% 30% at 94% 10%, rgba(90,110,255,.30), transparent 70%),
+                    radial-gradient(40% 26% at 88% 50%, rgba(220,90,160,.16), transparent 70%),
+                    radial-gradient(45% 30% at 6% 64%, rgba(40,180,200,.18), transparent 70%),
+                    radial-gradient(55% 32% at 50% 100%, rgba(40,160,120,.20), transparent 70%),
+                    #0a0b10;
+            }
+        }
+        .ios-cal-box, .ios-widget-container, .sticky-search, .widget-btn, .filter-pill, .ios-cal-nav-btn, .ios-cal-today-btn, .cal-sum-item, .tl {
+            -webkit-backdrop-filter: blur(30px) saturate(220%) brightness(1.06) contrast(1.02); backdrop-filter: blur(30px) saturate(220%) brightness(1.06) contrast(1.02);
+        }
+        .ios-cal-box, .ios-widget-container { background: var(--glass-sheen), var(--card-solid-bg) !important; box-shadow: var(--lens), 0 1px 1px rgba(20,30,70,.06), 0 30px 50px -26px rgba(25,40,90,.45) !important; border: 1px solid rgba(255,255,255,.55) !important; }
+        .widget-btn, .filter-pill:not(.active), .ios-cal-nav-btn, .ios-cal-today-btn, .cal-sum-item.gold, button.cal-sum-item:not(.on) { background: var(--glass-sheen), var(--widget-inner-bg) !important; box-shadow: var(--lens), 0 8px 14px -9px rgba(25,40,90,.5) !important; border: 1px solid rgba(255,255,255,.5) !important; }
+        @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .ios-cal-box, :root:not([data-theme="light"]) .ios-widget-container, :root:not([data-theme="light"]) .widget-btn, :root:not([data-theme="light"]) .filter-pill:not(.active), :root:not([data-theme="light"]) .ios-cal-nav-btn, :root:not([data-theme="light"]) .ios-cal-today-btn { border-color: rgba(255,255,255,.14) !important; } }
         @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .cal-sum-item.gold b { color: var(--text-main); } }
         @media (prefers-reduced-motion: reduce) { .ios-cal-cell, .ios-cal-cell::after, .ios-cal-box, .ios-cal-grid .ios-cal-cell { animation: none !important; } }
 </style>
