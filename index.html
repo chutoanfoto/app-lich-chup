@@ -1681,6 +1681,12 @@
 .qr-dep { display: flex; flex-direction: column; gap: 8px; margin-bottom: 8px; } .qr-dep-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .qr-box { background: transparent !important; padding: 0 !important; box-shadow: none !important; border-radius: 22px; width: 100% !important; }
 .qr-box .qr-card-img { display: block; width: 100%; max-width: 300px; margin: 0 auto; border-radius: 22px; box-shadow: 0 12px 30px -14px rgba(0,0,0,.45); }
+.qr-box .qr-card-img { max-width: 210px !important; }
+.qr-sheet { overflow-y: auto; max-height: 92vh; padding-bottom: 0 !important; }
+.qr-sheet .qr-acts { position: sticky; bottom: 0; z-index: 3; margin: 10px -4px 0; padding: 10px 4px calc(10px + env(safe-area-inset-bottom)); background: var(--modal-bg); box-shadow: 0 -10px 14px -8px var(--modal-bg); }
+.qr-sheet .qr-acts .btn-chip:nth-child(2) { background: #f0b23c; color: #3a2600; border-color: transparent; font-weight: 800; }
+.qr-sheet .qr-acts { background: #e4e8f3; box-shadow: 0 -10px 14px -8px #e4e8f3; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .qr-sheet .qr-acts { background: #141416; box-shadow: 0 -10px 14px -8px #141416; } }
 </style>
 </head>
 <body>
@@ -5528,9 +5534,8 @@ function ensureQrModal() {
             <div class="qr-code" id="qrCode"></div>
             <div class="qr-info" id="qrInfo"></div>
             <div class="qr-acts">
-                <button type="button" class="btn-chip" onclick="qrShare()">Gửi / lưu ảnh QR</button>
-                <button type="button" class="btn-chip btn-zalo" onclick="qrZalo()">Nhắn Zalo</button>
-                <button type="button" class="btn-chip" onclick="qrCopy()">Chép nội dung</button>
+                <button type="button" class="btn-chip" onclick="qrCopyImg()">Sao chép</button>
+                <button type="button" class="btn-chip" onclick="qrShare()">Lưu ảnh</button>
                 <button type="button" class="btn-chip" onclick="qrEditBank()">Đổi tài khoản</button>
             </div>
             <div class="look-hint">Khách quét QR là có sẵn số tiền và nội dung. Khi đã cài SePay/Casso, tiền về sẽ tự đối soát và ghi vào lịch đúng ngày đó.</div>
@@ -5618,6 +5623,15 @@ function qrText() {
     const bn = (BANKS.find(b => b[0] === bank.bin) || [0, ''])[1], amt = qrAmount();
     return `Chào ${qrCtx.name || 'bạn'}, ChuToan Foto gửi thông tin chuyển khoản:\n${bn} - STK ${bank.acc}${bank.name ? ' - ' + bank.name : ''}\nSố tiền: ${amt > 0 ? formatMoney(amt) : '...'}\nNội dung: ${qrCtx.code}\nCảm ơn bạn!`;
 }
+window.qrCopyImg = async function () {
+    try {
+        const blobP = (async () => { const cv = qrCard || await drawCard(); return await new Promise(r => cv.toBlob(r, 'image/png')); })();
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': blobP })]);
+        showToast('Đã sao chép ảnh QR');
+    } catch (e) {
+        try { await navigator.clipboard.writeText(qrText()); showToast('Máy không chép được ảnh, đã chép lời nhắn thay thế'); } catch (e2) { showToast('Không sao chép được, bấm Lưu ảnh nhé'); }
+    }
+};
 window.qrCopy = function () { try { navigator.clipboard.writeText(qrCtx.code); showToast('Đã chép nội dung chuyển khoản'); } catch (e) { showToast('Nội dung: ' + qrCtx.code); } };
 window.qrZalo = function () {
     const ph = qrCtx.row ? cleanPhoneOf(getPhone(qrCtx.row) || qrCtx.row['SĐT Zalo'] || '') : '';
