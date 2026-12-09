@@ -5360,7 +5360,7 @@ window.luCell = function (d) {
     if (!look2.lunar) return '';
     const l = LU.info(d);
     const t = l.d === 1 ? l.d + '/' + l.m + (l.leap ? 'n' : '') : String(l.d);
-    return `<i class="lu${l.d === 1 ? ' lu1' : ''}${l.d === 15 ? ' lu15' : ''}">${t}</i>${l.good ? '<b class="hd"></b>' : ''}`;
+    return `<i class="lu${l.d === 1 ? ' lu1' : ''}${l.d === 15 ? ' lu15' : ''}">${t}</i>`;
 };
 const YCAN = ['Giáp', 'Ất', 'Bính', 'Đinh', 'Mậu', 'Kỷ', 'Canh', 'Tân', 'Nhâm', 'Quý'], YCHI = ['Tý', 'Sửu', 'Dần', 'Mão', 'Thìn', 'Tỵ', 'Ngọ', 'Mùi', 'Thân', 'Dậu', 'Tuất', 'Hợi'];
 function luLine(d) {
