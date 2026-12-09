@@ -1720,6 +1720,36 @@ body.focus-mode .ios-widget-container, body.focus-mode #bookingList, body.focus-
 body.focus-mode .fab-dep { display: none; }
 .focus-pill { position: fixed; z-index: 1600; left: 22px; bottom: calc(40px + env(safe-area-inset-bottom)); border: 1px solid rgba(255,255,255,.35); border-radius: 999px; padding: 11px 20px; font: inherit; font-size: 13px; font-weight: 800; color: #fff; background: rgba(20,21,27,.72); -webkit-backdrop-filter: blur(20px) saturate(160%); backdrop-filter: blur(20px) saturate(160%); box-shadow: 0 12px 28px -10px rgba(0,0,0,.5); animation: mIn .35s cubic-bezier(.2,.8,.2,1) both; }
 body.modal-open .focus-pill { display: none; }
+
+/* ===== v13: Dynamic Island kiểu iPhone ===== */
+.island { margin: 18px 3px 18px !important; border-radius: 34px !important; background: #000 !important; border: 1px solid rgba(255,255,255,.07) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 0 0 1px rgba(0,0,0,.6), 0 22px 40px -16px rgba(0,0,0,.75), 0 6px 14px -6px rgba(0,0,0,.5) !important;
+  transform-origin: 50% 0; transition: opacity .35s ease, transform .6s cubic-bezier(.3,1.35,.45,1), border-radius .5s cubic-bezier(.3,1.2,.4,1) !important; }
+.island.open { border-radius: 38px !important; }
+.island:not(.show) { transform: translateY(-14px) scale(.82) !important; }
+.isl-main { padding: 9px 12px 9px 9px !important; gap: 12px !important; min-height: 58px; }
+.isl-lead { flex: none; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #3a2600; background: radial-gradient(circle at 32% 26%, #ffeeb4, #f7a823 72%); box-shadow: 0 0 0 1px rgba(255,255,255,.18) inset, 0 6px 16px -4px rgba(247,168,35,.7); }
+.isl-lead.live { background: radial-gradient(circle at 32% 26%, #ff9a92, #ff453a 72%); color: #fff; box-shadow: 0 0 0 0 rgba(255,69,58,.6), 0 6px 16px -4px rgba(255,69,58,.8); animation: islPulse 1.6s infinite; }
+.isl-txt b { font-size: 15.5px !important; letter-spacing: -.2px; } .isl-txt small { font-size: 12.5px !important; opacity: .62 !important; }
+.isl-ring { position: relative; flex: none; width: 42px; height: 42px; }
+.isl-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); } .isl-ring circle { fill: none; stroke-width: 3.2; }
+.isl-ring .rb { stroke: rgba(255,255,255,.14); } .isl-ring .rf { stroke: #ffc24a; stroke-linecap: round; stroke-dasharray: 97.4; transition: stroke-dashoffset 1.1s cubic-bezier(.2,.9,.3,1); filter: drop-shadow(0 0 4px rgba(255,194,74,.7)); }
+.isl-ring.live .rf { stroke: #ff6b61; filter: drop-shadow(0 0 4px rgba(255,69,58,.7)); }
+.isl-ring i { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-style: normal; font-size: 12px; font-weight: 800; letter-spacing: -.3px; font-variant-numeric: tabular-nums; }
+.isl-body { transition: grid-template-rows .55s cubic-bezier(.3,1.25,.4,1) !important; }
+.isl-inner { padding: 0 16px !important; } .island.open .isl-inner { padding-bottom: 16px !important; }
+.isl-inner > * { opacity: 0; transform: translateY(10px); filter: blur(6px); transition: opacity .35s ease, transform .5s cubic-bezier(.3,1.2,.4,1), filter .35s ease; }
+.island.open .isl-inner > * { opacity: 1; transform: none; filter: none; }
+.island.open .isl-inner > *:nth-child(1) { transition-delay: .05s; } .island.open .isl-inner > *:nth-child(2) { transition-delay: .1s; } .island.open .isl-inner > *:nth-child(3) { transition-delay: .15s; } .island.open .isl-inner > *:nth-child(4) { transition-delay: .2s; } .island.open .isl-inner > *:nth-child(5) { transition-delay: .25s; }
+.isl-grid > div { background: rgba(255,255,255,.08) !important; border: 1px solid rgba(255,255,255,.06); }
+.isl-act a, .isl-act button { background: rgba(255,255,255,.1) !important; }
+.isl-act a:first-child { background: linear-gradient(155deg, #ffe08a, #f7a823) !important; color: #3a2600 !important; }
+/* nhấn giữ ngày: phản hồi nhìn thấy */
+.ios-cal-cell.pressing { transform: scale(.9) !important; transition: transform .12s ease !important; }
+.ios-cal-cell.peek-src { transform: scale(1.14) !important; z-index: 6; transition: transform .3s cubic-bezier(.2,1.5,.4,1) !important; box-shadow: 0 0 0 3px rgba(255,255,255,.55), 0 18px 28px -8px rgba(0,0,0,.5) !important; }
+body.peeking .ios-cal-cell:not(.peek-src), body.peeking .cal-summary, body.peeking .ios-cal-top, body.peeking .ios-cal-weekdays { opacity: .35; filter: blur(1.5px); transition: opacity .25s ease, filter .25s ease; }
+.peek-veil { position: fixed; inset: 0; z-index: 99980; background: rgba(10,12,20,0); -webkit-backdrop-filter: blur(0); backdrop-filter: blur(0); transition: background .25s ease, backdrop-filter .25s ease, -webkit-backdrop-filter .25s ease; pointer-events: none; }
+.peek-veil.on { background: rgba(10,12,20,.22); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); }
 </style>
 </head>
 <body>
@@ -5184,21 +5214,30 @@ function isRowHasDate(row, targetDate) {
         if (diff === 0) return 'Hôm nay'; if (diff === 1) return 'Ngày mai';
         return ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'][d.getDay()] + ' ' + String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0');
     }
+    function shortRemain(ms) {
+        const m = Math.max(1, Math.round(ms / 60000));
+        if (m < 60) return m + "'"; if (m < 1440) return Math.floor(m / 60) + 'g'; return Math.floor(m / 1440) + 'n';
+    }
+    function ringInfo(res, st, en, now) {
+        if (res.live) return { p: Math.min(1, Math.max(0.03, (now - st) / Math.max(1, en - st))), t: shortRemain(en - now) };
+        return { p: Math.min(1, Math.max(0.03, 1 - Math.min(st - now, 86400000) / 86400000)), t: shortRemain(st - now) };
+    }
     window.updateIsland = function () {
         const el = document.getElementById('island'); if (!el) return;
         let res = null; try { res = nextShoot(); } catch (e) {}
         if (!res || (!res.live && res.o.st - new Date() > 14 * 86400000)) { el.classList.remove('show'); el.hidden = true; return; }
         const { r, d, st, en, sp } = res.o, now = new Date();
         const name = nameOf(r), where = (findVal(r, 'địa điểm') || '').toString().trim();
-        const main = res.live ? `Đang chụp · còn ${remain(en - now)}` : `${dayLabel(d)} · ${fmt(sp.s)}${sp.approx ? '*' : ''} · còn ${remain(st - now)}`;
+        const main = res.live ? `Đang chụp · đến ${fmt(sp.e)}` : `${dayLabel(d)} · ${fmt(sp.s)}${sp.approx ? '*' : ''}${where ? ' · ' + where.split(',')[0] : ''}`;
+        const rg = ringInfo(res, st, en, now);
         const phone = cleanPhoneOf(getPhone(r));
         const mapsRaw = safeUrl(findVal(r, 'maps') || r['Link Maps'] || '');
         const mapsUrl = mapsRaw || (where ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(where) : '');
         const key = [r._rowIndex, d.getTime(), res.live].join('|');
         const html = `<button type="button" class="isl-main" onclick="toggleIsland()" aria-expanded="${islOpen}">
-                <span class="isl-dot${res.live ? ' live' : ''}"></span>
+                <span class="isl-lead${res.live ? ' live' : ''}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></span>
                 <span class="isl-txt"><b>${esc(name)}</b><small>${esc(main)}</small></span>
-                <svg class="isl-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button>
+                <span class="isl-ring${res.live ? ' live' : ''}"><svg viewBox="0 0 36 36"><circle class="rb" cx="18" cy="18" r="15.5"/><circle class="rf" cx="18" cy="18" r="15.5" style="stroke-dashoffset:${(97.4 * (1 - rg.p)).toFixed(1)}"/></svg><i>${rg.t}</i></span></button>
             <div class="isl-body"><div class="isl-inner">
                 ${where ? `<div class="isl-where">${esc(where)}</div>` : ''}
                 <div class="isl-act">
@@ -5207,7 +5246,7 @@ function isRowHasDate(row, targetDate) {
                     <button type="button" onclick="islOpenDay(${d.getFullYear()},${d.getMonth()},${d.getDate()})">Xem lịch</button>
                 </div></div></div>`;
         if (key !== islKey || !el.dataset.k) { el.innerHTML = html; islKey = key; el.dataset.k = '1'; }
-        else { const sm = el.querySelector('.isl-txt small'); if (sm) sm.textContent = main; }
+        else { const sm = el.querySelector('.isl-txt small'); if (sm) sm.textContent = main; const rf = el.querySelector('.isl-ring .rf'), ri = el.querySelector('.isl-ring i'); if (rf) rf.style.strokeDashoffset = (97.4 * (1 - rg.p)).toFixed(1); if (ri) ri.textContent = rg.t; }
         el.hidden = false; el.classList.toggle('open', islOpen);
         requestAnimationFrame(() => el.classList.add('show'));
     };
@@ -5733,13 +5772,18 @@ const norm = s => String(s || '').toLowerCase().replace(/đ/g, 'd').normalize('N
 const reduce = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // ---- Rung: Android dùng vibrate, iPhone dùng công tắc "switch" của Safari (iOS 17.4+) ----
+let hapLabel = null;
 window.ctfHaptic = function (pattern) {
     try { if (navigator.vibrate && navigator.vibrate(pattern || 15)) return; } catch (e) {}
     try {
-        const l = document.createElement('label');
-        l.style.cssText = 'position:fixed;left:-200px;top:-200px;opacity:0;pointer-events:none';
-        l.innerHTML = '<input type="checkbox" switch>';
-        document.body.appendChild(l); l.click(); setTimeout(() => l.remove(), 80);
+        if (!hapLabel || !document.body.contains(hapLabel)) {
+            hapLabel = document.createElement('label');
+            hapLabel.setAttribute('aria-hidden', 'true');
+            hapLabel.style.cssText = 'position:fixed;left:0;bottom:0;width:1px;height:1px;opacity:.01;overflow:hidden;pointer-events:none;z-index:-1';
+            hapLabel.innerHTML = '<input type="checkbox" switch tabindex="-1">';
+            document.body.appendChild(hapLabel);
+        }
+        hapLabel.click();
     } catch (e) {}
 };
 function buzzSuccess() { ctfHaptic([18, 70, 28]); setTimeout(() => ctfHaptic(), 110); setTimeout(() => ctfHaptic(), 230); }
@@ -5876,7 +5920,8 @@ window.updateIsland = function () { _ui(); try { enrichIsland(); } catch (e) {} 
 
 // ================= 6. NHẤN GIỮ NGÀY CÓ LỊCH = XEM NHANH =================
 let peekEl = null, peekT = null, peekOn = false, px = 0, py = 0;
-function closePeek() { clearTimeout(peekT); if (peekEl) { peekEl.classList.remove('on'); const p = peekEl; setTimeout(() => p.remove(), 180); peekEl = null; } }
+function clearPress() { document.querySelectorAll('.ios-cal-cell.pressing,.ios-cal-cell.peek-src').forEach(c => c.classList.remove('pressing', 'peek-src')); document.body.classList.remove('peeking'); }
+function closePeek() { clearTimeout(peekT); clearPress(); if (peekEl) { peekEl.classList.remove('on'); const p = peekEl; setTimeout(() => p.remove(), 180); peekEl = null; } }
 function openPeek(cell) {
     const y = +cell.dataset.y, m = +cell.dataset.m, d = +cell.dataset.d, dt = new Date(y, m, d);
     const list = rows().filter(r => isRowHasDate(r, dt)); if (!list.length) return false;
@@ -5895,7 +5940,8 @@ function openPeek(cell) {
     let left = Math.min(Math.max(10, r.left + r.width / 2 - pw / 2), W - pw - 10);
     let top = r.top - ph - 12; if (top < 10) top = Math.min(r.bottom + 12, innerHeight - ph - 10);
     el.style.left = left + 'px'; el.style.top = top + 'px';
-    requestAnimationFrame(() => el.classList.add('on')); peekEl = el; tick();
+    cell.classList.remove('pressing'); cell.classList.add('peek-src'); document.body.classList.add('peeking');
+    requestAnimationFrame(() => el.classList.add('on')); peekEl = el; try { ctfHaptic([20, 40, 26]); } catch (e) {}
     return true;
 }
 (function initPeek() {
@@ -5905,10 +5951,11 @@ function openPeek(cell) {
         peekOn = false; closePeek();
         const c = cellOf(e.target); if (!c || c.dataset.free === '1') return;
         px = e.touches[0].clientX; py = e.touches[0].clientY;
+        c.classList.add('pressing'); tick();
         peekT = setTimeout(() => { peekOn = openPeek(c); }, 340);
     }, { passive: true, capture: true });
     box.addEventListener('touchmove', e => {
-        const t = e.touches[0]; if (Math.abs(t.clientX - px) > 10 || Math.abs(t.clientY - py) > 10) { if (!peekOn) clearTimeout(peekT); }
+        const t = e.touches[0]; if (Math.abs(t.clientX - px) > 10 || Math.abs(t.clientY - py) > 10) { if (!peekOn) { clearTimeout(peekT); clearPress(); } }
     }, { passive: true, capture: true });
     const end = e => { clearTimeout(peekT); if (peekOn) { e.preventDefault(); e.stopPropagation(); setTimeout(() => { peekOn = false; }, 50); } closePeek(); };
     box.addEventListener('touchend', end, { passive: false, capture: true });
