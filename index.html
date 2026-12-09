@@ -5534,10 +5534,13 @@ window.openQR = function (rowIndex) {
     qrRender();
 };
 function qrContent() { return (qrCtx.mode === 'coc' ? 'Dat coc chup anh ngay ' : 'Thanh toan tien chup anh ngay ') + qrCtx.dt; }
+const DEPOSITS = { 'phong su cuoi': 500000, 'an hoi': 500000, 'ky yeu don': 200000, 'ky yeu nhom 2': 400000, 'ky yeu nhom 3': 600000, 'tot nghiep': 200000 };
+function depositFor(pkg) { const k = ctfNorm(pkg); return Object.prototype.hasOwnProperty.call(DEPOSITS, k) ? DEPOSITS[k] : null; }
 window.qrMode = function (m) {
     qrCtx.mode = m; qrCtx.code = qrContent();
     const mo = moneyOf(qrCtx.row);
-    const v = m === 'coc' ? Math.min(mo.conLai, Math.round(mo.tong * 0.3 / 10000) * 10000) : mo.conLai;
+    const dep = depositFor(findVal(qrCtx.row, 'nội dung'));
+    const v = m === 'coc' ? Math.min(mo.conLai, dep != null ? dep : Math.round(mo.tong * 0.3 / 10000) * 10000) : mo.conLai;
     $('qrAmt').value = v > 0 ? new Intl.NumberFormat('vi-VN').format(v) : '';
     qrRender();
 };
