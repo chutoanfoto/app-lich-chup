@@ -1750,6 +1750,47 @@ body.modal-open .focus-pill { display: none; }
 body.peeking .ios-cal-cell:not(.peek-src), body.peeking .cal-summary, body.peeking .ios-cal-top, body.peeking .ios-cal-weekdays { opacity: .35; filter: blur(1.5px); transition: opacity .25s ease, filter .25s ease; }
 .peek-veil { position: fixed; inset: 0; z-index: 99980; background: rgba(10,12,20,0); -webkit-backdrop-filter: blur(0); backdrop-filter: blur(0); transition: background .25s ease, backdrop-filter .25s ease, -webkit-backdrop-filter .25s ease; pointer-events: none; }
 .peek-veil.on { background: rgba(10,12,20,.22); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); }
+
+/* ===== v14: thẻ xem nhanh giữ nguyên + hiệu ứng ===== */
+.peek-veil { background: rgba(10,12,20,0) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.peek-veil.on { background: rgba(10,12,20,.16) !important; }
+.peek { pointer-events: auto !important; width: 276px; padding: 14px 14px 12px; border-radius: 26px; opacity: 0; transform: scale(.55) translateY(12px); filter: blur(10px);
+  transition: opacity .2s ease, transform .5s cubic-bezier(.3,1.5,.4,1), filter .3s ease !important; }
+.peek.on { opacity: 1; transform: none; filter: none; }
+.peek.out { opacity: 0; transform: scale(.9); filter: blur(6px); transition: opacity .18s ease, transform .2s ease, filter .2s ease !important; }
+.pk-arrow { position: absolute; left: calc(var(--ax, 50%) - 8px); bottom: -7px; width: 16px; height: 16px; background: var(--modal-bg, rgba(246,245,242,.96)); transform: rotate(45deg); border-radius: 0 0 5px 0; border-right: 1px solid rgba(255,255,255,.35); border-bottom: 1px solid rgba(255,255,255,.35); }
+.peek.below .pk-arrow { bottom: auto; top: -7px; transform: rotate(225deg); }
+.pk-list { display: flex; flex-direction: column; }
+.pk-it { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 9px; width: 100%; padding: 8px 4px; border-top: 1px solid var(--divider-line); cursor: pointer; -webkit-tap-highlight-color: transparent; opacity: 0; transform: translateY(8px); transition: opacity .3s ease, transform .45s cubic-bezier(.3,1.3,.4,1), background .15s ease; border-radius: 8px; }
+.peek.on .pk-it { opacity: 1; transform: none; transition-delay: calc(var(--i) * 60ms + 110ms), calc(var(--i) * 60ms + 110ms), 0s; }
+.pk-it:active { background: rgba(127,127,127,.14); }
+.pk-f { opacity: 0; transition: opacity .3s ease .25s; } .peek.on .pk-f, .peek.on .pk-act { opacity: 1; }
+.pk-act { display: flex; gap: 8px; margin-top: 10px; opacity: 0; transition: opacity .3s ease .3s; }
+.pk-act button { all: unset; box-sizing: border-box; flex: 1; text-align: center; padding: 10px 0; border-radius: 13px; font-size: 13px; font-weight: 800; color: var(--text-main); background: rgba(127,127,127,.16); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.pk-act button.pk-add { background: linear-gradient(155deg, #ffe08a, #f7a823); color: #3a2600; }
+.pk-act button:active { transform: scale(.95); }
+.ios-cal-cell.peek-src { animation: peekPulse 1.6s ease-out infinite; }
+@keyframes peekPulse { 0% { box-shadow: 0 0 0 3px rgba(255,255,255,.6), 0 0 0 3px rgba(247,168,35,.55), 0 18px 28px -8px rgba(0,0,0,.5); } 100% { box-shadow: 0 0 0 3px rgba(255,255,255,.6), 0 0 0 16px rgba(247,168,35,0), 0 18px 28px -8px rgba(0,0,0,.5); } }
+
+/* ===== v15: GIAO DIỆN TỐI DỊU MẮT ===== */
+@media (prefers-color-scheme: dark) {
+:root:not([data-theme="light"]) { --text-main: #d6d9e1; --text-muted: #868c9b; --text-sub: rgba(214,218,228,.42); --modal-bg: rgba(17,18,23,.97);
+  --lens: inset 0 1px 0 rgba(255,255,255,.12), inset 0 -1px 0 rgba(255,255,255,.025), inset 0 0 18px rgba(255,255,255,.03);
+  --glass-sheen: linear-gradient(135deg, rgba(255,255,255,.06) 0%, rgba(255,255,255,0) 52%); }
+:root:not([data-theme="light"]):not([data-theme="none"]) .ios-cal-cell.has-ev:not(.is-full):not(.is-selected) { background: linear-gradient(160deg, #a77a22, #7d5810) !important; color: #f3e7cb !important; box-shadow: 0 6px 12px -8px rgba(0,0,0,.75), inset 0 1px 0 rgba(255,255,255,.12) !important; }
+:root:not([data-theme="light"]):not([data-theme="none"]) .ios-cal-cell.is-full:not(.is-selected) { background: linear-gradient(160deg, #a24841, #77302b) !important; color: #f7e3e0 !important; box-shadow: 0 6px 12px -8px rgba(0,0,0,.75), inset 0 1px 0 rgba(255,255,255,.1) !important; }
+:root:not([data-theme="light"]):not([data-theme="none"]) .ios-cal-cell.is-selected:not(.has-ev):not(.is-full) { background: linear-gradient(160deg, #3a60bf, #27468f) !important; color: #e4ebfb !important; box-shadow: 0 8px 16px -8px rgba(40,80,200,.45), inset 0 1px 0 rgba(255,255,255,.14) !important; }
+:root:not([data-theme="light"]):not([data-theme="none"]) .ios-cal-cell.is-free { color: #69b898 !important; text-shadow: none !important; }
+:root:not([data-theme="light"]):not([data-theme="none"]) .ios-cal-cell .ios-cal-dot { filter: brightness(.8); }
+.fab-create-btn { filter: brightness(.76) saturate(.88); box-shadow: 0 10px 18px -10px rgba(0,0,0,.85) !important; }
+.filter-pill.active { filter: brightness(.8) saturate(.9); }
+.isl-lead { filter: brightness(.82) saturate(.9); } .isl-ring .rf { filter: none; }
+.sticky-search img { filter: brightness(.88); }
+.fx-card { background: rgba(22,23,29,.97); } .fx-ring { filter: brightness(.85); }
+.look-seg button.on, .look-seg button.active { filter: brightness(.85); }
+}
+/* thanh giảm sáng màn hình (mọi chế độ) */
+#dimVeil { position: fixed; inset: 0; z-index: 2147483000; background: #000; opacity: 0; pointer-events: none; transition: opacity .25s ease; }
 </style>
 </head>
 <body>
@@ -1958,7 +1999,6 @@ body.peeking .ios-cal-cell:not(.peek-src), body.peeking .cal-summary, body.peeki
             </div>
         </div>
         <div id="island" class="island" hidden></div>
-        <div id="reqBox"></div>
 
         <!-- WIDGET ĐIỀU KHIỂN CHUẨN iOS -->
         <div class="ios-widget-container glass-fx" style="border-radius: 28px;">
@@ -5598,7 +5638,7 @@ function ensureQrModal() {
         <div id="qrMain">
             <div id="qrDep" class="qr-dep">
                 <select id="qrPkg" class="form-select" onchange="qrDepChange(true)">${DEP_LIST.map(p => `<option value="${p[0]}">${p[0]} - cọc ${fmtInt(p[1])}</option>`).join('')}</select>
-                <div class="qr-dep-row"><input id="qrDate" type="date" class="form-control" onchange="qrDepChange()"><input id="qrCust" class="form-control" placeholder="Tên khách (không bắt buộc)" oninput="qrDepChange()"></div>
+                <input id="qrCust" class="form-control" placeholder="Tên khách (không bắt buộc)" oninput="qrDepChange()">
             </div>
             <div class="qr-who" id="qrWho"></div>
             <div class="qr-box" id="qrBox"></div>
@@ -5610,7 +5650,7 @@ function ensureQrModal() {
                 <button type="button" class="btn-chip" onclick="qrShare()">Lưu ảnh</button>
                 <button type="button" class="btn-chip" onclick="qrEditBank()">Đổi tài khoản</button>
             </div>
-            <div class="look-hint">Khách quét QR là có sẵn số tiền và nội dung. Khi đã cài SePay/Casso, tiền về sẽ tự đối soát và ghi vào lịch đúng ngày đó.</div>
+            <div class="look-hint">Khách quét QR là có sẵn số tiền và nội dung. Nội dung chuyển khoản do ngân hàng của khách tự điền. Khi đã cài SePay/Casso, tiền về sẽ tự đối soát theo số tiền.</div>
         </div></div>`;
     document.body.appendChild(m); try { hydrateIcons(m); } catch (e) {}
 }
@@ -5632,21 +5672,16 @@ window.openDepositQR = function () {
     ensureQrModal();
     qrCtx = { row: null, mode: 'coc', dt: '', name: '' };
     $('qrTitle').textContent = 'QR đặt cọc'; $('qrDep').style.display = '';
-    $('qrPkg').selectedIndex = 0; $('qrDate').value = ''; $('qrCust').value = '';
+    $('qrPkg').selectedIndex = 0; $('qrCust').value = '';
     $('qrAmt').value = fmtInt(DEP_LIST[0][1]);
     qrOpenCommon();
 };
 window.qrDepChange = function (pkgChanged) {
     if (pkgChanged) $('qrAmt').value = fmtInt(depositFor($('qrPkg').value) || 0);
-    const d = $('qrDate').value ? parseDateCustom($('qrDate').value) : null;
-    qrCtx.dt = d ? pad2(d.getDate()) + '.' + pad2(d.getMonth() + 1) : '';
     qrCtx.name = $('qrCust').value.trim();
     qrRender();
 };
-function qrContent() {
-    if (qrCtx.mode === 'coc') return 'Dat coc chup anh' + (qrCtx.dt ? ' ngay ' + qrCtx.dt : '');
-    return 'Thanh toan tien chup anh ngay ' + qrCtx.dt;
-}
+function qrLabel() { return qrCtx.row ? ('Thu tiền · ' + qrCtx.name) : ('Đặt cọc · ' + ($('qrPkg') ? $('qrPkg').value : '') + (qrCtx.name ? ' · ' + qrCtx.name : '')); }
 window.closeQR = function () { $('modalQR').style.display = 'none'; try { removeModalOpenClass(); } catch (e) { document.body.classList.remove('modal-open'); } };
 window.qrEditBank = function () { $('qrBankForm').classList.add('open'); $('qrMain').style.display = 'none'; };
 window.qrSaveBank = function () {
@@ -5660,7 +5695,7 @@ const loadImg = src => new Promise((ok, no) => { const im = new Image(); im.onlo
 function rrect(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
 let mascotImg = null;
 async function drawCard() {
-    const payload = vietQrPayload(bank.bin, bank.acc, qrAmount(), qrCtx.code);
+    const payload = vietQrPayload(bank.bin, bank.acc, qrAmount(), '');
     const url = URL.createObjectURL(new Blob([qrSvg(payload, 640)], { type: 'image/svg+xml' }));
     const qrImg = await loadImg(url); URL.revokeObjectURL(url);
     if (!mascotImg) { try { mascotImg = await loadImg(MASCOT); } catch (e) {} }
@@ -5676,24 +5711,24 @@ async function drawCard() {
     g.fillStyle = '#14161d'; g.font = '800 25px sans-serif'; g.fillText(bank.acc.replace(/(\d{4})(?=\d)/g, '$1 '), W / 2, cy + 72);
     g.drawImage(qrImg, W / 2 - 170, cy + 86, 340, 340);
     g.fillStyle = '#14161d'; g.font = '800 30px sans-serif'; g.fillText(qrAmount() > 0 ? formatMoney(qrAmount()) : 'Chuyển khoản', W / 2, cy + 455);
-    g.fillStyle = '#6b6b75'; g.font = '600 15px sans-serif'; g.fillText(qrCtx.code, W / 2, cy + 480);
+    g.fillStyle = '#6b6b75'; g.font = '600 17px sans-serif'; g.fillText(qrLabel(), W / 2, cy + 482);
     return cv;
 }
 window.qrRender = function () {
     const ok = bank.bin && bank.acc;
     $('qrBankForm').classList.toggle('open', !ok); $('qrMain').style.display = ok ? '' : 'none';
     if (!ok) return;
-    const amt = qrAmount(), code = qrCtx.code = qrContent();
+    const amt = qrAmount();
     const bn = (BANKS.find(b => b[0] === bank.bin) || [0, ''])[1];
     $('qrWho').innerHTML = qrCtx.row ? `Thu của <b>${esc(qrCtx.name)}</b>` : (qrCtx.name ? `Thu cọc của <b>${esc(qrCtx.name)}</b>` : 'Thu tiền cọc');
-    $('qrCode').innerHTML = `Nội dung CK:<br><b>${esc(code)}</b>`;
+    $('qrCode').innerHTML = '';
     $('qrInfo').innerHTML = `${esc(bn)} · ${esc(bank.acc)}${bank.name ? ' · ' + esc(bank.name) : ''}<br>${amt > 0 ? formatMoney(amt) : 'Khách tự nhập số tiền'}`;
     const seq = ++qrSeq; qrCard = null;
     drawCard().then(cv => { if (seq !== qrSeq) return; qrCard = cv; $('qrBox').innerHTML = `<img class="qr-card-img" alt="QR chuyển khoản" src="${cv.toDataURL('image/png')}">`; }).catch(() => {});
 };
 function qrText() {
     const bn = (BANKS.find(b => b[0] === bank.bin) || [0, ''])[1], amt = qrAmount();
-    return `Chào ${qrCtx.name || 'bạn'}, ChuToan Foto gửi thông tin chuyển khoản:\n${bn} - STK ${bank.acc}${bank.name ? ' - ' + bank.name : ''}\nSố tiền: ${amt > 0 ? formatMoney(amt) : '...'}\nNội dung: ${qrCtx.code}\nCảm ơn bạn!`;
+    return `Chào ${qrCtx.name || 'bạn'}, ChuToan Foto gửi thông tin chuyển khoản:\n${bn} - STK ${bank.acc}${bank.name ? ' - ' + bank.name : ''}\nSố tiền: ${amt > 0 ? formatMoney(amt) : '...'}\nCảm ơn bạn!`;
 }
 window.qrCopyImg = async function () {
     try {
@@ -5704,7 +5739,6 @@ window.qrCopyImg = async function () {
         try { await navigator.clipboard.writeText(qrText()); showToast('Máy không chép được ảnh, đã chép lời nhắn thay thế'); } catch (e2) { showToast('Không sao chép được, bấm Lưu ảnh nhé'); }
     }
 };
-window.qrCopy = function () { try { navigator.clipboard.writeText(qrCtx.code); showToast('Đã chép nội dung chuyển khoản'); } catch (e) { showToast('Nội dung: ' + qrCtx.code); } };
 window.qrZalo = function () {
     const ph = qrCtx.row ? cleanPhoneOf(getPhone(qrCtx.row) || qrCtx.row['SĐT Zalo'] || '') : '';
     try { navigator.clipboard.writeText(qrText()); } catch (e) {}
@@ -5720,47 +5754,6 @@ window.qrShare = async function () {
     }, 'image/png');
 };
 
-// ================= YÊU CẦU GIỮ CHỖ (từ trang đặt lịch) =================
-let reqs = sget('ctfReqs', []), reqPending = null;
-async function loadReqs() {
-    try { const r = await getApi('mode=requests'); if (r && Array.isArray(r.requests)) { reqs = r.requests; sset('ctfReqs', reqs); } } catch (e) {}
-    renderReqs();
-}
-function renderReqs() {
-    const host = $('reqBox'); if (!host) return;
-    const list = reqs.filter(r => r.status === 'Chờ duyệt');
-    if (!list.length) { host.innerHTML = ''; return; }
-    host.innerHTML = `<div class="req-card"><div class="req-head"><b>Yêu cầu giữ chỗ</b><span>${list.length}</span></div>` + list.map(r => {
-        const d = parseDateCustom(r.date), ph = cleanPhoneOf(r.phone);
-        const busy = d && allValidData.some(x => isRowHasDate(x, d));
-        return `<div class="req-item"><div class="req-main"><b>${esc(r.name)}</b><span>${d ? formatDateDisplay(d) : esc(r.date)} · ${esc(r.time || '')} · ${esc(r.pkg || '')}</span>
-            ${r.place ? `<small>${esc(r.place)}</small>` : ''}${r.note ? `<small>${esc(r.note)}</small>` : ''}${busy ? '<small class="req-busy">Ngày này đã có lịch khác</small>' : ''}</div>
-            <div class="req-acts"><button type="button" class="req-ok" onclick="reqApprove('${esc(r.id)}')">Duyệt</button><button type="button" onclick="reqReject('${esc(r.id)}')">Từ chối</button>
-            ${ph ? `<a href="tel:${ph}">Gọi</a><a href="https://zalo.me/${ph}" target="_blank" rel="noopener">Zalo</a>` : ''}</div></div>`;
-    }).join('') + '</div>';
-}
-window.reqApprove = function (id) {
-    const r = reqs.find(x => x.id === id); if (!r) return;
-    openModal(r.date);
-    setTimeout(() => {
-        const set = (i, v) => { const el = $(i); if (el && v) { el.value = v; el.dispatchEvent(new Event('change')); } };
-        set('c_khach', r.name); set('c_sdt', r.phone); set('c_thoigian', r.time); set('c_diadiem', r.place);
-        const sel = $('c_noidung'); if (sel && r.pkg) { const o = Array.from(sel.options).find(o => ctfNorm(o.value) === ctfNorm(r.pkg)); if (o) { sel.value = o.value; sel.dispatchEvent(new Event('change')); } }
-        set('c_ghichu', r.note); triggerCreateConflictCheck();
-    }, 50);
-    reqPending = { id, name: r.name };
-};
-window.reqReject = function (id) {
-    if (!confirm('Từ chối yêu cầu này?')) return;
-    setReq(id, 'Từ chối');
-};
-function setReq(id, st) {
-    reqs = reqs.map(r => r.id === id ? Object.assign({}, r, { status: st }) : r); sset('ctfReqs', reqs); renderReqs();
-    postApi({ action: 'SET_REQUEST', id, status: st }).catch(() => {});
-}
-window.onCreateSaved = function (p) { if (reqPending && p && ctfNorm(p.khachHang) === ctfNorm(reqPending.name)) { setReq(reqPending.id, 'Đã duyệt'); reqPending = null; } };
-document.addEventListener('visibilitychange', () => { if (!document.hidden) loadReqs(); });
-window.addEventListener('load', () => { renderReqs(); setTimeout(loadReqs, 1200); });
 })();
 
 </script>
@@ -5919,36 +5912,51 @@ window.updateIsland = function () { _ui(); try { enrichIsland(); } catch (e) {} 
 })();
 
 // ================= 6. NHẤN GIỮ NGÀY CÓ LỊCH = XEM NHANH =================
-let peekEl = null, peekT = null, peekOn = false, px = 0, py = 0;
+let peekEl = null, peekT = null, peekOn = false, peekSticky = false, swallow = false, px = 0, py = 0;
 function clearPress() { document.querySelectorAll('.ios-cal-cell.pressing,.ios-cal-cell.peek-src').forEach(c => c.classList.remove('pressing', 'peek-src')); document.body.classList.remove('peeking'); }
-function closePeek() { clearTimeout(peekT); clearPress(); if (peekEl) { peekEl.classList.remove('on'); const p = peekEl; setTimeout(() => p.remove(), 180); peekEl = null; } }
+function closePeek() {
+    clearTimeout(peekT); clearPress(); peekSticky = false;
+    const v = document.querySelector('.peek-veil'); if (v) { v.classList.remove('on'); setTimeout(() => v.remove(), 260); }
+    if (peekEl) { const p = peekEl; peekEl = null; p.classList.remove('on'); p.classList.add('out'); setTimeout(() => p.remove(), 240); }
+}
+window.peekOpenDay = function (y, m, d) { closePeek(); selectCalendarDay(y, m, d); if (rows().some(r => isRowHasDate(r, calSelectedDate))) openDayModal(); };
+window.peekNew = function (y, m, d) { closePeek(); calSelectedDate = new Date(y, m, d); openModal(y + '-' + pad2(m + 1) + '-' + pad2(d)); };
 function openPeek(cell) {
     const y = +cell.dataset.y, m = +cell.dataset.m, d = +cell.dataset.d, dt = new Date(y, m, d);
     const list = rows().filter(r => isRowHasDate(r, dt)); if (!list.length) return false;
     list.sort((a, b) => window.parseSpan(timeOnDate(a, dt)).s - window.parseSpan(timeOnDate(b, dt)).s);
     let total = 0, debt = 0;
-    const items = list.map(r => {
+    const items = list.map((r, i) => {
         const mo = moneyOf(r), sp = window.parseSpan(timeOnDate(r, dt)); total += mo.tong; debt += mo.conLai;
-        return `<div class="pk-it"><span class="pk-t">${fm(sp.s)}</span><span class="pk-m"><b>${esc(nm(r))}</b><small>${esc((findVal(r, 'nội dung') || '').toString())}</small></span><span class="pk-$ ${mo.conLai > 0 ? 'debt' : 'ok'}">${mo.conLai > 0 ? formatMoney(mo.conLai) : 'Đủ'}</span></div>`;
+        return `<button type="button" class="pk-it" style="--i:${i}" onclick="peekOpenDay(${y},${m},${d})"><span class="pk-t">${fm(sp.s)}</span><span class="pk-m"><b>${esc(nm(r))}</b><small>${esc((findVal(r, 'nội dung') || '').toString())}</small></span><span class="pk-$ ${mo.conLai > 0 ? 'debt' : 'ok'}">${mo.conLai > 0 ? formatMoney(mo.conLai) : 'Đủ'}</span></button>`;
     }).join('');
     const w = ['Chủ nhật', 'Thứ hai', 'Thứ ba', 'Thứ tư', 'Thứ năm', 'Thứ sáu', 'Thứ bảy'][dt.getDay()];
     const lu = window.luShort && window.luDayInfo(dt) ? ` · ÂL ${luShort(dt)}` : '';
+    const veil = document.createElement('div'); veil.className = 'peek-veil'; document.body.appendChild(veil);
     const el = document.createElement('div'); el.className = 'peek';
-    el.innerHTML = `<div class="pk-h"><b>${w} ${pad2(d)}/${pad2(m + 1)}</b><small>${list.length} lịch${lu}</small></div>${items}<div class="pk-f"><span>Tổng ${formatMoney(total)}</span>${debt > 0 ? `<span class="debt">Còn ${formatMoney(debt)}</span>` : '<span class="ok">Đã thu đủ</span>'}</div>`;
+    el.innerHTML = `<i class="pk-arrow"></i><div class="pk-h"><b>${w} ${pad2(d)}/${pad2(m + 1)}</b><small>${list.length} lịch${lu}</small></div><div class="pk-list">${items}</div>
+        <div class="pk-f"><span>Tổng ${formatMoney(total)}</span>${debt > 0 ? `<span class="debt">Còn ${formatMoney(debt)}</span>` : '<span class="ok">Đã thu đủ</span>'}</div>
+        <div class="pk-act"><button type="button" onclick="peekOpenDay(${y},${m},${d})">Mở ngày</button><button type="button" class="pk-add" onclick="peekNew(${y},${m},${d})">+ Thêm lịch</button></div>`;
     document.body.appendChild(el);
     const r = cell.getBoundingClientRect(), W = innerWidth, pw = el.offsetWidth, ph = el.offsetHeight;
     let left = Math.min(Math.max(10, r.left + r.width / 2 - pw / 2), W - pw - 10);
-    let top = r.top - ph - 12; if (top < 10) top = Math.min(r.bottom + 12, innerHeight - ph - 10);
+    let above = r.top - ph - 14 >= 10, top = above ? r.top - ph - 14 : Math.min(r.bottom + 14, innerHeight - ph - 10);
     el.style.left = left + 'px'; el.style.top = top + 'px';
+    el.style.transformOrigin = `${Math.round(r.left + r.width / 2 - left)}px ${above ? '100%' : '0'}`;
+    el.classList.toggle('below', !above);
+    el.style.setProperty('--ax', Math.round(Math.min(Math.max(22, r.left + r.width / 2 - left), pw - 22)) + 'px');
     cell.classList.remove('pressing'); cell.classList.add('peek-src'); document.body.classList.add('peeking');
-    requestAnimationFrame(() => el.classList.add('on')); peekEl = el; try { ctfHaptic([20, 40, 26]); } catch (e) {}
+    requestAnimationFrame(() => { el.classList.add('on'); veil.classList.add('on'); }); peekEl = el;
+    try { ctfHaptic([20, 40, 26]); } catch (e) {}
     return true;
 }
 (function initPeek() {
     const box = $('iosCalTouchArea'); if (!box) return;
     const cellOf = t => t.closest && t.closest('.ios-cal-cell[data-d]');
+    const eat = e => { e.preventDefault(); e.stopPropagation(); };
     box.addEventListener('touchstart', e => {
-        peekOn = false; closePeek();
+        if (peekSticky) { closePeek(); swallow = true; setTimeout(() => { swallow = false; }, 450); return; }   // chạm ra ngoài: chỉ đóng
+        peekOn = false;
         const c = cellOf(e.target); if (!c || c.dataset.free === '1') return;
         px = e.touches[0].clientX; py = e.touches[0].clientY;
         c.classList.add('pressing'); tick();
@@ -5957,11 +5965,20 @@ function openPeek(cell) {
     box.addEventListener('touchmove', e => {
         const t = e.touches[0]; if (Math.abs(t.clientX - px) > 10 || Math.abs(t.clientY - py) > 10) { if (!peekOn) { clearTimeout(peekT); clearPress(); } }
     }, { passive: true, capture: true });
-    const end = e => { clearTimeout(peekT); if (peekOn) { e.preventDefault(); e.stopPropagation(); setTimeout(() => { peekOn = false; }, 50); } closePeek(); };
+    const end = e => {
+        clearTimeout(peekT);
+        if (swallow) { eat(e); return; }
+        if (peekOn) { eat(e); peekSticky = true; peekOn = false; setTimeout(() => { swallow = false; }, 0); return; }
+        clearPress();
+    };
     box.addEventListener('touchend', end, { passive: false, capture: true });
-    box.addEventListener('touchcancel', end, { passive: false, capture: true });
-    box.addEventListener('click', e => { if (peekOn) { e.preventDefault(); e.stopPropagation(); } }, true);
+    box.addEventListener('touchcancel', e => { clearTimeout(peekT); if (!peekSticky) clearPress(); }, { passive: true, capture: true });
+    box.addEventListener('click', e => { if (swallow || peekSticky || peekOn) eat(e); }, true);
     box.addEventListener('contextmenu', e => { if (cellOf(e.target)) e.preventDefault(); });
+    // chạm ra ngoài thẻ (bất kỳ đâu) hoặc cuộn trang: đóng thẻ
+    document.addEventListener('touchstart', e => { if (peekSticky && !e.target.closest('.peek') && !box.contains(e.target)) { closePeek(); swallow = true; setTimeout(() => { swallow = false; }, 450); } }, { passive: true, capture: true });
+    document.addEventListener('click', e => { if (swallow && !e.target.closest('.peek')) eat(e); }, true);
+    window.addEventListener('scroll', () => { if (peekSticky) closePeek(); }, { passive: true });
 })();
 
 // ================= 9. CHẾ ĐỘ TẬP TRUNG =================
@@ -5989,6 +6006,24 @@ document.addEventListener('DOMContentLoaded', () => { injectFocusToggle(); apply
 applyFocus();
 })();
 
+</script>
+<script>
+(function () {
+'use strict';
+let dim = 0; try { dim = +(localStorage.getItem('ctfDim') || 0) || 0; } catch (e) {}
+function apply() { let v = document.getElementById('dimVeil'); if (!v) { v = document.createElement('div'); v.id = 'dimVeil'; document.body.appendChild(v); } v.style.opacity = (dim / 100).toFixed(2); const l = document.getElementById('lookDimVal'); if (l) l.textContent = dim ? dim + '%' : 'Tắt'; const r = document.getElementById('lookDim'); if (r) r.value = dim; }
+window.setDim = function (x) { dim = Math.max(0, Math.min(45, +x || 0)); try { localStorage.setItem('ctfDim', String(dim)); } catch (e) {} apply(); };
+function inject() {
+    const m = document.getElementById('modalLook'); if (!m || document.getElementById('lookDimSec')) return;
+    const sec = document.createElement('div'); sec.className = 'look-sec'; sec.id = 'lookDimSec';
+    sec.innerHTML = '<label>Giảm sáng màn hình <span id="lookDimVal">Tắt</span></label><input type="range" class="look-range" id="lookDim" min="0" max="45" step="1" value="0" oninput="setDim(this.value)"><div class="look-hint">Kéo phải để làm dịu toàn bộ giao diện khi thấy chói, nhất là buổi tối.</div>';
+    const rs = m.querySelector('.look-reset'); rs.parentNode.insertBefore(sec, rs); apply();
+}
+const _o = window.openLookModal;
+window.openLookModal = function () { inject(); _o && _o(); apply(); };
+const _r = window.resetLook; if (_r) window.resetLook = function () { dim = 0; try { localStorage.removeItem('ctfDim'); } catch (e) {} apply(); return _r.apply(this, arguments); };
+document.addEventListener('DOMContentLoaded', () => { inject(); apply(); }); apply();
+})();
 </script>
 </body>
 </html>
