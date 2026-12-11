@@ -2684,6 +2684,7 @@ body.peeking .ios-cal-cell:not(.peek-src), body.peeking .cal-summary, body.peeki
         // Mất mạng  -> hoàn tác thay đổi trên màn hình.
         // Không thấy thay đổi sau ~7s -> tải lại dữ liệu thật từ Sheet và cảnh báo.
         async function pushChange(payload, verifyFn, snapshot) {
+            if ((navigator.onLine === false || (window.ctfQLen && window.ctfQLen() > 0)) && window.ctfEnqueue && window.ctfEnqueue(payload, snapshot)) { if (navigator.onLine !== false) window.ctfKick(); return true; }
             syncBusy++;
             setSyncBadge('busy', ic('clock', 14, 'margin-right:6px') + 'Đang đồng bộ với Google Sheet...');
             try {
@@ -2699,6 +2700,7 @@ body.peeking .ios-cal-cell:not(.peek-src), body.peeking .cal-summary, body.peeki
                 try {
                     await fetch(API_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
                 } catch (netErr) {
+                    if (window.ctfEnqueue && window.ctfEnqueue(payload, snapshot)) { showToast('Mất mạng: đã lưu trên máy, sẽ tự gửi lại khi có mạng.'); return true; }
                     if (snapshot) restoreSnapshot(snapshot);
                     setSyncBadge('error', ic('alert', 14, 'margin-right:6px') + 'Mất kết nối — chưa lưu được, đã hoàn tác thay đổi');
                     showToast('Mất kết nối: thay đổi CHƯA được lưu. Hãy thử lại khi có mạng.');
@@ -3519,6 +3521,7 @@ function isRowHasDate(row, targetDate) {
                 document.getElementById('dayModalTitle').innerText = `Ngày ${formatDateDisplay(calSelectedDate)} · ${selEvents.length} lịch`;
                 hydrateIcons(document.getElementById('dayModalCards'));
                 try { tlTravelFill(selEvents, calSelectedDate); } catch (e) {}
+                try { wxFill(selEvents, calSelectedDate); } catch (e) {}
                 document.querySelectorAll('#dayModalCards .card-expanded-content').forEach(el => el.classList.add('show'));
             }
             try { updateIsland(); } catch (e) {}
@@ -3666,6 +3669,7 @@ function isRowHasDate(row, targetDate) {
                     else if (act === 'link') proceedOpenQuickLink(rIdx);
                     else if (act === 'merge') proceedOpenMergeModal(rIdx);
                     else if (act === 'create') proceedOpenCreateModal(rIdx || '');
+                    else if (act === 'flushq') { if (window.ctfFlush) window.ctfFlush(); }
                 }, 50);
             } else {
                 const n = lock.n + 1;
@@ -6093,5 +6097,283 @@ body,#bookingList{-webkit-overflow-scrolling:touch}
     setTimeout(() => { if (!ready) ready = true; }, 6000);
 })();
 </script>
+<script>
+// ======== CHẠY ĐƯỢC KHI MẤT MẠNG: hàng đợi thay đổi, tự gửi lại khi có mạng ========
+(function () {
+    'use strict';
+    const QK = 'ctfQueue', NEEDPIN = ['EDIT_ROW', 'DELETE_ROW', 'MARK_PAID'], $ = id => document.getElementById(id);
+    let q = []; try { q = JSON.parse(localStorage.getItem(QK) || '[]') || []; } catch (e) { q = []; }
+    let flushing = false, needPin = false, sent = 0;
+    const save = () => { try { localStorage.setItem(QK, JSON.stringify(q)); } catch (e) {} };
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+    const bar = document.createElement('button'); bar.id = 'offBar'; bar.type = 'button'; document.body.appendChild(bar);
+    function ui() {
+        const off = navigator.onLine === false, n = q.length; let t = '', cls = '';
+        if (off) { t = n ? `Ngoại tuyến · ${n} thay đổi chờ gửi` : 'Ngoại tuyến · đang xem bản đã lưu'; cls = 'off'; }
+        else if (n) {
+            if (flushing) { t = `Đang gửi ${n} thay đổi…`; cls = 'busy'; }
+            else if (needPin) { t = `Nhập PIN để gửi ${n} thay đổi`; cls = 'pin'; }
+            else { t = `${n} thay đổi chờ gửi · chạm để thử lại`; cls = 'wait'; }
+        }
+        bar.className = cls ? 'on ' + cls : ''; bar.textContent = t;
+    }
+    bar.addEventListener('click', () => { if (needPin) { try { requireSecurity('flushq'); } catch (e) {} } else flush(); });
+    function refOf(snap, ri) {
+        try {
+            const r = JSON.parse(snap).find(x => String(x._rowIndex) === String(ri)); if (!r) return null;
+            return { n: normalizeStr(r['Khách hàng'] || '').trim(), d: String(r['Ngày chụp'] || '').trim(), t: normalizeStr(r['Thời gian'] || '').trim() };
+        } catch (e) { return null; }
+    }
+    window.ctfQLen = () => q.length;
+    window.ctfEnqueue = function (payload, snap) {
+        const p = JSON.parse(JSON.stringify(payload)); delete p.pin;
+        const ri = p.rowIndex;
+        if (ri && +ri > 1e11) {                      // lịch vừa tạo lúc ngoại tuyến, chưa có dòng thật
+            const c = q.find(x => x.p.action === 'CREATE' && String(x.tmp) === String(ri));
+            if (!c) return false;
+            if (p.action === 'DELETE_ROW') q = q.filter(x => x !== c);
+            else if (p.action === 'EDIT_ROW' || p.action === 'PATCH_ROW') { for (const k in p) if (k !== 'action' && k !== 'rowIndex') c.p[k] = p[k]; }
+            else return false;
+            save(); ui(); return true;
+        }
+        const it = { id: Date.now() + Math.random(), p: p, t: Date.now() };
+        if (p.action === 'CREATE') { const last = allValidData[allValidData.length - 1]; if (last && +last._rowIndex > 1e11) it.tmp = last._rowIndex; }
+        else if (ri) it.ref = refOf(snap, ri);
+        q.push(it); save(); ui();
+        return true;
+    };
+    window.ctfKick = () => setTimeout(flush, 400);
+    async function relocate(it) {
+        if (!it.ref || !it.p.rowIndex || +it.p.rowIndex > 1e11) return true;
+        const data = await fetchSheetData();
+        const hit = data.filter(r => normalizeStr(r['Khách hàng'] || '').trim() === it.ref.n && String(r['Ngày chụp'] || '').trim() === it.ref.d && normalizeStr(r['Thời gian'] || '').trim() === it.ref.t);
+        if (!hit.length) return false;
+        if (hit[0]._rowIndex != null) it.p.rowIndex = hit[0]._rowIndex;
+        return true;
+    }
+    async function flush() {
+        if (flushing || !q.length || navigator.onLine === false || syncBusy > 0) { ui(); return; }
+        flushing = true; needPin = false; ui();
+        let dropped = 0;
+        try {
+            while (q.length) {
+                const it = q[0], pin = getAuthPin();
+                if (NEEDPIN.includes(it.p.action) && !pin) { needPin = true; break; }
+                let ok = true;
+                try { ok = await relocate(it); } catch (e) { throw e; }
+                if (!ok) { if (it.p.action !== 'DELETE_ROW') dropped++; q.shift(); save(); ui(); continue; }
+                const body = Object.assign({}, it.p); if (pin) body.pin = pin;
+                await fetch(API_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+                q.shift(); save(); sent++; ui();
+                await sleep(1600);
+            }
+        } catch (e) { /* mất mạng giữa chừng: giữ lại phần còn lại */ }
+        flushing = false; ui();
+        if (dropped) showToast(`${dropped} thay đổi không áp dụng được vì lịch đã bị sửa hoặc xóa ở nơi khác.`);
+        if (!q.length) {
+            try { const d = await fetchSheetData(); try { localStorage.setItem('chutoanFotoCache', JSON.stringify(d)); } catch (e) {} renderUI(d); } catch (e) {}
+            if (sent) { showToast(`Đã đồng bộ ${sent} thay đổi lên Google Sheet`); sent = 0; }
+        }
+        ui();
+    }
+    window.ctfFlush = flush;
+    // Khi còn thay đổi chờ gửi: không để dữ liệu mạng ghi đè bản đang hiển thị
+    const _r = window.renderUI;
+    window.renderUI = function (data) {
+        if (q.length && data && data !== allValidData) { try { saveCache(allValidData); } catch (e) {} ui(); return; }
+        return _r.apply(this, arguments);
+    };
+    window.addEventListener('online', () => { ui(); setTimeout(flush, 800); });
+    window.addEventListener('offline', ui);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) { ui(); if (q.length) setTimeout(flush, 600); } });
+    setInterval(() => { if (q.length) flush(); }, 15000);
+    ui(); setTimeout(() => { if (q.length) flush(); }, 2500);
+    // Service worker để mở được app khi không có mạng (cần file sw.js đặt cạnh index.html)
+    try { if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
+})();
+</script>
+<script>
+// ======== DỰ BÁO THỜI TIẾT CHO TỪNG BUỔI CHỤP (Open-Meteo, miễn phí, không cần khóa) ========
+(function () {
+    'use strict';
+    const $ = id => document.getElementById(id), pad = n => String(n).padStart(2, '0');
+    // [từ khóa không dấu, vĩ độ, kinh độ, tên hiển thị]
+    const C = [
+        ['vung tau', 10.35, 107.08, 'Vũng Tàu'], ['ba ria', 10.50, 107.17, 'Bà Rịa'], ['long hai', 10.40, 107.23, 'Long Hải'], ['ho tram', 10.47, 107.40, 'Hồ Tràm'], ['ho coc', 10.50, 107.43, 'Hồ Cốc'], ['bai sau', 10.33, 107.10, 'Vũng Tàu'], ['bai truoc', 10.34, 107.07, 'Vũng Tàu'], ['xuyen moc', 10.54, 107.40, 'Xuyên Mộc'], ['con dao', 8.69, 106.61, 'Côn Đảo'],
+        ['ho chi minh', 10.78, 106.70, 'TP.HCM'], ['sai gon', 10.78, 106.70, 'TP.HCM'], ['tphcm', 10.78, 106.70, 'TP.HCM'], ['tp hcm', 10.78, 106.70, 'TP.HCM'], ['hcm', 10.78, 106.70, 'TP.HCM'], ['thu duc', 10.85, 106.77, 'Thủ Đức'],
+        ['ha noi', 21.03, 105.85, 'Hà Nội'], ['da nang', 16.05, 108.20, 'Đà Nẵng'], ['hai phong', 20.84, 106.69, 'Hải Phòng'], ['can tho', 10.03, 105.78, 'Cần Thơ'], ['hue', 16.46, 107.59, 'Huế'],
+        ['nha trang', 12.24, 109.19, 'Nha Trang'], ['khanh hoa', 12.24, 109.19, 'Khánh Hòa'], ['da lat', 11.94, 108.44, 'Đà Lạt'], ['lam dong', 11.94, 108.44, 'Lâm Đồng'],
+        ['bien hoa', 10.95, 106.82, 'Biên Hòa'], ['dong nai', 10.95, 106.82, 'Đồng Nai'], ['thu dau mot', 10.99, 106.65, 'Thủ Dầu Một'], ['binh duong', 10.99, 106.65, 'Bình Dương'],
+        ['phan thiet', 10.93, 108.10, 'Phan Thiết'], ['mui ne', 10.94, 108.29, 'Mũi Né'], ['binh thuan', 10.93, 108.10, 'Bình Thuận'], ['hoi an', 15.88, 108.34, 'Hội An'], ['quang nam', 15.57, 108.47, 'Quảng Nam'],
+        ['quy nhon', 13.78, 109.22, 'Quy Nhơn'], ['binh dinh', 13.78, 109.22, 'Bình Định'], ['phu quoc', 10.22, 103.96, 'Phú Quốc'], ['vinh long', 10.25, 105.97, 'Vĩnh Long'],
+        ['my tho', 10.36, 106.36, 'Mỹ Tho'], ['tien giang', 10.36, 106.36, 'Tiền Giang'], ['ben tre', 10.24, 106.38, 'Bến Tre'], ['tan an', 10.53, 106.41, 'Tân An'], ['long an', 10.53, 106.41, 'Long An'], ['tay ninh', 11.31, 106.10, 'Tây Ninh'], ['binh phuoc', 11.75, 106.72, 'Bình Phước'],
+        ['buon ma thuot', 12.67, 108.04, 'Buôn Ma Thuột'], ['dak lak', 12.67, 108.04, 'Đắk Lắk'], ['pleiku', 13.98, 108.00, 'Pleiku'], ['gia lai', 13.98, 108.00, 'Gia Lai'], ['kon tum', 14.35, 108.00, 'Kon Tum'], ['quang ngai', 15.12, 108.80, 'Quảng Ngãi'], ['ly son', 15.38, 109.12, 'Lý Sơn'],
+        ['tuy hoa', 13.09, 109.31, 'Tuy Hòa'], ['phu yen', 13.09, 109.31, 'Phú Yên'], ['phan rang', 11.56, 108.99, 'Phan Rang'], ['ninh thuan', 11.56, 108.99, 'Ninh Thuận'], ['dong hoi', 17.47, 106.62, 'Đồng Hới'], ['quang binh', 17.47, 106.62, 'Quảng Bình'], ['quang tri', 16.75, 107.19, 'Quảng Trị'],
+        ['ha tinh', 18.34, 105.91, 'Hà Tĩnh'], ['nghe an', 18.68, 105.68, 'Nghệ An'], ['vinh', 18.68, 105.68, 'Vinh'], ['thanh hoa', 19.81, 105.78, 'Thanh Hóa'], ['ninh binh', 20.25, 105.97, 'Ninh Bình'], ['nam dinh', 20.42, 106.17, 'Nam Định'], ['thai binh', 20.45, 106.34, 'Thái Bình'],
+        ['hai duong', 20.94, 106.33, 'Hải Dương'], ['hung yen', 20.65, 106.05, 'Hưng Yên'], ['bac ninh', 21.19, 106.07, 'Bắc Ninh'], ['bac giang', 21.27, 106.19, 'Bắc Giang'], ['ha long', 20.95, 107.08, 'Hạ Long'], ['quang ninh', 20.95, 107.08, 'Quảng Ninh'],
+        ['thai nguyen', 21.59, 105.84, 'Thái Nguyên'], ['sapa', 22.34, 103.84, 'Sa Pa'], ['sa pa', 22.34, 103.84, 'Sa Pa'], ['lao cai', 22.34, 103.84, 'Lào Cai'], ['son la', 21.33, 103.91, 'Sơn La'], ['hoa binh', 20.82, 105.34, 'Hòa Bình'], ['vinh phuc', 21.31, 105.60, 'Vĩnh Phúc'], ['phu tho', 21.32, 105.40, 'Phú Thọ'],
+        ['lang son', 21.85, 106.76, 'Lạng Sơn'], ['cao bang', 22.67, 106.26, 'Cao Bằng'], ['ha giang', 22.82, 104.98, 'Hà Giang'], ['yen bai', 21.72, 104.90, 'Yên Bái'], ['tuyen quang', 21.82, 105.21, 'Tuyên Quang'],
+        ['bac lieu', 9.29, 105.72, 'Bạc Liêu'], ['ca mau', 9.18, 105.15, 'Cà Mau'], ['soc trang', 9.60, 105.97, 'Sóc Trăng'], ['tra vinh', 9.93, 106.34, 'Trà Vinh'], ['rach gia', 10.01, 105.08, 'Rạch Giá'], ['kien giang', 10.01, 105.08, 'Kiên Giang'],
+        ['long xuyen', 10.37, 105.43, 'Long Xuyên'], ['an giang', 10.37, 105.43, 'An Giang'], ['chau doc', 10.70, 105.12, 'Châu Đốc'], ['cao lanh', 10.46, 105.63, 'Cao Lãnh'], ['dong thap', 10.46, 105.63, 'Đồng Tháp'], ['hau giang', 9.78, 105.47, 'Hậu Giang'], ['dak nong', 12.00, 107.69, 'Đắk Nông']
+    ].sort((a, b) => b[0].length - a[0].length);
+    function cityOf(addr) {
+        const n = ' ' + normalizeStr(addr || '').replace(/[^a-z0-9]+/g, ' ') + ' ';
+        for (const c of C) if (n.indexOf(' ' + c[0] + ' ') >= 0) return c;
+        return null;
+    }
+    let baseCity = null;
+    function baseOf() {
+        if (baseCity) return baseCity;
+        const cnt = {}; (allValidData || []).forEach(r => { const c = cityOf(String(findVal(r, 'địa điểm') || '')); if (c) cnt[c[3]] = (cnt[c[3]] || 0) + 1; });
+        let best = null, bn = 0; for (const k in cnt) if (cnt[k] > bn) { bn = cnt[k]; best = k; }
+        return best ? C.find(c => c[3] === best) : null;
+    }
+    const cityForRow = r => cityOf(String(findVal(r, 'địa điểm') || '')) || baseOf();
+
+    // ---------- tải & lưu đệm dự báo ----------
+    let store = {}; try { store = JSON.parse(localStorage.getItem('ctfWx') || '{}') || {}; } catch (e) {}
+    const saveStore = () => { try { localStorage.setItem('ctfWx', JSON.stringify(store)); } catch (e) {} };
+    const inflight = {};
+    function forecast(c) {
+        const key = c[1] + ',' + c[2], cur = store[key];
+        if (cur && Date.now() - cur.t < 3600e3) return Promise.resolve(cur);
+        if (inflight[key]) return inflight[key];
+        const url = 'https://api.open-meteo.com/v1/forecast?latitude=' + c[1] + '&longitude=' + c[2] +
+            '&daily=weathercode,temperature_2m_max,temperature_2m_min,precipitation_probability_max&hourly=temperature_2m,precipitation_probability,weathercode&timezone=Asia%2FBangkok&forecast_days=16';
+        inflight[key] = fetch(url).then(r => r.json()).then(j => {
+            const o = { t: Date.now(), d: {}, h: {} };
+            (j.daily.time || []).forEach((dt, i) => { o.d[dt] = { c: j.daily.weathercode[i], hi: j.daily.temperature_2m_max[i], lo: j.daily.temperature_2m_min[i], p: j.daily.precipitation_probability_max[i] }; });
+            (j.hourly.time || []).forEach((tm, i) => { const dt = tm.slice(0, 10), h = +tm.slice(11, 13); (o.h[dt] = o.h[dt] || [])[h] = [j.hourly.precipitation_probability[i], j.hourly.temperature_2m[i], j.hourly.weathercode[i]]; });
+            store[key] = o; saveStore(); delete inflight[key]; return o;
+        }).catch(() => { delete inflight[key]; return cur || null; });
+        return inflight[key];
+    }
+    const iso = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+    function icon(c, p) {
+        if (c >= 95) return '⛈'; if (c >= 80 || (c >= 61 && c <= 67)) return '🌧'; if (c >= 51) return '🌦'; if (c === 45 || c === 48) return '🌫';
+        if (p >= 60) return '🌧'; if (c === 0) return '☀️'; if (c <= 2) return '🌤'; return '☁️';
+    }
+    function label(c, p) {
+        if (c >= 95) return 'Dông'; if (c >= 80) return 'Mưa rào'; if (c >= 61 && c <= 67) return 'Mưa'; if (c >= 51) return 'Mưa phùn'; if (c === 45 || c === 48) return 'Sương mù';
+        if (p >= 60) return 'Dễ mưa'; if (c === 0) return 'Trời quang'; if (c <= 2) return 'Ít mây'; return 'Nhiều mây';
+    }
+    // tóm tắt cho 1 buổi: lấy khung giờ chụp
+    function summary(f, dateISO, span) {
+        const d = f && f.d[dateISO]; if (!d) return null;
+        let p = d.p || 0, c = d.c, t = Math.round((d.hi + d.lo) / 2), at = null;
+        const hs = f.h[dateISO];
+        if (hs) {
+            let a = 6, b = 18;
+            if (span && isFinite(span.s) && isFinite(span.e) && span.e > span.s && span.e - span.s < 24 * 60) { a = Math.max(0, Math.floor(span.s / 60)); b = Math.min(23, Math.max(a, Math.ceil(span.e / 60))); }
+            let mp = -1, ts = 0, n = 0, cc = c;
+            for (let h = a; h <= b; h++) { const x = hs[h]; if (!x) continue; if (x[0] > mp) { mp = x[0]; at = h; cc = x[2]; } ts += x[1]; n++; }
+            if (n) { p = Math.max(0, mp); t = Math.round(ts / n); c = (p >= 30) ? cc : (hs[Math.floor((a + b) / 2)] || [0, 0, c])[2]; }
+        }
+        return { c, p, t, hi: Math.round(d.hi), lo: Math.round(d.lo), at, lvl: p >= 60 ? 'bad' : (p >= 30 ? 'mid' : 'ok') };
+    }
+    const chip = s => `<span class="wx-chip ${s.lvl}">${icon(s.c, s.p)} ${s.t}° · ${label(s.c, s.p)} · mưa ${s.p}%</span>`;
+    const inRange = d => { const t = new Date(); t.setHours(0, 0, 0, 0); const k = Math.round((d - t) / 864e5); return k >= 0 && k <= 15; };
+    const spanOf = (r, d) => { try { return window.parseSpan(timeOnDate(r, d)); } catch (e) { return null; } };
+    const hhmm = m => (isFinite(m) ? pad(Math.floor(m / 60)) + ':' + pad(m % 60) : '');
+
+    // ---------- khung thời tiết trong cửa sổ chi tiết ngày ----------
+    function copyText(t) { try { navigator.clipboard.writeText(t); } catch (e) { const a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); } catch (e2) {} a.remove(); } }
+    window.wxTell = function (i) {
+        const m = window._wxMsgs && window._wxMsgs[i]; if (!m) return;
+        copyText(m.text); showToast('Đã chép tin nhắn, dán vào Zalo gửi khách nhé.');
+        if (m.phone) setTimeout(() => { try { window.open('https://zalo.me/' + m.phone, '_blank'); } catch (e) {} }, 350);
+    };
+    window.wxFill = async function (rows, date) {
+        const host = $('dayModalCards'); if (!host || !inRange(date)) return;
+        const dISO = iso(date), items = [];
+        for (const r of rows) { const c = cityForRow(r); if (!c) continue; const f = await forecast(c); const s = summary(f, dISO, spanOf(r, date)); if (s) items.push({ r, c, s }); }
+        if (!items.length || host.querySelector('.wx-box')) return;
+        const bad = items.filter(x => x.s.lvl === 'bad'); window._wxMsgs = [];
+        const lines = items.map(x => {
+            const nm = esc(String(x.r['Khách hàng'] || findVal(x.r, 'khách') || 'Khách').trim());
+            const sp = spanOf(x.r, date), tm = sp && isFinite(sp.s) ? hhmm(sp.s) + ' ' : '';
+            let tell = '';
+            if (x.s.lvl === 'bad') {
+                const first = String(x.r['Khách hàng'] || '').trim(), ph = (window.cleanPhoneOf ? cleanPhoneOf(findVal(x.r, 'zalo') || getPhone(x.r)) : '');
+                window._wxMsgs.push({ phone: ph, text: `Chào ${first || 'bạn'}, dự báo ngày ${pad(date.getDate())}/${pad(date.getMonth() + 1)}${x.s.at != null ? ' khoảng ' + x.s.at + 'h' : ''} có khả năng mưa ${x.s.p}%. Mình hỏi bạn muốn giữ lịch chụp hay dời sang ngày khác cho thuận lợi ạ?` });
+                tell = `<button type="button" class="wx-tell" onclick="wxTell(${window._wxMsgs.length - 1})">Báo khách</button>`;
+            }
+            return `<div class="wx-row"><span class="wx-who"><b>${tm}${nm}</b><small>${esc(x.c[3])}${x.s.at != null && x.s.p >= 30 ? ' · cao nhất ~' + x.s.at + 'h' : ''}</small></span>${chip(x.s)}${tell}</div>`;
+        }).join('');
+        const el = document.createElement('div'); el.className = 'wx-box' + (bad.length ? ' bad' : '');
+        el.innerHTML = `<div class="wx-h">Dự báo thời tiết${bad.length ? ' · <em>dễ mưa, cân nhắc báo khách</em>' : ''}</div>${lines}`;
+        const tl = host.querySelector('.tl'); if (tl) host.insertBefore(el, tl); else host.appendChild(el);
+        const btn = document.querySelector('.day-reopen'); if (btn && !btn.querySelector('.wx-mini')) btn.insertAdjacentHTML('beforeend', ` <span class="wx-mini ${items[0].s.lvl}">${icon(items[0].s.c, items[0].s.p)} ${items[0].s.t}°${items[0].s.p >= 30 ? ' · mưa ' + items[0].s.p + '%' : ''}</span>`);
+    };
+
+    // ---------- dải cảnh báo mưa cho lịch 7 ngày tới ----------
+    let dismissed = {}; try { dismissed = JSON.parse(localStorage.getItem('ctfWxDis') || '{}') || {}; } catch (e) {}
+    window.wxGo = function (y, m, d) {
+        try { if (currentViewMode !== 'calendar') toggleViewMode('calendar'); calViewYear = y; calViewMonth = m; selectCalendarDay(y, m, d); openDayModal(); } catch (e) {}
+    };
+    window.wxDismiss = function (k) { dismissed[k] = 1; try { localStorage.setItem('ctfWxDis', JSON.stringify(dismissed)); } catch (e) {} const e = $('wxAlert'); if (e) e.classList.remove('on'); };
+    let scanSeq = 0;
+    async function scan() {
+        const seq = ++scanSeq, host = $('upcomingShootBanner'); if (!host) return;
+        let box = $('wxAlert'); if (!box) { box = document.createElement('div'); box.id = 'wxAlert'; host.parentNode.insertBefore(box, host); }
+        const today = new Date(); today.setHours(0, 0, 0, 0); const hits = [];
+        for (let k = 0; k <= 7; k++) {
+            const dt = new Date(today.getFullYear(), today.getMonth(), today.getDate() + k), key = iso(dt);
+            const rs = (allValidData || []).filter(r => isRowHasDate(r, dt)); if (!rs.length) continue;
+            for (const r of rs) {
+                const c = cityForRow(r); if (!c) continue; const f = await forecast(c); if (seq !== scanSeq) return;
+                const s = summary(f, key, spanOf(r, dt)); if (s && s.lvl === 'bad') hits.push({ dt, key, r, s, k });
+            }
+        }
+        const show = hits.filter(h => !dismissed[h.key]);
+        if (!show.length) { box.classList.remove('on'); box.innerHTML = ''; return; }
+        const names = ['Hôm nay', 'Ngày mai'], dayName = h => h.k < 2 ? names[h.k] : ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'][h.dt.getDay()] + ' ' + pad(h.dt.getDate()) + '/' + pad(h.dt.getMonth() + 1);
+        const keys = [...new Set(show.map(h => h.key))];
+        box.innerHTML = `<div class="wxa-h"><b>Dự báo mưa cho lịch sắp tới</b><button type="button" aria-label="Ẩn" onclick="wxDismissAll('${keys.join(',')}')">✕</button></div>` +
+            show.slice(0, 3).map(h => { const sp = spanOf(h.r, h.dt); return `<button type="button" class="wxa-row" onclick="wxGo(${h.dt.getFullYear()},${h.dt.getMonth()},${h.dt.getDate()})"><span>${dayName(h)}${sp && isFinite(sp.s) ? ' · ' + hhmm(sp.s) : ''}</span><b>${esc(String(h.r['Khách hàng'] || findVal(h.r, 'khách') || 'Khách').trim())}</b><em>${icon(h.s.c, h.s.p)} mưa ${h.s.p}%</em></button>`; }).join('') +
+            (show.length > 3 ? `<div class="wxa-more">+${show.length - 3} lịch khác</div>` : '');
+        box.classList.add('on');
+    }
+    window.wxDismissAll = str => str.split(',').forEach(k => wxDismissOne(k));
+    function wxDismissOne(k) { dismissed[k] = 1; try { localStorage.setItem('ctfWxDis', JSON.stringify(dismissed)); } catch (e) {} const e = $('wxAlert'); if (e) e.classList.remove('on'); }
+    const _unused = k => { dismissed[k] = 1; try { localStorage.setItem('ctfWxDis', JSON.stringify(dismissed)); } catch (e) {} const e = $('wxAlert'); if (e) e.classList.remove('on'); };
+    let st = null; const later = () => { clearTimeout(st); st = setTimeout(() => { try { scan(); } catch (e) {} }, 600); };
+    const _r = window.renderUI;
+    window.renderUI = function () { const out = _r.apply(this, arguments); later(); return out; };
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) later(); });
+    setInterval(later, 30 * 60 * 1000);
+    window.addEventListener('online', later);
+    // dọn các ngày đã bỏ qua quá hạn
+    try { const t = iso(new Date()); Object.keys(dismissed).forEach(k => { if (k.split(',').every(x => x < t)) delete dismissed[k]; }); } catch (e) {}
+})();
+</script>
+<style id="wxOffCss">
+#offBar{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 8px);transform:translate(-50%,-160%);z-index:1900;border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:7px 14px;font:inherit;font-size:12px;font-weight:800;color:#fff;background:rgba(28,28,32,.94);box-shadow:0 8px 22px -8px rgba(0,0,0,.55);transition:transform .35s cubic-bezier(.2,.9,.3,1.1);max-width:92vw;white-space:nowrap;pointer-events:none}
+#offBar.on{transform:translate(-50%,0);pointer-events:auto}
+#offBar.off{background:#3a2f12;color:#ffd77a;border-color:rgba(255,200,80,.45)}
+#offBar.busy{background:#12303a;color:#8fdcff}
+#offBar.pin,#offBar.wait{background:#3a1d1d;color:#ffb3ab;border-color:rgba(255,120,110,.4)}
+#wxAlert{display:none;margin:10px 0 12px;padding:10px 12px;border-radius:20px;background:rgba(255,69,58,.10);border:1px solid rgba(255,69,58,.35);color:var(--text-main)}
+#wxAlert.on{display:block}
+.wxa-h{display:flex;align-items:center;justify-content:space-between;font-size:12.5px;margin-bottom:4px}
+.wxa-h button{border:0;background:transparent;color:var(--text-muted);font-size:14px;padding:2px 6px}
+.wxa-row{display:flex;align-items:center;gap:8px;width:100%;border:0;background:transparent;font:inherit;color:inherit;text-align:left;padding:7px 2px;border-top:1px solid rgba(255,69,58,.18)}
+.wxa-row span{font-size:12px;color:var(--text-muted);white-space:nowrap}
+.wxa-row b{flex:1;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wxa-row em{font-style:normal;font-size:12.5px;font-weight:800;color:#ff6a60;white-space:nowrap}
+.wxa-more{font-size:12px;color:var(--text-muted);padding-top:4px}
+.wx-box{margin:0 0 12px;padding:10px 12px;border-radius:18px;background:var(--widget-inner-bg);border:1px solid var(--divider-line)}
+.wx-box.bad{border-color:rgba(255,69,58,.45);background:rgba(255,69,58,.08)}
+.wx-h{font-size:12px;font-weight:800;color:var(--text-muted);letter-spacing:.03em;margin-bottom:6px}
+.wx-h em{font-style:normal;color:#ff6a60}
+.wx-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:5px 0}
+.wx-who{display:flex;flex-direction:column;min-width:0;flex:1 1 120px}
+.wx-who b{font-size:13.5px}.wx-who small{font-size:11.5px;color:var(--text-muted)}
+.wx-chip{font-size:12px;font-weight:700;border-radius:999px;padding:4px 10px;background:rgba(80,160,255,.14);color:var(--text-main);white-space:nowrap}
+.wx-chip.mid{background:rgba(255,190,60,.18)}.wx-chip.bad{background:rgba(255,69,58,.2)}
+.wx-tell{border:0;border-radius:999px;padding:5px 11px;font:inherit;font-size:12px;font-weight:800;background:var(--accent-gold);color:#241a00}
+.wx-mini{font-size:12px;font-weight:700;opacity:.9}.wx-mini.bad{color:#ff6a60}
+body.focus-mode #wxAlert{display:none!important}
+</style>
 </body>
 </html>
