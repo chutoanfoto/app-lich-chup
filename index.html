@@ -6806,5 +6806,109 @@ body.gs-open{overflow:hidden}
 .tp-row{padding:11px 13px;margin-bottom:7px}
 
 </style>
+<script>
+// ======== GỌN GIAO DIỆN: bỏ chế độ tập trung & danh sách dài, thêm menu "Thêm" ========
+(function () {
+    'use strict';
+    const $ = id => document.getElementById(id), pad = n => String(n).padStart(2, '0');
+    // 1) Chế độ tập trung: tắt hẳn
+    try { localStorage.setItem('ctfFocus', '0'); } catch (e) {}
+    document.body.classList.remove('focus-mode'); const fp = $('focusPill'); if (fp) fp.remove();
+    window.setFocus = function () {};
+    // 2) Chỉ còn xem theo lịch (bỏ chế độ danh sách dài)
+    const _tv = window.toggleViewMode;
+    window.toggleViewMode = function () { return _tv.call(this, 'calendar'); };
+    try { if (typeof currentViewMode !== 'undefined' && currentViewMode !== 'calendar') _tv.call(window, 'calendar'); } catch (e) {}
+    // các nút "cuộn tới thẻ" (từ báo cáo) giờ mở thẳng ngày của lịch đó
+    window.scrollToCard = function (rowIndex) {
+        try {
+            const r = rowByIndex(allValidData, rowIndex); if (!r) return;
+            const d = r._dateObj2 || r._dateObj; if (!d) return;
+            try { closeModal && 0; } catch (e) {}
+            document.querySelectorAll('.modal').forEach(m => { if (m.id !== 'modalDay') m.style.display = 'none'; });
+            try { removeModalOpenClass(); } catch (e) {}
+            window.tabGoDay(d.getFullYear(), d.getMonth(), d.getDate());
+        } catch (e) {}
+    };
+    // 3) Thẻ đảo động chỉ hiện khi sắp tới giờ chụp (trong 3 giờ) hoặc đang chụp
+    function islandSoon() {
+        try {
+            const now = new Date(), nm = now.getHours() * 60 + now.getMinutes(), t0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            const ok = allValidData.some(r => {
+                if (!isRowHasDate(r, t0)) return false;
+                const sp = window.parseSpan(timeOnDate(r, t0)); if (!sp || !isFinite(sp.s)) return false;
+                return sp.s - nm <= 180 && (isFinite(sp.e) ? sp.e : sp.s + 120) + 30 >= nm;
+            });
+            document.body.classList.toggle('isl-soon', ok);
+        } catch (e) { document.body.classList.remove('isl-soon'); }
+    }
+    const _r = window.renderUI; window.renderUI = function () { const o = _r.apply(this, arguments); islandSoon(); return o; };
+    setInterval(islandSoon, 60000); islandSoon();
+    // 4) Menu "Thêm"
+    const sheetHref = (document.querySelector('a.widget-btn[href]') || {}).href || '';
+    const bar = $('tabBar');
+    const more = document.createElement('button'); more.type = 'button'; more.className = 'tb'; more.id = 'tbMore';
+    more.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg><span>Thêm</span>';
+    more.onclick = () => openMore(); bar.appendChild(more);
+    const menu = document.createElement('div'); menu.id = 'moreMenu';
+    menu.innerHTML = '<div class="mm-bg" onclick="closeMore()"></div><div class="mm-sheet"><i class="mm-grip"></i><div id="mmList"></div></div>';
+    document.body.appendChild(menu);
+    const ic = d => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+    const I = {
+        look: ic('<circle cx="12" cy="12" r="9"/><path d="M12 3v18M12 3a9 9 0 010 18" fill="currentColor" stroke="none" opacity=".35"/>'),
+        price: ic('<path d="M20.6 13.4l-7.2 7.2a2 2 0 01-2.8 0L3 13V3h10l7.6 7.6a2 2 0 010 2.8z"/><circle cx="7.5" cy="7.5" r="1.2"/>'),
+        sheet: ic('<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M9 21V9"/>'),
+        sync: ic('<path d="M21 12a9 9 0 01-15.5 6.2M3 12A9 9 0 0118.5 5.8"/><path d="M21 4v5h-5M3 20v-5h5"/>'),
+        cal2: ic('<rect x="3" y="4" width="18" height="18" rx="4"/><path d="M16 2v4M8 2v4M3 10h18M8 15h8"/>'),
+        busy: ic('<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>')
+    };
+    window.openMore = function () {
+        const inCal = document.body.dataset.tab === 'cal', two = !!(typeof calOpts !== 'undefined' && calOpts.two);
+        let busyOK = false;
+        try { busyOK = inCal && !allValidData.some(r => isRowHasDate(r, calSelectedDate)); } catch (e) {}
+        const items = [
+            ['look', 'Giao diện & độ sáng', 'Màu sắc, kính, giảm chói', "openLookModal()"],
+            ['price', 'Bảng giá', 'Xem và sửa giá từng gói', "openPriceList()"]
+        ];
+        if (inCal) items.push(['cal2', two ? 'Ẩn tháng kế tiếp' : 'Hiện tháng kế tiếp', 'Xem 2 tháng cùng lúc trên lịch', "toggleCalOpt('two')"]);
+        if (busyOK) items.push(['busy', 'Đánh dấu ngày bận', 'Nghỉ, đi công tác… cho ngày đang chọn', "openBlockModal()"]);
+        if (sheetHref) items.push(['sheet', 'Mở Google Sheet', 'Bảng dữ liệu gốc', "window.open('" + sheetHref + "','_blank')"]);
+        items.push(['sync', 'Làm mới dữ liệu', 'Tải lại toàn bộ từ Google Sheet', "location.reload()"]);
+        $('mmList').innerHTML = items.map(x => `<button type="button" class="mm-it" onclick="closeMore();setTimeout(function(){${x[3]}},180)"><span class="mm-ic">${I[x[0]]}</span><span class="mm-t"><b>${x[1]}</b><small>${x[2]}</small></span></button>`).join('');
+        menu.classList.add('on'); document.body.classList.add('mm-open');
+        try { ctfHaptic([8]); } catch (e) {}
+    };
+    window.closeMore = function () { menu.classList.remove('on'); document.body.classList.remove('mm-open'); };
+})();
+</script>
+<style id="cleanCss">
+/* ---- bỏ: chế độ tập trung, danh sách dài, hàng nút trên, nút đầu trang, tháng kế tiếp, nút bận ---- */
+.focus-pill,#lookFocusSec{display:none!important}
+.ios-widget-container,#bookingList{display:none!important}
+.look-btn{display:none!important}
+.cal-handle{display:none!important}
+.cal-block-btn{display:none!important}
+.cal-second:not(.open){display:none}
+body:not(.isl-soon) #island{display:none!important}
+.tb-more,#tbMore{flex:.8}
+/* ---- menu Thêm ---- */
+#moreMenu{position:fixed;inset:0;z-index:3100;display:none}
+#moreMenu.on{display:block}
+.mm-bg{position:absolute;inset:0;background:rgba(0,0,0,.5);animation:fadeIn .2s ease}
+.mm-sheet{position:absolute;left:0;right:0;bottom:0;max-width:520px;margin:0 auto;padding:10px 14px calc(18px + env(safe-area-inset-bottom));border-radius:28px 28px 0 0;background:var(--tb-bg);box-shadow:0 -20px 50px -20px rgba(0,0,0,.6);animation:mmUp .28s cubic-bezier(.2,.9,.3,1)}
+@keyframes mmUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.mm-grip{display:block;width:40px;height:5px;border-radius:3px;background:var(--divider-line);margin:2px auto 12px}
+.mm-it{display:flex;align-items:center;gap:14px;width:100%;border:0;background:transparent;font:inherit;color:var(--text-main);text-align:left;padding:12px 8px;border-radius:16px}
+.mm-it:active{background:var(--divider-line)}
+.mm-ic{flex:none;width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:rgba(197,155,39,.14);color:var(--accent-gold)}
+.mm-t{display:flex;flex-direction:column}
+.mm-t b{font-size:15.5px}
+.mm-t small{font-size:12.5px;color:var(--text-muted)}
+body.mm-open #tabBar{display:none}
+/* ---- thẻ khách trong chi tiết ngày: gọn khi chưa mở ---- */
+#dayModalCards .card:not(:has(.card-expanded-content.show)) :is(.location-row,.action-links,.money-bar){display:none}
+#dayModalCards .card:not(:has(.card-expanded-content.show)) .card-summary::after{content:'Chi tiết ›';margin-left:auto;font-size:12px;font-weight:800;color:var(--accent-gold);white-space:nowrap}
+#dayModalCards .card:not(:has(.card-expanded-content.show)) .card-summary{display:flex;align-items:center;gap:8px}
+</style>
 </body>
 </html>
