@@ -6509,7 +6509,7 @@ body.focus-mode #wxAlert{display:none!important}
         money: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="14" rx="3"/><path d="M2 10h20M16 15h2"/></svg>',
         cus: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 4.8a3.5 3.5 0 010 6.4M18 14.8c2 .6 3.3 2.3 3.6 5.2"/></svg>'
     };
-    const TABS = [['today', 'Hôm nay'], ['cal', 'Lịch'], ['money', 'Tiền'], ['cus', 'Khách']];
+    const TABS = [['today', 'Hôm nay'], ['cal', 'Lịch'], ['money', 'Tiền']];
     const bar = document.createElement('nav'); bar.id = 'tabBar';
     bar.innerHTML = TABS.map(t => `<button type="button" class="tb" data-t="${t[0]}" onclick="setTab('${t[0]}')">${ICON[t[0]]}<span>${t[1]}</span><i class="tb-n" id="tbN_${t[0]}"></i></button>`).join('');
     document.body.appendChild(bar);
@@ -6517,7 +6517,7 @@ body.focus-mode #wxAlert{display:none!important}
     // ---------- các khung nội dung mới ----------
     const cont = document.querySelector('.container'), host = $('island');
     function pane(id) { const d = document.createElement('div'); d.id = id; d.className = 'tab-pane'; cont.insertBefore(d, $('bookingList')); return d; }
-    const pToday = pane('todayPane'), pMoney = pane('moneyPane'), pCus = pane('cusPane');
+    const pToday = pane('todayPane'), pMoney = pane('moneyPane');
     cont.insertBefore(pToday, host.nextSibling);   // Hôm nay: ngay sau thẻ đảo động
 
     let tab = 'today', scrolls = {};
@@ -6532,7 +6532,7 @@ body.focus-mode #wxAlert{display:none!important}
         if (!opt.quiet) tick();
         render();
         if (t === 'cal' && typeof currentViewMode !== 'undefined' && currentViewMode === 'calendar') { try { renderCalendarView(); } catch (e) {} }
-        if (t === 'money') { const s = $('inlineStatsSection'); if (s) s.classList.add('open'); }
+        if (t === 'money') { const s = $('inlineStatsSection'); if (s) s.classList.add('open'); try { syncReport(); } catch (e) {} }
         window.scrollTo(0, opt.noScroll ? window.scrollY : (scrolls[t] || 0));
         persist();
     };
@@ -6590,52 +6590,43 @@ body.focus-mode #wxAlert{display:none!important}
     }
     window.tabGoDay = gotoDay;
 
-    // ---------- Tiền ----------
+    // ---------- Tiền: mỗi tháng tính riêng ----------
+    let mm = (() => { const t = new Date(); return { y: t.getFullYear(), m: t.getMonth() }; })();
+    function monthDebts() {
+        return rowsAll().map(r => ({ r, ld: lastDate(r), mo: moneyOf(r) }))
+            .filter(x => x.ld && x.mo.conLai > 0 && x.ld.getFullYear() === mm.y && x.ld.getMonth() === mm.m).sort((a, b) => a.ld - b.ld);
+    }
+    function syncReport() {   // báo cáo tài chính bên dưới cũng chuyển theo đúng tháng đang xem
+        try {
+            const ys = $('filterYear'); if (ys && [...ys.options].some(o => o.value === String(mm.y))) ys.value = String(mm.y);
+            const ms = $('filterMonth'); if (ms) ms.value = String(mm.m);
+            updateStatsUI();
+        } catch (e) {}
+    }
+    window.moneyMonth = function (delta) {
+        mm.m += delta; if (mm.m > 11) { mm.m = 0; mm.y++; } if (mm.m < 0) { mm.m = 11; mm.y--; }
+        syncReport(); renderMoney(); tick();
+    };
     function renderMoney() {
-        const t0 = today0(), debts = todos().debts.concat([]);
-        const all = rowsAll().filter(r => moneyOf(r).conLai > 0 && lastDate(r) && lastDate(r) > t0).map(r => ({ r, days: Math.round((t0 - lastDate(r)) / 864e5), mo: moneyOf(r), fut: 1 }));
-        const total = debts.concat(all).reduce((s, x) => s + x.mo.conLai, 0);
+        const list = monthDebts(), total = list.reduce((s, x) => s + x.mo.conLai, 0), t0 = today0();
         const row = x => {
-            const ld = lastDate(x.r);
-            return `<div class="tp-row mn"><button type="button" class="mn-l" onclick="tpOpen('${x.r._rowIndex}','${pad(ld.getDate())}-${pad(ld.getMonth() + 1)}-${ld.getFullYear()}')"><span class="tp-time sm">${x.fut ? dd(ld) : x.days + '<small>ngày</small>'}</span><span class="tp-main"><b>${esc(nameOf(x.r))}</b><small>${esc(sub(x.r)) || '&nbsp;'}</small></span></button><span class="tp-end debt">${fmtMoney(x.mo.conLai)}</span><button type="button" class="mn-qr" onclick="openQR('${x.r._rowIndex}')">QR</button></div>`;
+            const od = x.ld < t0;
+            return `<div class="tp-row mn"><button type="button" class="mn-l" onclick="tpOpen('${x.r._rowIndex}','${pad(x.ld.getDate())}-${pad(x.ld.getMonth() + 1)}-${x.ld.getFullYear()}')"><span class="tp-time sm${od ? ' od' : ''}">${dd(x.ld)}</span><span class="tp-main"><b>${esc(nameOf(x.r))}</b><small>${esc(sub(x.r)) || '&nbsp;'}</small></span></button><span class="tp-end debt">${fmtMoney(x.mo.conLai)}</span><button type="button" class="mn-qr" onclick="openQR('${x.r._rowIndex}')">QR</button></div>`;
         };
-        pMoney.innerHTML = `<div class="tp-hello"><div><b>Công nợ</b><small>${debts.length + all.length} khách còn nợ</small></div><strong class="mn-total">${fmtMoney(total)}</strong></div>` +
-            (debts.length ? `<section class="tp-sec"><h4>Đã chụp, chưa thu đủ<em>${debts.length}</em></h4>${debts.map(row).join('')}</section>` : '') +
-            (all.length ? `<section class="tp-sec"><h4>Lịch sắp tới, còn nợ<em>${all.length}</em></h4>${all.map(row).join('')}</section>` : '') +
-            (!debts.length && !all.length ? '<div class="tp-empty">Không có khoản nợ nào. Tuyệt vời!</div>' : '') +
-            '';
-        const nb = $('tbN_money'); if (nb) { const c = debts.length + all.length; nb.textContent = c || ''; nb.classList.toggle('on', !!c); }
+        pMoney.innerHTML = `<div class="mn-nav"><button type="button" onclick="moneyMonth(-1)" aria-label="Tháng trước">‹</button><b>Tháng ${mm.m + 1}/${mm.y}</b><button type="button" onclick="moneyMonth(1)" aria-label="Tháng sau">›</button></div>` +
+            `<div class="mn-sum"><span>Còn nợ trong tháng</span><strong>${fmtMoney(total)}</strong><small>${list.length ? list.length + ' khách chưa thu đủ' : 'Đã thu đủ tất cả'}</small></div>` +
+            (list.length ? list.map(row).join('') : '<div class="tp-empty">Tháng này không còn khoản nợ nào.</div>');
+        badges();
     }
+    function nowDebtCount() { const t = new Date(); return rowsAll().filter(r => { const ld = lastDate(r); return ld && moneyOf(r).conLai > 0 && ld.getFullYear() === t.getFullYear() && ld.getMonth() === t.getMonth(); }).length; }
 
-    // ---------- Khách ----------
-    let cusQ = '';
-    function customers() {
-        const map = {};
-        rowsAll().forEach(r => {
-            const ph = (window.cleanPhoneOf ? cleanPhoneOf(getPhone(r)) : ''), nm = nameOf(r), key = ph || normalizeStr(nm).trim();
-            const e = map[key] || (map[key] = { name: nm, phone: ph, n: 0, total: 0, debt: 0, last: null });
-            const mo = moneyOf(r), ld = lastDate(r); e.n++; e.total += mo.tong; e.debt += mo.conLai;
-            if (ld && (!e.last || ld > e.last)) { e.last = ld; e.name = nm; }
-        });
-        return Object.values(map).sort((a, b) => (b.last || 0) - (a.last || 0));
-    }
-    function renderCus() {
-        const all = customers(), q = normalizeStr(cusQ).trim();
-        const list = q ? all.filter(c => normalizeStr(c.name + ' ' + c.phone).indexOf(q) >= 0) : all;
-        const vip = all.filter(c => c.n >= 2).length;
-        const input = $('cusQ'), hadFocus = input && document.activeElement === input;
-        pCus.innerHTML = `<div class="tp-hello"><div><b>Khách hàng</b><small>${all.length} khách · ${vip} khách quen</small></div></div><div class="cus-q"><input id="cusQ" type="search" placeholder="Lọc theo tên hoặc SĐT" value="${esc(cusQ)}" autocomplete="off"></div>` +
-            (list.length ? list.slice(0, 120).map((c, i) => `<button type="button" class="tp-row cus" onclick="gsOpen(window.__cus[${i}])"><span class="cus-av">${esc((c.name.trim().split(/\s+/).pop() || '?').charAt(0).toUpperCase())}</span><span class="tp-main"><b>${esc(c.name)}${c.n >= 2 ? ' <i class="cus-vip">Khách quen</i>' : ''}</b><small>${c.n} lần chụp · tổng ${short(c.total)}${c.last ? ' · gần nhất ' + dd(c.last) : ''}</small></span><span class="tp-end ${c.debt > 0 ? 'debt' : 'ok'}">${c.debt > 0 ? short(c.debt) : ''}</span></button>`).join('') : '<div class="tp-empty">Không thấy khách nào.</div>');
-        window.__cus = list.slice(0, 120).map(c => c.name);
-        const ni = $('cusQ'); if (ni) { ni.addEventListener('input', e => { cusQ = e.target.value; const pos = e.target.selectionStart; renderCus(); const x = $('cusQ'); if (x) { x.focus(); try { x.setSelectionRange(pos, pos); } catch (er) {} } }); if (hadFocus) ni.focus(); }
-    }
     function render() {
-        try { if (tab === 'today') renderToday(); else if (tab === 'money') renderMoney(); else if (tab === 'cus') renderCus(); } catch (e) { console.error(e); }
+        try { if (tab === 'today') renderToday(); else if (tab === 'money') renderMoney(); } catch (e) { console.error(e); }
         try { badges(); } catch (e) {}
     }
     function badges() {
         if (tab !== 'today') { const A = dayRows(today0()); const b = $('tbN_today'); if (b) { b.textContent = A.length || ''; b.classList.toggle('on', !!A.length); } }
-        if (tab !== 'money') { const t0 = today0(); const c = rowsAll().filter(r => moneyOf(r).conLai > 0).length; const nb = $('tbN_money'); if (nb) { nb.textContent = c || ''; nb.classList.toggle('on', !!c); } }
+        { const c = nowDebtCount(); const nb = $('tbN_money'); if (nb) { nb.textContent = c || ''; nb.classList.toggle('on', !!c); } }
     }
 
     // ---------- tìm kiếm toàn app ----------
@@ -6719,7 +6710,7 @@ body.focus-mode #wxAlert{display:none!important}
 /* ---- thanh tab ---- */
 :root{--tb-bg:#f7f7fa}
 
-#tabBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));width:min(calc(100% - 24px),440px);z-index:1500;display:flex;gap:2px;padding:6px;border-radius:26px;background:var(--tb-bg);border:1px solid var(--glass-border,rgba(0,0,0,.08));box-shadow:0 14px 34px -14px rgba(0,0,0,.5)}
+#tabBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));width:min(calc(100% - 32px),360px);z-index:1500;display:flex;gap:2px;padding:6px;border-radius:26px;background:var(--tb-bg);border:1px solid var(--glass-border,rgba(0,0,0,.08));box-shadow:0 14px 34px -14px rgba(0,0,0,.5)}
 .tb{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:transparent;color:var(--text-muted);font:inherit;font-size:10.5px;font-weight:700;padding:7px 0 6px;border-radius:20px;touch-action:manipulation;transition:background .2s,color .2s}
 .tb:active{transform:scale(.94)}
 .tb.on{color:var(--accent-gold);background:rgba(197,155,39,.16)}
@@ -6734,11 +6725,12 @@ body.focus-mode #tabBar,body.gs-open #tabBar{display:none}
 .tab-pane{display:none}
 #upcomingShootBanner{display:none!important}
 body[data-tab="today"] #island{display:block}
-body[data-tab="today"] #todayPane,body[data-tab="money"] #moneyPane,body[data-tab="cus"] #cusPane{display:block}
+body[data-tab="today"] #todayPane,body[data-tab="money"] #moneyPane{display:block}
 body:not([data-tab="today"]) #island,body:not([data-tab="today"]) #wxAlert{display:none!important}
 body:not([data-tab="cal"]) .ios-widget-container,body:not([data-tab="cal"]) #calendarViewContainer,body:not([data-tab="cal"]) #bookingList{display:none!important}
 body:not([data-tab="money"]) #inlineStatsSection{display:none!important}
-body[data-tab="money"] .fab-create-btn:not(.fab-dep){display:flex}
+body:not([data-tab="cal"]) .fab-dep{display:none!important}
+body[data-tab="money"] .fab-create-btn{display:none!important}
 /* ---- nội dung các tab ---- */
 .tp-hello{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin:16px 4px 10px}
 .tp-hello b{display:block;font-size:20px;font-weight:800;color:var(--text-main)}
@@ -6788,6 +6780,31 @@ body[data-tab="money"] .fab-create-btn:not(.fab-dep){display:flex}
 .gs-count{font-size:12px;font-weight:700;color:var(--text-muted);margin:2px 4px 8px}
 .gsr.past{opacity:.78}
 body.gs-open{overflow:hidden}
+/* ---- tối ưu: thanh nút phía trên thu gọn còn 1 hàng biểu tượng ---- */
+.ios-widget-container{padding:6px 8px!important;border-radius:22px!important;margin-bottom:12px!important}
+.widget-actions-row{gap:4px!important}
+.widget-btn{flex-direction:row!important;height:42px;padding:0!important;border-radius:14px!important;background:transparent!important;border-color:transparent!important;box-shadow:none!important}
+.widget-btn span{display:none!important}
+.widget-icon-circle{width:34px!important;height:34px!important}
+.widget-btn:active{background:var(--divider-line)!important}
+.ios-widget-container.qf-open .qf-btn{background:rgba(197,155,39,.16)!important}
+.ios-widget-container.qf-open #qfToggle{outline:0!important}
+/* ---- tối ưu: tab Tiền ---- */
+.mn-nav{display:flex;align-items:center;justify-content:space-between;margin:14px 0 10px}
+.mn-nav b{font-size:18px;font-weight:800;color:var(--text-main)}
+.mn-nav button{width:40px;height:40px;border-radius:14px;border:1px solid var(--divider-line);background:var(--widget-inner-bg);color:var(--text-main);font:inherit;font-size:22px;line-height:1}
+.mn-sum{display:flex;flex-direction:column;align-items:center;gap:2px;padding:16px;margin-bottom:14px;border-radius:22px;background:rgba(255,106,61,.09);border:1px solid rgba(255,106,61,.28)}
+.mn-sum span{font-size:12px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.04em}
+.mn-sum strong{font-size:28px;font-weight:800;color:#ff6a3d}
+.mn-sum small{font-size:12.5px;color:var(--text-muted)}
+.tp-time.od{color:#ff6a60}
+/* ---- tối ưu: thanh tab & đầu trang gọn hơn ---- */
+.tb{padding:6px 0 5px;font-size:10px}
+.tb svg{width:21px;height:21px}
+.sticky-search{padding-top:6px!important;padding-bottom:6px!important}
+.tp-hello{margin:12px 4px 8px}
+.tp-row{padding:11px 13px;margin-bottom:7px}
+
 </style>
 </body>
 </html>
