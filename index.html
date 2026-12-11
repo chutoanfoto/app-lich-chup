@@ -5138,18 +5138,6 @@ function isRowHasDate(row, targetDate) {
             pushChange(payload, list => list.length < beforeLen && list.some(r => sameName(r, name) && r._dateObj && r._dateObj2 &&
                 dateToISO(r._dateObj) === iso1 && dateToISO(r._dateObj2) === iso2), snap);
         }
-        // Ánh sáng phản chiếu trên viền kính đổi góc khi cuộn (như kính thật)
-        (function () {
-            let ticking = false;
-            window.addEventListener('scroll', () => {
-                if (ticking) return; ticking = true;
-                requestAnimationFrame(() => {
-                    const a = 125 + ((window.scrollY / 8) % 50);
-                    document.documentElement.style.setProperty('--rim-angle', a.toFixed(1) + 'deg');
-                    ticking = false;
-                });
-            }, { passive: true });
-        })();
         hydrateIcons();
         loadData();
     </script>
@@ -6023,6 +6011,86 @@ const _o = window.openLookModal;
 window.openLookModal = function () { inject(); _o && _o(); apply(); };
 const _r = window.resetLook; if (_r) window.resetLook = function () { dim = 0; try { localStorage.removeItem('ctfDim'); } catch (e) {} apply(); return _r.apply(this, arguments); };
 document.addEventListener('DOMContentLoaded', () => { inject(); apply(); }); apply();
+})();
+</script>
+
+<style id="perfCss">
+/* ===== HIỆU NĂNG: bỏ làm mờ nền (backdrop-filter) & hiệu ứng chạy vô hạn gây giật ===== */
+:root{--rim-angle:140deg}
+.glass-fx::before,.glass-fx::after,.ios-cal-box,.widget-btn,.filter-pill,.ios-cal-nav-btn,.ios-cal-today-btn,.sticky-search,.ios-widget-container,.cal-sum-item,.stat-card,.upcoming-banner,.toast-msg,.undo-bar,.focus-pill,.modal,.modal-content,.island,.peek,.peek-veil,.peek-veil.on,.fx-settle,.fx-settle.on,.req-card,.fab-create-btn,.qr-acts,.isl-lead{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.glass-fx::after{background:linear-gradient(140deg,rgba(255,255,255,1) 0%,rgba(255,255,255,.14) 26%,rgba(255,255,255,0) 52%,rgba(255,255,255,.16) 76%,rgba(255,255,255,.85) 100%)!important}
+.modal{background:rgba(0,0,0,.58)!important}
+.modal-content.glass-fx::before,.sticky-search.glass-fx::before{background-color:var(--card-solid-bg,#fff)!important}
+.peek-veil.on{background:rgba(10,12,20,.3)!important}
+.ios-cal-cell.has-ev::after,.ios-cal-cell.is-full::after{animation:none!important;display:none!important}
+.ios-cal-cell,.card,.stat-card{transition-property:transform,opacity,background-color,box-shadow!important}
+html{-webkit-tap-highlight-color:transparent}
+body,#bookingList{-webkit-overflow-scrolling:touch}
+</style>
+
+<script>
+// ======== NHỚ VỊ TRÍ THAO TÁC (thoát app vào lại vẫn ở đúng chỗ) + CHỐNG RENDER LẠI THỪA ========
+(function () {
+    'use strict';
+    const KEY = 'ctfSess', MAXAGE = 12 * 3600 * 1000, $ = id => document.getElementById(id);
+    let ready = false, restoring = false, lastSig = null; const sc = { list: 0, calendar: 0 };
+    const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } };
+    function snap() {
+        if (!ready || restoring) return;
+        try {
+            sc[currentViewMode] = window.scrollY;
+            const md = $('modalDay');
+            localStorage.setItem(KEY, JSON.stringify({
+                t: Date.now(), mode: currentViewMode, y: calViewYear, m: calViewMonth,
+                sel: [calSelectedDate.getFullYear(), calSelectedDate.getMonth(), calSelectedDate.getDate()],
+                q: currentQuickFilter, kw: $('liveSearch').value, fy: $('filterYear').value, fm: $('filterMonth').value,
+                sc: sc, day: !!(md && getComputedStyle(md).display !== 'none')
+            }));
+        } catch (e) {}
+    }
+    let tmr = null; const later = () => { clearTimeout(tmr); tmr = setTimeout(snap, 250); };
+    function restore() {
+        const s = load();
+        if (!s || !s.t || Date.now() - s.t > MAXAGE) { ready = true; return; }
+        restoring = true;
+        try {
+            if (s.sc) { sc.list = s.sc.list || 0; sc.calendar = s.sc.calendar || 0; }
+            if (typeof s.y === 'number') { calViewYear = s.y; calViewMonth = s.m; }
+            if (s.sel) calSelectedDate = new Date(s.sel[0], s.sel[1], s.sel[2]);
+            if (s.kw) $('liveSearch').value = s.kw;
+            if (s.fy && [...$('filterYear').options].some(o => o.value === s.fy)) $('filterYear').value = s.fy;
+            if (s.fm != null && s.fm !== '') $('filterMonth').value = s.fm;
+            try { updateStatsUI(); } catch (e) {}
+            if (s.q && s.q !== 'all') setQuickFilter(s.q); else if (s.kw) applyCombinedFilters();
+            const want = (s.q && s.q !== 'all') ? 'list' : (s.mode || currentViewMode);
+            if (want !== currentViewMode) toggleViewMode(want); else if (want === 'calendar') renderCalendarView();
+            const y = sc[currentViewMode] || 0;
+            const go = () => window.scrollTo(0, y);
+            go(); requestAnimationFrame(() => { go(); setTimeout(go, 120); });
+            if (s.day && currentViewMode === 'calendar') setTimeout(() => { try { if (rows().some(r => isRowHasDate(r, calSelectedDate))) openDayModal(); } catch (e) {} }, 200);
+        } catch (e) { console.error(e); }
+        setTimeout(() => { restoring = false; ready = true; snap(); }, 500);
+    }
+    const sigOf = d => { try { return JSON.stringify(d); } catch (e) { return null; } };
+    const _r = window.renderUI;
+    window.renderUI = function (data) {
+        const first = !ready && !restoring && lastSig === null;
+        const sig = (data && data !== allValidData) ? sigOf(data) : null;
+        // dữ liệu làm mới từ mạng y hệt dữ liệu đang hiển thị -> bỏ qua, không dựng lại (hết giật, giữ nguyên vị trí)
+        if (!first && sig && sig === lastSig) return;
+        const y = window.scrollY;
+        const out = _r.apply(this, arguments);
+        if (sig) lastSig = sig; else if (lastSig === null) lastSig = '';
+        if (first) { try { restore(); } catch (e) { ready = true; } }
+        else if (y > 0) { window.scrollTo(0, y); requestAnimationFrame(() => window.scrollTo(0, y)); }
+        return out;
+    };
+    window.addEventListener('scroll', later, { passive: true });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) { clearTimeout(tmr); snap(); } });
+    window.addEventListener('pagehide', () => { clearTimeout(tmr); snap(); });
+    ['click', 'input', 'change', 'touchend'].forEach(ev => document.addEventListener(ev, later, { passive: true, capture: true }));
+    // an toàn: nếu không có dữ liệu sau 6s vẫn bật lưu
+    setTimeout(() => { if (!ready) ready = true; }, 6000);
 })();
 </script>
 </body>
