@@ -5696,14 +5696,13 @@ async function drawCard() {
     const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
     const g = cv.getContext('2d'); g.fillStyle = '#d7cdcc'; g.fillRect(0, 0, W, H);
     if (mascot) g.drawImage(mascot, 0, MY);
-    const cx = 100, cw = 520, cy = 22, ch = 498;
+    const cx = 100, cw = 520, cy = 22, ch = 478;
     g.save(); g.shadowColor = 'rgba(40,20,0,.28)'; g.shadowBlur = 30; g.shadowOffsetY = 12; rrect(g, cx, cy, cw, ch, 36); g.fillStyle = '#f0b23c'; g.fill(); g.restore();
     rrect(g, cx + 7, cy + 7, cw - 14, ch - 14, 30); g.fillStyle = '#fff'; g.fill();
     g.textAlign = 'center'; g.fillStyle = '#6b6b75'; g.font = '600 17px sans-serif'; g.fillText((bank.name || 'ChuToan Foto').toUpperCase(), W / 2, cy + 40);
     g.fillStyle = '#14161d'; g.font = '800 25px sans-serif'; g.fillText(bank.acc.replace(/(\d{4})(?=\d)/g, '$1 '), W / 2, cy + 72);
     g.drawImage(qrImg, W / 2 - 170, cy + 86, 340, 340);
     g.fillStyle = '#14161d'; g.font = '800 30px sans-serif'; g.fillText(qrAmount() > 0 ? formatMoney(qrAmount()) : 'Chuyển khoản', W / 2, cy + 455);
-    g.fillStyle = '#6b6b75'; g.font = '600 17px sans-serif'; g.fillText(qrLabel(), W / 2, cy + 482);
     return cv;
 }
 window.qrRender = function () {
