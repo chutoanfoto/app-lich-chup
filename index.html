@@ -3522,7 +3522,7 @@ function isRowHasDate(row, targetDate) {
                 hydrateIcons(document.getElementById('dayModalCards'));
                 try { tlTravelFill(selEvents, calSelectedDate); } catch (e) {}
                 try { wxFill(selEvents, calSelectedDate); } catch (e) {}
-                document.querySelectorAll('#dayModalCards .card-expanded-content').forEach(el => el.classList.add('show'));
+                if (selEvents.length === 1) document.querySelectorAll('#dayModalCards .card-expanded-content').forEach(el => el.classList.add('show'));
             }
             try { updateIsland(); } catch (e) {}
         }
@@ -6300,8 +6300,9 @@ body,#bookingList{-webkit-overflow-scrolling:touch}
             }
             return `<div class="wx-row"><span class="wx-who"><b>${tm}${nm}</b><small>${esc(x.c[3])}${x.s.at != null && x.s.p >= 30 ? ' · cao nhất ~' + x.s.at + 'h' : ''}</small></span>${chip(x.s)}${tell}</div>`;
         }).join('');
-        const el = document.createElement('div'); el.className = 'wx-box' + (bad.length ? ' bad' : '');
-        el.innerHTML = `<div class="wx-h">Dự báo thời tiết${bad.length ? ' · <em>dễ mưa, cân nhắc báo khách</em>' : ''}</div>${lines}`;
+        const el = document.createElement('div'); el.className = 'wx-box' + (bad.length ? ' bad open' : '');
+        const f0 = items[0].s;
+        el.innerHTML = `<button type="button" class="wx-h" onclick="this.parentNode.classList.toggle('open')"><span>Thời tiết${bad.length ? ' · <em>dễ mưa</em>' : ''}</span><span class="wx-sum">${icon(f0.c, f0.p)} ${f0.t}°${f0.p >= 30 ? ' · mưa ' + f0.p + '%' : ''}</span><i class="fh-chev"></i></button><div class="wx-body">${lines}</div>`;
         const tl = host.querySelector('.tl'); if (tl) host.insertBefore(el, tl); else host.appendChild(el);
         const btn = document.querySelector('.day-reopen'); if (btn && !btn.querySelector('.wx-mini')) btn.insertAdjacentHTML('beforeend', ` <span class="wx-mini ${items[0].s.lvl}">${icon(items[0].s.c, items[0].s.p)} ${items[0].s.t}°${items[0].s.p >= 30 ? ' · mưa ' + items[0].s.p + '%' : ''}</span>`);
     };
@@ -6329,7 +6330,7 @@ body,#bookingList{-webkit-overflow-scrolling:touch}
         if (!show.length) { box.classList.remove('on'); box.innerHTML = ''; return; }
         const names = ['Hôm nay', 'Ngày mai'], dayName = h => h.k < 2 ? names[h.k] : ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'][h.dt.getDay()] + ' ' + pad(h.dt.getDate()) + '/' + pad(h.dt.getMonth() + 1);
         const keys = [...new Set(show.map(h => h.key))];
-        box.innerHTML = `<div class="wxa-h"><b>Dự báo mưa cho lịch sắp tới</b><button type="button" aria-label="Ẩn" onclick="wxDismissAll('${keys.join(',')}')">✕</button></div>` +
+        box.innerHTML = `<div class="wxa-h"><button type="button" class="wxa-t" onclick="this.closest('#wxAlert').classList.toggle('open')"><b>Dự báo mưa · ${show.length} lịch</b><i class="fh-chev"></i></button><button type="button" aria-label="Ẩn" onclick="wxDismissAll('${keys.join(',')}')">✕</button></div>` +
             show.slice(0, 3).map(h => { const sp = spanOf(h.r, h.dt); return `<button type="button" class="wxa-row" onclick="wxGo(${h.dt.getFullYear()},${h.dt.getMonth()},${h.dt.getDate()})"><span>${dayName(h)}${sp && isFinite(sp.s) ? ' · ' + hhmm(sp.s) : ''}</span><b>${esc(String(h.r['Khách hàng'] || findVal(h.r, 'khách') || 'Khách').trim())}</b><em>${icon(h.s.c, h.s.p)} mưa ${h.s.p}%</em></button>`; }).join('') +
             (show.length > 3 ? `<div class="wxa-more">+${show.length - 3} lịch khác</div>` : '');
         box.classList.add('on');
@@ -6374,6 +6375,113 @@ body,#bookingList{-webkit-overflow-scrolling:touch}
 .wx-tell{border:0;border-radius:999px;padding:5px 11px;font:inherit;font-size:12px;font-weight:800;background:var(--accent-gold);color:#241a00}
 .wx-mini{font-size:12px;font-weight:700;opacity:.9}.wx-mini.bad{color:#ff6a60}
 body.focus-mode #wxAlert{display:none!important}
+</style>
+
+<script>
+// ======== GỌN GIAO DIỆN: các phần phụ chỉ xổ xuống khi chạm ========
+(function () {
+    'use strict';
+    const $ = id => document.getElementById(id);
+    // 1) Nút "Lọc" mở thanh lọc nhanh
+    (function () {
+        const row = document.querySelector('.widget-actions-row'), box = document.querySelector('.ios-widget-container'); if (!row || !box) return;
+        const b = document.createElement('div'); b.className = 'widget-btn qf-btn'; b.id = 'qfToggle';
+        b.innerHTML = '<div class="widget-icon-circle"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.5 10 19 14 21 14 12.5 22 3"></polygon></svg></div><span>Lọc</span>';
+        b.onclick = () => box.classList.toggle('qf-open'); row.appendChild(b);
+        const sync = () => { if (typeof currentQuickFilter !== 'undefined' && currentQuickFilter !== 'all') box.classList.add('qf-open'); };
+        const _s = window.setQuickFilter; if (_s) window.setQuickFilter = function () { const o = _s.apply(this, arguments); sync(); return o; };
+    })();
+    // 2) Khung "Nhắc việc" gom thành 1 dòng
+    const banner = $('upcomingShootBanner');
+    function foldBanner() {
+        if (!banner || !banner.classList.contains('show') || banner.querySelector(':scope > .fold-h')) return;
+        let n = 0, parts = [], today = false, cur = null;
+        [...banner.children].forEach(ch => {
+            if (ch.classList.contains('upcoming-banner-header')) {
+                const t = (ch.textContent || '').trim(), m = t.match(/\((\d+)\)/); cur = { t, c: m ? +m[1] : 0, items: 0 }; parts.push(cur);
+            } else if (cur && ch.classList.contains('upcoming-item')) cur.items++;
+        });
+        parts.forEach(p => {
+            const c = p.c || p.items; n += c; const u = p.t.toUpperCase();
+            p.txt = /GIAO FILE/.test(u) && /CHƯA/.test(u) ? c + ' chưa giao file' : /NỢ/.test(u) ? c + ' còn nợ' : c + ' lịch sắp chụp';
+            if (/NHẮC|SẮP|HÔM NAY|NGÀY MAI/.test(u)) today = true;
+        });
+        if (!parts.length) { n = banner.querySelectorAll('.upcoming-item').length; }
+        const h = document.createElement('button'); h.type = 'button'; h.className = 'fold-h';
+        h.innerHTML = '<span class="fh-t"><b>Nhắc việc</b><small>' + (parts.map(p => p.txt).join(' · ') || 'Có việc cần xem') + '</small></span>' + (n ? '<span class="fh-n' + (today ? ' hot' : '') + '">' + n + '</span>' : '') + '<i class="fh-chev"></i>';
+        h.onclick = () => banner.classList.toggle('open');
+        banner.insertBefore(h, banner.firstChild); banner.classList.add('fold');
+    }
+    if (banner) { new MutationObserver(() => { try { foldBanner(); } catch (e) {} }).observe(banner, { childList: true }); foldBanner(); }
+    // 3) Số lịch trên tháng: chạm để hiện chip "lịch chụp / ngày trống"
+    (function () {
+        const bd = $('iosCalMonthCount'), box = $('iosCalTouchArea'); if (!bd || !box) return;
+        bd.classList.add('tap'); bd.addEventListener('click', e => { e.stopPropagation(); box.classList.toggle('sum-open'); });
+    })();
+    // 4) Cửa sổ chi tiết ngày: khung "Dòng thời gian" chạm mới xổ
+    const dm = $('dayModalCards');
+    function foldDay() {
+        dm.querySelectorAll('.tl:not([data-f])').forEach(tl => {
+            tl.setAttribute('data-f', '1'); const h = tl.querySelector('.tl-head'); if (!h) return;
+            h.insertAdjacentHTML('beforeend', '<i class="fh-chev"></i>'); h.onclick = () => tl.classList.toggle('open');
+        });
+    }
+    if (dm) new MutationObserver(() => { try { foldDay(); } catch (e) {} }).observe(dm, { childList: true, subtree: true });
+})();
+</script>
+<style id="foldCss">
+/* ---- chung ---- */
+.fh-chev{width:9px;height:9px;border-right:2.2px solid currentColor;border-bottom:2.2px solid currentColor;transform:rotate(45deg) translateY(-2px);opacity:.55;transition:transform .25s ease;flex:none;margin-left:6px}
+.open > .fold-h .fh-chev,.open > .wx-h .fh-chev,.tl.open .tl-head .fh-chev,#wxAlert.open .wxa-t .fh-chev{transform:rotate(-135deg) translateY(-2px)}
+/* ---- thanh công cụ gọn ---- */
+.ios-widget-container{padding:10px 10px!important}
+.widget-actions-row{gap:6px!important}
+.widget-btn{padding:8px 2px!important;gap:4px!important;border-radius:16px!important}
+.widget-btn span{font-size:10.5px!important}
+.widget-icon-circle{width:30px!important;height:30px!important}
+.ios-widget-container:not(.qf-open) #quickFilterBar{display:none!important}
+.ios-widget-container.qf-open #quickFilterBar{margin-top:10px}
+.ios-widget-container.qf-open #qfToggle{outline:2px solid var(--accent-gold);outline-offset:-2px}
+/* ---- khung Nhắc việc ---- */
+.upcoming-banner.fold{padding:0!important;margin-bottom:12px!important;overflow:hidden}
+.upcoming-banner.fold > *:not(.fold-h){display:none}
+.upcoming-banner.fold.open > *:not(.fold-h){display:block}
+.upcoming-banner.fold.open{padding-bottom:14px!important}
+.upcoming-banner.fold.open > .upcoming-item,.upcoming-banner.fold.open > .upcoming-banner-header{margin-left:14px;margin-right:14px}
+.upcoming-banner.fold.open > .upcoming-banner-header{display:flex}
+.fold-h{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;font:inherit;color:var(--text-main);text-align:left;padding:13px 16px}
+.fold-h .fh-t{flex:1;display:flex;flex-direction:column;min-width:0}
+.fold-h .fh-t b{font-size:14px;color:var(--accent-gold)}
+.fold-h .fh-t small{font-size:12px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fold-h .fh-n{min-width:24px;height:24px;border-radius:12px;background:var(--divider-line);display:inline-flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:800;padding:0 7px}
+.fold-h .fh-n.hot{background:var(--accent-gold);color:#241a00}
+/* ---- lịch tháng gọn ---- */
+.cal-hint{display:none!important}
+.ios-cal-box:not(.sum-open) #calSummary{display:none!important}
+.ios-cal-month-badge.tap{cursor:pointer}
+.ios-cal-month-badge.tap::after{content:'';display:inline-block;width:6px;height:6px;margin-left:6px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);opacity:.55}
+.ios-cal-box.sum-open .ios-cal-month-badge.tap::after{transform:rotate(-135deg)}
+.ios-cal-box.sum-open #calSummary{margin-top:2px}
+/* ---- ngày trống / bận riêng ---- */
+.cal-block-btn{border:0!important;background:transparent!important;text-decoration:underline;text-underline-offset:3px;padding:4px 0!important;font-size:12px!important;opacity:.8}
+#calSelectedDayCards > div[style*="dashed"]{padding:10px 14px!important;font-size:12.5px!important;border-radius:14px!important;margin-top:4px}
+/* ---- cảnh báo mưa gọn ---- */
+#wxAlert{padding:4px 12px!important;margin:8px 0!important}
+.wxa-h{margin:0!important}
+.wxa-t{display:flex;align-items:center;gap:4px;flex:1;border:0;background:transparent;font:inherit;color:inherit;padding:8px 0;text-align:left}
+.wxa-t b{font-size:12.5px}
+#wxAlert:not(.open) .wxa-row,#wxAlert:not(.open) .wxa-more{display:none}
+/* ---- chi tiết ngày ---- */
+.wx-box{padding:0!important}
+.wx-h{display:flex;align-items:center;gap:8px;width:100%;border:0;background:transparent;font:inherit;font-size:12px;font-weight:800;color:var(--text-muted);padding:11px 14px;margin:0!important;text-align:left}
+.wx-h > span:first-child{flex:1}
+.wx-sum{font-weight:700;color:var(--text-main)}
+.wx-box:not(.open) .wx-body{display:none}
+.wx-body{padding:0 14px 10px}
+.tl-head{cursor:pointer}
+.tl-head{display:flex;align-items:center}
+.tl-head small{margin-left:auto}
+.tl:not(.open) .tl-track,.tl:not(.open) .tl-axis{display:none}
 </style>
 </body>
 </html>
