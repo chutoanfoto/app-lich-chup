@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="theme-color" content="#060606" media="(prefers-color-scheme: dark)">
     <meta name="theme-color" content="#cdd4e6" media="(prefers-color-scheme: light)">
+    <meta name="ctf-build" content="20261212-1545">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Lịch Chụp Ảnh">
@@ -6945,6 +6946,33 @@ html body #island.open{width:min(calc(100vw - 20px),392px);border-radius:36px!im
 .sticky-search{top:calc(env(safe-area-inset-top,0px) + 4px + var(--sim-top,0px))!important}
 #offBar{top:calc(env(safe-area-inset-top,0px) + 8px + var(--sim-top,0px))!important}
 .status-cap{height:calc(env(safe-area-inset-top,0px) + 6px + var(--sim-top,0px))!important;z-index:1400!important}
+</style>
+<script>
+// ======== TỰ CẬP NHẬT: app trên màn hình chính tự tải bản mới khi có ========
+(function () {
+    'use strict';
+    const m = document.querySelector('meta[name="ctf-build"]'); if (!m || !/^https?:/.test(location.protocol)) return;
+    const id = m.content; let busy = false;
+    async function chk() {
+        if (busy || navigator.onLine === false) return; busy = true;
+        try {
+            const r = await fetch(location.href.split('#')[0].split('?')[0] + '?_=' + Date.now(), { cache: 'no-store' });
+            const t = await r.text(), x = t.match(/name="ctf-build" content="([^"]+)"/);
+            if (x && x[1] !== id) {
+                const idle = !document.body.classList.contains('modal-open') && !document.body.classList.contains('gs-open');
+                if (idle) { try { navigator.serviceWorker && navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(g => g.update())); } catch (e) {} location.reload(); return; }
+            }
+        } catch (e) {}
+        busy = false;
+    }
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(chk, 400); });
+    window.addEventListener('pageshow', () => setTimeout(chk, 600));
+    setTimeout(chk, 3000); setInterval(chk, 5 * 60 * 1000);
+})();
+</script>
+<style id="fixTopCss">
+#offBar:not(.on){visibility:hidden!important;opacity:0!important;border:0!important;padding:0!important;width:0;height:0}
+.status-cap{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 </style>
 </body>
 </html>
