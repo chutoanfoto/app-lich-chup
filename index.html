@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="theme-color" content="#060606" media="(prefers-color-scheme: dark)">
     <meta name="theme-color" content="#cdd4e6" media="(prefers-color-scheme: light)">
-    <meta name="ctf-build" content="20261213-0100">
+    <meta name="ctf-build" content="20261213-0130">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Lịch Chụp Ảnh">
@@ -7124,6 +7124,63 @@ html body.gs-open #island:not([hidden]),html body.modal-open #island:not([hidden
     return r;
   };
   try{ window.updateIsland(); }catch(e){}
+})();
+</script>
+<script>
+// ======== MESSENGER: link Facebook của khách -> mở thẳng đoạn chat Messenger ========
+(function () {
+    'use strict';
+    window.ctfMsgrUrl = function (raw) {
+        raw = String(raw || '').trim(); if (!raw) return '';
+        try {
+            let u = raw; if (!/^https?:\/\//i.test(u)) u = /facebook\.com|fb\.com|fb\.me|m\.me/i.test(u) ? 'https://' + u : 'https://facebook.com/' + u.replace(/^@/, '');
+            const x = new URL(u), h = x.hostname.replace(/^(www\.|m\.|mbasic\.|web\.)/, '');
+            if (h === 'm.me') return 'https://m.me' + x.pathname;
+            if (!/^(facebook\.com|fb\.com|fb\.me)$/.test(h)) return '';
+            const id = x.searchParams.get('id'); if (/^profile\.php$/.test(x.pathname.replace(/^\//, '')) && id) return 'https://m.me/' + id;
+            const seg = x.pathname.split('/').filter(Boolean);
+            if (!seg.length) return '';
+            if (seg[0] === 'people') { const n = seg.reverse().find(t => /^\d{5,}$/.test(t)); return n ? 'https://m.me/' + n : ''; }
+            if (['groups', 'pages', 'watch', 'photo', 'share', 'story.php', 'permalink.php'].includes(seg[0])) return '';
+            return 'https://m.me/' + seg[0];
+        } catch (e) { return ''; }
+    };
+    const ICON = '<svg width="20" height="20" viewBox="0 0 24 24"><defs><linearGradient id="msg-g" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#0099ff"/><stop offset=".6" stop-color="#a033ff"/><stop offset="1" stop-color="#ff5280"/></linearGradient></defs><path fill="url(#msg-g)" d="M12 2C6.4 2 2 6.2 2 11.5c0 2.9 1.3 5.5 3.4 7.2V22l3.1-1.7c1 .3 2.2.4 3.5.4 5.6 0 10-4.2 10-9.5S17.6 2 12 2z"/><path fill="#fff" d="M5.9 14.4l3.6-5.7 2.8 2.9 3.2-2.9-3.5 5.7-2.8-2.9z"/></svg>';
+    function skin() {
+        document.querySelectorAll('a[href]:not([data-msgr])').forEach(a => {
+            const h = a.getAttribute('href') || '';
+            if (!/^https?:\/\/([a-z0-9-]+\.)?(facebook\.com|fb\.com)\b/i.test(h)) return;
+            const m = ctfMsgrUrl(h); a.dataset.msgr = '1'; if (!m) return;
+            a.dataset.m = m; a.title = 'Nhắn Messenger';
+            if (a.classList.contains('social-icon') && a.querySelector('svg')) a.innerHTML = ICON;
+        });
+    }
+    let t = null; const later = () => { cancelAnimationFrame(t); t = requestAnimationFrame(skin); };
+    new MutationObserver(later).observe(document.body, { childList: true, subtree: true }); skin();
+    document.addEventListener('click', e => {
+        const a = e.target.closest && e.target.closest('a[data-m]'); if (!a) return;
+        e.preventDefault(); e.stopPropagation();
+        window.open(a.dataset.m, '_blank');
+    }, true);
+    // nút Messenger trong màn hình thu tiền QR: chép lời nhắn + mở chat
+    window.qrMsgr = function () {
+        const row = qrCtx && qrCtx.row; const m = row ? ctfMsgrUrl(findVal(row, 'facebook') || row['Link Facebook'] || '') : '';
+        try { navigator.clipboard.writeText(qrText()); } catch (e) {}
+        if (!m) { showToast('Khách chưa có link Facebook'); return; }
+        showToast('Đã chép lời nhắn, dán vào Messenger'); window.open(m, '_blank');
+    };
+    const _q = window.qrRender;
+    if (_q) window.qrRender = function () {
+        const r = _q.apply(this, arguments);
+        try {
+            const box = document.querySelector('.qr-acts'); if (!box) return r;
+            const row = qrCtx && qrCtx.row, m = row ? ctfMsgrUrl(findVal(row, 'facebook') || row['Link Facebook'] || '') : '';
+            let b = box.querySelector('.qr-msgr');
+            if (m && !b) { b = document.createElement('button'); b.type = 'button'; b.className = 'btn-chip qr-msgr'; b.textContent = 'Gửi Messenger'; b.onclick = qrMsgr; box.insertBefore(b, box.firstChild); }
+            else if (!m && b) b.remove();
+        } catch (e) {}
+        return r;
+    };
 })();
 </script>
 </body>
