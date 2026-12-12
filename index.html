@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="theme-color" content="#060606" media="(prefers-color-scheme: dark)">
     <meta name="theme-color" content="#cdd4e6" media="(prefers-color-scheme: light)">
-    <meta name="ctf-build" content="20261212-1545">
+    <meta name="ctf-build" content="20261212-2250">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Lịch Chụp Ảnh">
@@ -6922,7 +6922,7 @@ body.mm-open #tabBar{display:none}
     const probe = document.createElement('div'); probe.style.cssText = 'position:fixed;top:0;left:0;padding-top:env(safe-area-inset-top,0px);visibility:hidden;pointer-events:none';
     document.body.appendChild(probe);
     const inset = probe.getBoundingClientRect().height; probe.remove();
-    if (inset < 30) { document.documentElement.style.setProperty('--sim-top', '48px'); document.documentElement.style.setProperty('--isl-top', '8px'); }
+    if (inset < 30) { document.documentElement.style.setProperty('--sim-top', '48px'); document.documentElement.style.setProperty('--isl-top', '8px'); } else { document.documentElement.style.setProperty('--sim-top', '44px'); document.documentElement.style.setProperty('--isl-top', (inset + 6) + 'px'); }
     // chạm ra ngoài thì thu lại
     document.addEventListener('click', e => { if (isl.classList.contains('open') && !isl.contains(e.target)) { try { toggleIsland(); } catch (er) {} } }, true);
 })();
@@ -6945,7 +6945,7 @@ html body #island.open{width:min(calc(100vw - 20px),392px);border-radius:36px!im
 .container{padding-top:calc(env(safe-area-inset-top,0px) + 10px + var(--sim-top,0px))!important}
 .sticky-search{top:calc(env(safe-area-inset-top,0px) + 4px + var(--sim-top,0px))!important}
 #offBar{top:calc(env(safe-area-inset-top,0px) + 8px + var(--sim-top,0px))!important}
-.status-cap{height:calc(env(safe-area-inset-top,0px) + 6px + var(--sim-top,0px))!important;z-index:1400!important}
+.status-cap{height:calc(env(safe-area-inset-top,0px) + 6px)!important;z-index:1400!important}
 </style>
 <script>
 // ======== TỰ CẬP NHẬT: app trên màn hình chính tự tải bản mới khi có ========
