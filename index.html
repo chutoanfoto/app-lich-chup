@@ -1793,7 +1793,7 @@ body.peeking .ios-cal-cell:not(.peek-src), body.peeking .cal-summary, body.peeki
 #dimVeil { position: fixed; inset: 0; z-index: 2147483000; background: #000; opacity: 0; pointer-events: none; transition: opacity .25s ease; }
 </style>
 </head>
-<body data-tab="today">
+<body data-tab="cal">
     <div class="status-cap" aria-hidden="true"></div>
 
     <div id="appToast" class="toast-msg"></div>
@@ -6508,7 +6508,7 @@ body.focus-mode #wxAlert{display:none!important}
         money: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="14" rx="3"/><path d="M2 10h20M16 15h2"/></svg>',
         cus: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 4.8a3.5 3.5 0 010 6.4M18 14.8c2 .6 3.3 2.3 3.6 5.2"/></svg>'
     };
-    const TABS = [['today', 'Hôm nay'], ['cal', 'Lịch'], ['money', 'Tiền']];
+    const TABS = [['cal', 'Lịch'], ['money', 'Tiền']];
     const bar = document.createElement('nav'); bar.id = 'tabBar';
     bar.innerHTML = TABS.map(t => `<button type="button" class="tb" data-t="${t[0]}" onclick="setTab('${t[0]}')">${ICON[t[0]]}<span>${t[1]}</span><i class="tb-n" id="tbN_${t[0]}"></i></button>`).join('');
     document.body.appendChild(bar);
@@ -6519,7 +6519,7 @@ body.focus-mode #wxAlert{display:none!important}
     const pToday = pane('todayPane'), pMoney = pane('moneyPane');
     cont.insertBefore(pToday, host.nextSibling);   // Hôm nay: ngay sau thẻ đảo động
 
-    let tab = 'today', scrolls = {};
+    let tab = 'cal', scrolls = {};
     const SK = 'ctfTab';
     function persist() { try { localStorage.setItem(SK, JSON.stringify({ t: Date.now(), tab: tab, sc: scrolls })); } catch (e) {} }
     window.setTab = function (t, opt) {
@@ -6689,8 +6689,8 @@ body.focus-mode #wxAlert{display:none!important}
     setInterval(() => { if (!document.hidden && (tab === 'today')) render(); }, 60000);
 
     // khởi động: nhớ tab trong 12 giờ, nếu không thì mở "Hôm nay"
-    let start = 'today', sc0 = {};
-    try { const s = JSON.parse(localStorage.getItem(SK) || 'null'); if (s && Date.now() - s.t < 12 * 3600e3) { start = s.tab || 'today'; sc0 = s.sc || {}; } } catch (e) {}
+    let start = 'cal', sc0 = {};
+    try { const s = JSON.parse(localStorage.getItem(SK) || 'null'); if (s && Date.now() - s.t < 12 * 3600e3) { start = s.tab || 'cal'; sc0 = s.sc || {}; } } catch (e) {}
     scrolls = sc0; setTab(start, { quiet: true, noScroll: true });
     setTimeout(() => { if (start !== 'cal') window.scrollTo(0, sc0[start] || 0); }, 400);
     window.__tabCurrent = () => tab;
@@ -6908,6 +6908,43 @@ body.mm-open #tabBar{display:none}
 #dayModalCards .card:not(:has(.card-expanded-content.show)) :is(.location-row,.action-links,.money-bar){display:none}
 #dayModalCards .card:not(:has(.card-expanded-content.show)) .card-summary::after{content:'Chi tiết ›';margin-left:auto;font-size:12px;font-weight:800;color:var(--accent-gold);white-space:nowrap}
 #dayModalCards .card:not(:has(.card-expanded-content.show)) .card-summary{display:flex;align-items:center;gap:8px}
+</style>
+
+
+<script>
+// ======== DYNAMIC ISLAND Ở ĐẦU MÀN HÌNH (mô phỏng iPhone 18) ========
+(function () {
+    'use strict';
+    const isl = document.getElementById('island'); if (!isl) return;
+    document.body.appendChild(isl);                       // thả nổi trên cùng, không dính vào trang
+    // máy không có tai thỏ (trình duyệt, máy tính): chừa chỗ ở đầu trang cho viên thuốc
+    const probe = document.createElement('div'); probe.style.cssText = 'position:fixed;top:0;left:0;padding-top:env(safe-area-inset-top,0px);visibility:hidden;pointer-events:none';
+    document.body.appendChild(probe);
+    const inset = probe.getBoundingClientRect().height; probe.remove();
+    if (inset < 30) { document.documentElement.style.setProperty('--sim-top', '48px'); document.documentElement.style.setProperty('--isl-top', '8px'); }
+    // chạm ra ngoài thì thu lại
+    document.addEventListener('click', e => { if (isl.classList.contains('open') && !isl.contains(e.target)) { try { toggleIsland(); } catch (er) {} } }, true);
+})();
+</script>
+<style id="islTopCss">
+:root{--isl-top:max(8px,calc(env(safe-area-inset-top,0px) - 48px))}
+html body #island:not([hidden]){display:block!important;position:fixed!important;z-index:3300;top:var(--isl-top);left:50%;right:auto;width:206px;margin:0!important;padding:0!important;transform:translateX(-50%);border-radius:20px!important;background:#000!important;border:0!important;overflow:hidden;box-shadow:0 0 0 .5px rgba(255,255,255,.07),0 12px 30px -12px rgba(0,0,0,.65);transition:width .55s cubic-bezier(.25,1.15,.3,1),border-radius .45s ease,box-shadow .4s}
+html body #island[hidden]{display:none!important}
+html body #island.open{width:min(calc(100vw - 20px),392px);border-radius:36px!important;box-shadow:0 0 0 .5px rgba(255,255,255,.1),0 26px 60px -20px rgba(0,0,0,.8)}
+#island .isl-main{height:37px;min-height:37px!important;padding:0 5px 0 5px!important;gap:0!important;justify-content:space-between;align-items:center}
+#island:not(.open) .isl-txt{display:none}
+#island:not(.open) .isl-lead{width:27px!important;height:27px!important}
+#island:not(.open) .isl-lead svg{width:15px;height:15px}
+#island:not(.open) .isl-ring{width:28px!important;height:28px!important}
+#island:not(.open) .isl-ring i{font-size:8.5px!important}
+#island.open .isl-main{height:auto;padding:46px 16px 10px 14px!important;gap:12px!important;justify-content:flex-start}
+#island.open .isl-lead{width:40px!important;height:40px!important}
+#island.open .isl-ring{width:42px!important;height:42px!important}
+#island.open .isl-chev{display:none}
+.container{padding-top:calc(env(safe-area-inset-top,0px) + 10px + var(--sim-top,0px))!important}
+.sticky-search{top:calc(env(safe-area-inset-top,0px) + 4px + var(--sim-top,0px))!important}
+#offBar{top:calc(env(safe-area-inset-top,0px) + 8px + var(--sim-top,0px))!important}
+.status-cap{height:calc(env(safe-area-inset-top,0px) + 6px + var(--sim-top,0px))!important}
 </style>
 </body>
 </html>
