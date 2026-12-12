@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="theme-color" content="#060606" media="(prefers-color-scheme: dark)">
     <meta name="theme-color" content="#cdd4e6" media="(prefers-color-scheme: light)">
-    <meta name="ctf-build" content="20261212-2250">
+    <meta name="ctf-build" content="20261212-2310">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Lịch Chụp Ảnh">
@@ -3444,6 +3444,7 @@ function isRowHasDate(row, targetDate) {
                     isSameDate(cd, calSelectedDate) ? 'is-selected' : '',
                     (calOpts.free && !evs.length && !blocked && !past) ? 'is-free' : '',
                     evs.length ? 'has-ev' : '',
+                    (evs.length && evs.every(r => /ky\s*yeu/.test(String(findVal(r, 'nội dung') || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').toLowerCase()))) ? 'pk-ky' : '',
                     evs.length >= 2 ? 'is-full' : '',
                     blocked ? 'is-blocked' : '',
                     past ? 'is-past' : ''
@@ -6974,5 +6975,23 @@ html body #island.open{width:min(calc(100vw - 20px),392px);border-radius:36px!im
 #offBar:not(.on){visibility:hidden!important;opacity:0!important;border:0!important;padding:0!important;width:0;height:0}
 .status-cap{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 </style>
+<style id="pkCss">
+/* thanh tab: trong, mờ nhẹ */
+#tabBar{background:color-mix(in srgb,var(--tb-bg) 42%,transparent)!important;-webkit-backdrop-filter:blur(12px) saturate(160%);backdrop-filter:blur(12px) saturate(160%);border:1px solid rgba(255,255,255,.28)!important;box-shadow:0 10px 28px -14px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.35)!important}
+.tb.on{background:color-mix(in srgb,var(--accent-gold) 20%,transparent)!important}
+/* kỷ yếu: xanh rêu */
+html:root:root:root:root:root:root:root body .ios-cal-cell.has-ev.pk-ky:not(.is-full){background:linear-gradient(180deg,rgba(255,255,255,.35) 0%,rgba(255,255,255,0) 50%),linear-gradient(150deg,#86b080 0%,#4f7d4e 100%)!important;color:#fff!important;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.6),inset 0 -4px 6px rgba(20,50,25,.3),0 10px 16px -7px rgba(60,110,60,.7)!important}
+html:root:root:root:root:root:root:root body .ios-cal-cell.has-ev.pk-ky:not(.is-full)>span:first-child{color:#fff!important;text-shadow:0 1px 2px rgba(10,40,15,.5)!important}
+html:root:root:root:root:root:root:root body .ios-cal-cell.has-ev.pk-ky .ios-cal-dot.debt{background:#ffe08a!important}
+html:root:root:root:root:root:root:root body .ios-cal-cell.has-ev.pk-ky .ios-cal-dot.paid{background:#fff!important}
+html:root:root:root:root:root:root:root body .ios-cal-cell.is-selected.has-ev.pk-ky:not(.is-full){box-shadow:inset 0 1.5px 0 rgba(255,255,255,.6),0 0 0 2px #fff,0 0 0 4px #4f7d4e!important}
+html:root:root:root:root:root:root[data-dk="1"] body .ios-cal-cell.has-ev.pk-ky:not(.is-full){background:linear-gradient(160deg,#2f5d3c,#173a25)!important;color:#d9f0de!important;box-shadow:0 6px 12px -8px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,255,255,.14)!important}
+html:root:root:root:root:root:root[data-dk="1"] body .ios-cal-cell.has-ev.pk-ky:not(.is-full)>span:first-child{color:#e4f6e8!important;text-shadow:none!important}
+html:root:root:root:root:root:root[data-dk="1"] body .ios-cal-cell.is-selected.has-ev.pk-ky:not(.is-full){box-shadow:0 0 0 2px #0b0b0d,0 0 0 4px #4f9a63!important}
+</style>
+<script>
+(function(){function dk(){try{var m=getComputedStyle(document.body).color.match(/[\d.]+/g)||[0,0,0],l=(.299*m[0]+.587*m[1]+.114*m[2])/255;document.documentElement.setAttribute('data-dk',l>.55?'1':'0')}catch(e){}}
+dk();setInterval(dk,3000);document.addEventListener('visibilitychange',dk);document.addEventListener('click',function(){setTimeout(dk,350)},true);try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(){setTimeout(dk,100)})}catch(e){}})();
+</script>
 </body>
 </html>
