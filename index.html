@@ -6928,7 +6928,7 @@ body.mm-open #tabBar{display:none}
 </script>
 <style id="islTopCss">
 :root{--isl-top:max(8px,calc(env(safe-area-inset-top,0px) - 48px))}
-html body #island:not([hidden]){display:block!important;position:fixed!important;z-index:3300;top:var(--isl-top);left:50%;right:auto;width:206px;margin:0!important;padding:0!important;transform:translateX(-50%);border-radius:20px!important;background:#000!important;border:0!important;overflow:hidden;box-shadow:0 0 0 .5px rgba(255,255,255,.07),0 12px 30px -12px rgba(0,0,0,.65);transition:width .55s cubic-bezier(.25,1.15,.3,1),border-radius .45s ease,box-shadow .4s}
+html body #island:not([hidden]){display:block!important;position:fixed!important;z-index:2147482000!important;top:var(--isl-top);left:50%;right:auto;width:206px;margin:0!important;padding:0!important;transform:translateX(-50%);border-radius:20px!important;background:#000!important;border:0!important;overflow:hidden;box-shadow:0 0 0 .5px rgba(255,255,255,.07),0 12px 30px -12px rgba(0,0,0,.65);transition:width .55s cubic-bezier(.25,1.15,.3,1),border-radius .45s ease,box-shadow .4s}
 html body #island[hidden]{display:none!important}
 html body #island.open{width:min(calc(100vw - 20px),392px);border-radius:36px!important;box-shadow:0 0 0 .5px rgba(255,255,255,.1),0 26px 60px -20px rgba(0,0,0,.8)}
 #island .isl-main{height:37px;min-height:37px!important;padding:0 5px 0 5px!important;gap:0!important;justify-content:space-between;align-items:center}
@@ -6944,7 +6944,7 @@ html body #island.open{width:min(calc(100vw - 20px),392px);border-radius:36px!im
 .container{padding-top:calc(env(safe-area-inset-top,0px) + 10px + var(--sim-top,0px))!important}
 .sticky-search{top:calc(env(safe-area-inset-top,0px) + 4px + var(--sim-top,0px))!important}
 #offBar{top:calc(env(safe-area-inset-top,0px) + 8px + var(--sim-top,0px))!important}
-.status-cap{height:calc(env(safe-area-inset-top,0px) + 6px + var(--sim-top,0px))!important}
+.status-cap{height:calc(env(safe-area-inset-top,0px) + 6px + var(--sim-top,0px))!important;z-index:1400!important}
 </style>
 </body>
 </html>
