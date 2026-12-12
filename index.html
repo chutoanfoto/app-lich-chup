@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="theme-color" content="#060606" media="(prefers-color-scheme: dark)">
     <meta name="theme-color" content="#cdd4e6" media="(prefers-color-scheme: light)">
-    <meta name="ctf-build" content="20261212-2310">
+    <meta name="ctf-build" content="20261213-0010">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Lịch Chụp Ảnh">
@@ -6992,6 +6992,99 @@ html:root:root:root:root:root:root[data-dk="1"] body .ios-cal-cell.is-selected.h
 <script>
 (function(){function dk(){try{var m=getComputedStyle(document.body).color.match(/[\d.]+/g)||[0,0,0],l=(.299*m[0]+.587*m[1]+.114*m[2])/255;document.documentElement.setAttribute('data-dk',l>.55?'1':'0')}catch(e){}}
 dk();setInterval(dk,3000);document.addEventListener('visibilitychange',dk);document.addEventListener('click',function(){setTimeout(dk,350)},true);try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(){setTimeout(dk,100)})}catch(e){}})();
+</script>
+<script>
+// ======== FACE ID / TOUCH ID thay cho nhập PIN (WebAuthn, khóa sinh trắc của iPhone) ========
+(function () {
+    'use strict';
+    const BK = 'ctfBio', NK = 'ctfBioNo';
+    const ok = !!(window.PublicKeyCredential && navigator.credentials && window.isSecureContext);
+    if (!ok) return;
+    const b64 = u => btoa(String.fromCharCode.apply(null, new Uint8Array(u))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    const unb = t => { t = t.replace(/-/g, '+').replace(/_/g, '/'); while (t.length % 4) t += '='; return Uint8Array.from(atob(t), c => c.charCodeAt(0)); };
+    const get = () => { try { return JSON.parse(localStorage.getItem(BK) || 'null'); } catch (e) { return null; } };
+    const rnd = n => crypto.getRandomValues(new Uint8Array(n));
+    async function enable(pin) {
+        try {
+            const c = await navigator.credentials.create({ publicKey: {
+                challenge: rnd(32), rp: { name: 'ChuToan Foto' },
+                user: { id: rnd(16), name: 'chutoan', displayName: 'ChuToan Foto' },
+                pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+                authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'discouraged' },
+                timeout: 60000, attestation: 'none' } });
+            if (!c) return false;
+            localStorage.setItem(BK, JSON.stringify({ id: b64(c.rawId), pin: pin }));
+            localStorage.removeItem(NK);
+            try { showToast('Đã bật Face ID'); } catch (e) {}
+            return true;
+        } catch (e) { return false; }
+    }
+    async function auth() {
+        const b = get(); if (!b) return false;
+        try {
+            const a = await navigator.credentials.get({ publicKey: {
+                challenge: rnd(32), timeout: 60000, userVerification: 'required',
+                allowCredentials: [{ type: 'public-key', id: unb(b.id) }] } });
+            return !!a;
+        } catch (e) { return false; }
+    }
+    window.ctfBioOn = () => !!get();
+    window.ctfBioDisable = () => { try { localStorage.removeItem(BK); } catch (e) {} try { showToast('Đã tắt Face ID'); } catch (e) {} };
+    window.ctfBioToggle = async () => {
+        if (get()) { ctfBioDisable(); return; }
+        const p = (typeof getAuthPin === 'function') ? getAuthPin() : '';
+        if (!p) { try { showToast('Nhập PIN một lần rồi bật Face ID'); } catch (e) {} requireSecurity('flushq'); return; }
+        await enable(p);
+    };
+    // hỏi bật sau khi nhập PIN đúng lần đầu
+    const _v = window.verifyPin;
+    window.verifyPin = function () {
+        const before = (typeof getAuthPin === 'function') ? getAuthPin() : '';
+        const r = _v.apply(this, arguments);
+        try {
+            const p = getAuthPin();
+            if (p && p !== before || (p && !before)) {
+                if (!get() && !localStorage.getItem(NK)) {
+                    setTimeout(async () => {
+                        if (confirm('Bật Face ID để lần sau khỏi nhập mã PIN?')) { if (!(await enable(p))) { try { showToast('Chưa bật được Face ID trên máy này'); } catch (e) {} } }
+                        else { try { localStorage.setItem(NK, '1'); } catch (e) {} }
+                    }, 700);
+                }
+            }
+        } catch (e) {}
+        return r;
+    };
+    // dùng Face ID thay cho ô nhập PIN
+    const _q = window.requireSecurity;
+    window.requireSecurity = function () {
+        const r = _q.apply(this, arguments);
+        const m = document.getElementById('modalSecurity');
+        if (!get() || !m || m.style.display !== 'flex') return r;
+        m.style.visibility = 'hidden';
+        Promise.race([auth(), new Promise(r => setTimeout(() => r(false), 20000))]).then(good => {
+            const b = get();
+            if (good && b) {
+                m.style.visibility = '';
+                document.getElementById('securityPin').value = b.pin; verifyPin();
+                if (m.style.display === 'flex') { try { localStorage.removeItem(BK); } catch (e) {} document.getElementById('securityPin').value = ''; document.getElementById('securityError').innerText = 'PIN đã đổi, nhập lại PIN'; }
+            } else { m.style.visibility = ''; try { document.getElementById('securityPin').focus(); } catch (e) {} }
+        });
+        return r;
+    };
+    // mục trong menu "Thêm"
+    const _o = window.openMore;
+    if (_o) window.openMore = function () {
+        const r = _o.apply(this, arguments);
+        try {
+            const l = document.getElementById('mmList'), on = !!get();
+            const b = document.createElement('button'); b.type = 'button'; b.className = 'mm-it';
+            b.innerHTML = '<span class="mm-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8V6a2 2 0 012-2h2M16 4h2a2 2 0 012 2v2M20 16v2a2 2 0 01-2 2h-2M8 20H6a2 2 0 01-2-2v-2M9 10v1.5M15 10v1.5M12 10v3.5h-1M9 16c1.7 1.3 4.3 1.3 6 0"/></svg></span><span class="mm-t"><b>Face ID</b><small>' + (on ? 'Đang bật · chạm để tắt' : 'Mở khóa nhanh thay cho mã PIN') + '</small></span>';
+            b.onclick = () => { closeMore(); setTimeout(ctfBioToggle, 180); };
+            l.appendChild(b);
+        } catch (e) {}
+        return r;
+    };
+})();
 </script>
 </body>
 </html>
