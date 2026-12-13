@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="theme-color" content="#060606" media="(prefers-color-scheme: dark)">
     <meta name="theme-color" content="#cdd4e6" media="(prefers-color-scheme: light)">
-    <meta name="ctf-build" content="20261213-0940">
+    <meta name="ctf-build" content="20261214-0050">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Lịch Chụp Ảnh">
@@ -3498,9 +3498,11 @@ function isRowHasDate(row, targetDate) {
             g1.classList.remove('slide-l', 'slide-r');
             if (anim) { void g1.offsetWidth; g1.classList.add(anim); }
             let y2 = calViewYear, m2 = calViewMonth + 1; if (m2 > 11) { m2 = 0; y2++; }
-            const st2 = monthStats(y2, m2);
-            document.getElementById('calNextLabel').innerText = `THÁNG ${label(y2, m2)}  ·  ${st2.count} lịch · ${st2.free} ngày trống`;
-            document.getElementById('iosCalGrid2').innerHTML = buildMonthGridHTML(y2, m2);
+            if (calOpts.two) {
+                const st2 = monthStats(y2, m2);
+                document.getElementById('calNextLabel').innerText = `THÁNG ${label(y2, m2)}  ·  ${st2.count} lịch · ${st2.free} ngày trống`;
+                document.getElementById('iosCalGrid2').innerHTML = buildMonthGridHTML(y2, m2);
+            } else { const g2 = document.getElementById('iosCalGrid2'); if (g2.firstChild) g2.innerHTML = ''; }
             document.getElementById('calSecond').classList.toggle('open', !!calOpts.two);
             const nb = document.getElementById('calNextBar'); nb.classList.toggle('open', !!calOpts.two); nb.setAttribute('aria-expanded', calOpts.two ? 'true' : 'false');
 
@@ -6954,20 +6956,28 @@ html body #island.open{width:min(calc(100vw - 20px),392px);border-radius:36px!im
     'use strict';
     const m = document.querySelector('meta[name="ctf-build"]'); if (!m || !/^https?:/.test(location.protocol)) return;
     const id = m.content; let busy = false;
-    async function chk() {
-        if (busy || navigator.onLine === false) return; busy = true;
+    async function chk(force) {
+        if (busy || navigator.onLine === false) return false; busy = true;
         try {
             const r = await fetch(location.href.split('#')[0].split('?')[0] + '?_=' + Date.now(), { cache: 'no-store' });
             const t = await r.text(), x = t.match(/name="ctf-build" content="([^"]+)"/);
-            if (x && x[1] !== id) {
-                const idle = !document.body.classList.contains('modal-open') && !document.body.classList.contains('gs-open');
-                if (idle) { try { navigator.serviceWorker && navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(g => g.update())); } catch (e) {} location.reload(); return; }
+            if (x && x[1] > id) {   // chỉ tải lại khi bản trên mạng MỚI HƠN, mỗi bản đúng một lần, và khi bạn đã ngừng thao tác
+                let done = ''; try { done = sessionStorage.getItem('ctfReloaded') || ''; } catch (e) {}
+                const idle = !document.body.classList.contains('modal-open') && !document.body.classList.contains('gs-open') && (force === true || Date.now() - (window.__ctfLastTouch || 0) > 25000);
+                if (idle && done !== x[1]) {
+                    try { sessionStorage.setItem('ctfReloaded', x[1]); } catch (e) {}
+                    try { window.dispatchEvent(new Event('pagehide')); } catch (e) {}
+                    try { navigator.serviceWorker && navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(g => g.update())); } catch (e) {}
+                    location.reload(); return true;
+                }
             }
         } catch (e) {}
         busy = false;
     }
+    ['touchstart','pointerdown','scroll','keydown'].forEach(function (ev) { document.addEventListener(ev, function () { window.__ctfLastTouch = Date.now(); }, { passive: true, capture: true }); });
     document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(chk, 400); });
     window.addEventListener('pageshow', () => setTimeout(chk, 600));
+    window.ctfCheckUpdate = function () { return chk(true); };
     setTimeout(chk, 3000); setInterval(chk, 5 * 60 * 1000);
 })();
 </script>
@@ -7295,5 +7305,73 @@ html:root:root body .ios-cal-cell.other-month{height:58px!important}
 html:root:root body .ios-cal-day-title{display:inline-block!important;padding:8px 10px!important;border-radius:14px!important;background:var(--widget-inner-bg,rgba(128,128,140,.12))!important;border:1px solid var(--divider-line,rgba(128,128,140,.22))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.35);font-size:12px!important;letter-spacing:0!important;line-height:1.35!important;white-space:normal;max-width:100%}
 html:root:root body .ios-cal-day-title .dt-lu{font-size:11px;font-weight:700;opacity:.75;text-transform:none}
 </style>
+<style id="calPolishCss">
+/* chuyển tháng: chỉ mờ nhẹ, không trượt, không nảy từng ô */
+html:root:root body .ios-cal-grid.slide-l,html:root:root body .ios-cal-grid.slide-r{animation:calFade .14s ease-out!important}
+html:root:root body .ios-cal-grid.slide-l .ios-cal-cell,html:root:root body .ios-cal-grid.slide-r .ios-cal-cell{animation:none!important}
+@keyframes calFade{from{opacity:.35}to{opacity:1}}
+/* ô lịch: gọn hơn, tên khách thành nhãn */
+html:root:root body .ios-cal-cell.has-ev .lu{display:none!important}
+html:root:root body .ios-cal-cell>span:first-child{font-size:18px!important;font-weight:800!important}
+html:root:root body .ios-cal-cell.has-ev{padding-top:8px!important}
+html:root:root body .ios-cal-cell .ev-n{margin-top:5px!important;padding:2.5px 3px!important;border-radius:7px;background:rgba(255,255,255,.34);font-size:9.5px!important;letter-spacing:-.3px!important;max-width:calc(100% - 2px)}
+html:root:root body .ios-cal-cell.pk-ky .ev-n{background:rgba(255,255,255,.2)}
+html:root:root body .ios-cal-cell.is-full .ev-n{background:rgba(255,255,255,.3);color:#fff}
+html:root:root body .ios-cal-cell:not(.has-ev):not(.other-month):not(.is-today):not(.is-blocked){background:rgba(128,128,140,.07)}
+html:root:root body .ios-cal-cell.other-month{opacity:.5}
+</style>
+<style id="ptrCss">
+#ptr{position:fixed;left:50%;top:calc(var(--isl-top) + 56px);z-index:2147481000;width:44px;height:44px;margin-left:-22px;border-radius:50%;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;transform:translateY(-30px) scale(.6);background:var(--tb-bg,#fff);color:#b7791f;box-shadow:0 8px 22px -8px rgba(0,0,0,.45),0 0 0 .5px rgba(128,128,140,.3)}
+#ptr svg{width:22px;height:22px;transition:transform .15s}
+#ptr.ready{color:#fff;background:linear-gradient(155deg,#ffd66b,#f0a020)}
+#ptr.ready svg{transform:rotate(180deg)}
+#ptr.spin svg{animation:ptrSpin .8s linear infinite;transform:none}
+#ptr.snap{transition:opacity .25s,transform .25s}
+@keyframes ptrSpin{to{transform:rotate(360deg)}}
+</style>
+<script>
+(function(){
+  var el=document.createElement('div');el.id='ptr';
+  el.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v13M6 12l6 6 6-6"/></svg>';
+  document.body.appendChild(el);
+  var TH=230, y0=0, x0=0, on=false, dead=false, ready=false, busy=false;
+  function blocked(t){
+    var b=document.body.classList;
+    if(busy||b.contains('modal-open')||b.contains('gs-open')||b.contains('peeking')) return true;
+    if(t&&t.closest&&t.closest('.modal,.modal-overlay,.peek,#island,.sheet,#moreMenu,input,textarea,select')) return true;
+    return window.scrollY>1;
+  }
+  function draw(dy){
+    var p=Math.min(1,dy/TH), ty=-30+Math.min(dy*.32,92);
+    el.style.opacity=Math.min(1,p*1.6); el.style.transform='translateY('+ty+'px) scale('+(.6+.4*p)+') rotate('+(p*200)+'deg)';
+    var r=p>=1; if(r!==ready){ ready=r; el.classList.toggle('ready',r); try{ctfHaptic(r?[22]:[6])}catch(e){} }
+  }
+  function hide(){ el.classList.add('snap'); el.classList.remove('ready','spin'); el.style.opacity=0; el.style.transform='translateY(-30px) scale(.6)'; setTimeout(function(){el.classList.remove('snap')},300); ready=false; }
+  document.addEventListener('touchstart',function(e){ on=false; dead=blocked(e.target); if(dead||e.touches.length!==1) return; y0=e.touches[0].clientY; x0=e.touches[0].clientX; },{passive:true});
+  document.addEventListener('touchmove',function(e){
+    if(dead||busy) return; var t=e.touches[0], dy=t.clientY-y0, dx=t.clientX-x0;
+    if(!on){ if(dy>14&&dy>Math.abs(dx)*1.6&&window.scrollY<=1){ on=true; el.classList.remove('snap'); } else if(Math.abs(dx)>14||dy<-6){ dead=true; return; } else return; }
+    draw(Math.max(0,dy-14));
+  },{passive:true});
+  function end(){
+    if(!on){ return; } on=false;
+    if(!ready){ hide(); return; }
+    busy=true; el.classList.add('spin'); el.style.opacity=1; el.style.transform='translateY(52px) scale(1)'; try{ctfHaptic([16,50,22])}catch(e){}
+    var min=new Promise(function(r){setTimeout(r,900)}), job=(async function(){
+      try{
+        if(navigator.onLine===false) throw new Error('off');
+        if(window.ctfCheckUpdate){ var rl=await window.ctfCheckUpdate(); if(rl) return 'reload'; }
+        var d=await fetchSheetData(); try{localStorage.setItem('chutoanFotoCache',JSON.stringify(d))}catch(e){}
+        renderUI(d); try{updateIsland()}catch(e){} return 'ok';
+      }catch(e){ return 'err'; }
+    })();
+    Promise.all([job,min]).then(function(r){
+      busy=false; hide();
+      try{ showToast(r[0]==='ok'?'Đã cập nhật dữ liệu mới nhất':'Không làm mới được, kiểm tra mạng'); ctfHaptic(r[0]==='ok'?[14,60,20]:[30,50,30]); }catch(e){}
+    });
+  }
+  document.addEventListener('touchend',end,{passive:true}); document.addEventListener('touchcancel',function(){ if(on){on=false;hide();} },{passive:true});
+})();
+</script>
 </body>
 </html>
