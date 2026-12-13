@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="theme-color" content="#060606" media="(prefers-color-scheme: dark)">
     <meta name="theme-color" content="#cdd4e6" media="(prefers-color-scheme: light)">
-    <meta name="ctf-build" content="20261213-0900">
+    <meta name="ctf-build" content="20261213-0940">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Lịch Chụp Ảnh">
@@ -3505,7 +3505,7 @@ function isRowHasDate(row, targetDate) {
             const nb = document.getElementById('calNextBar'); nb.classList.toggle('open', !!calOpts.two); nb.setAttribute('aria-expanded', calOpts.two ? 'true' : 'false');
 
             const selEvents = allValidData.filter(r => isRowHasDate(r, calSelectedDate));
-            document.getElementById('iosCalSelectedTitle').innerText = `NGÀY ${formatDateDisplay(calSelectedDate)} · ${selEvents.length} LỊCH` + (window.luShort && window.luDayInfo(calSelectedDate) ? ` · Âm lịch ${luShort(calSelectedDate)}` : '');
+            document.getElementById('iosCalSelectedTitle').innerHTML = `NGÀY ${formatDateDisplay(calSelectedDate)} · ${selEvents.length} LỊCH` + (window.luShort && window.luDayInfo(calSelectedDate) ? `<br><span class="dt-lu">Âm lịch ${luShort(calSelectedDate)}</span>` : '');
 
             const selIso = dateToISO(calSelectedDate);
             const reason = blockedDays[selIso];
@@ -7127,13 +7127,21 @@ html body.gs-open #island:not([hidden]),html body.modal-open #island:not([hidden
 })();
 </script>
 <style id="uxCss">
-body.a11y-big .container{zoom:1.12}
+body.a11y-big{font-weight:500}
+html:root:root body.a11y-big .ios-cal-cell>span:first-child{font-size:18px!important;font-weight:800!important}
+html:root:root body.a11y-big .ios-cal-cell .ev-n{font-size:10.5px;font-weight:800}
+html:root:root body.a11y-big .ios-cal-cell .lu{font-size:10px!important;opacity:.85!important}
+body.a11y-big .ios-cal-day-title{font-size:13px!important}
+body.a11y-big #calStrip .cs-it span,body.a11y-big #calStrip .cs-lg{font-size:12px}
 body.a11y-big{--text-muted:#3b4057}
 @media (prefers-color-scheme:dark){body.a11y-big{--text-muted:#d3d6e2}}
 html[data-dk="1"] body.a11y-big{--text-muted:#d3d6e2}
 html[data-dk="0"] body.a11y-big{--text-muted:#3b4057}
 body.a11y-big .ios-cal-cell small,body.a11y-big .lu{opacity:1!important}
-body.a11y-big .tb{font-size:12px}
+body.a11y-big .tb{font-size:12.5px}
+html:root:root body.a11y-big .ios-cal-cell .ev-n{font-size:10px!important;letter-spacing:-.3px}
+body.a11y-big .tb svg{width:24px;height:24px}
+body.a11y-big #dayModalCards,body.a11y-big #bookingList,body.a11y-big #moneyPane{zoom:1.1}
 .isl-live{display:none;margin:2px 16px 12px;padding:14px 16px 16px;border-radius:24px;background:linear-gradient(160deg,rgba(255,69,58,.26),rgba(255,69,58,.07));border:1px solid rgba(255,107,97,.4)}
 #island.live.open .isl-live{display:block}
 .isl-live small{display:flex;align-items:center;gap:7px;font:800 11px/1 -apple-system,system-ui,sans-serif;letter-spacing:.9px;color:#ffaaa3}
@@ -7284,7 +7292,8 @@ html:root:root body .ios-cal-cell.other-month{height:58px!important}
 })();
 </script>
 <style id="titlePillCss">
-html:root:root body .ios-cal-day-title{display:inline-block!important;padding:8px 10px!important;border-radius:14px!important;background:var(--widget-inner-bg,rgba(128,128,140,.12))!important;border:1px solid var(--divider-line,rgba(128,128,140,.22))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.35);font-size:11px!important;letter-spacing:0!important;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+html:root:root body .ios-cal-day-title{display:inline-block!important;padding:8px 10px!important;border-radius:14px!important;background:var(--widget-inner-bg,rgba(128,128,140,.12))!important;border:1px solid var(--divider-line,rgba(128,128,140,.22))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.35);font-size:12px!important;letter-spacing:0!important;line-height:1.35!important;white-space:normal;max-width:100%}
+html:root:root body .ios-cal-day-title .dt-lu{font-size:11px;font-weight:700;opacity:.75;text-transform:none}
 </style>
 </body>
 </html>
