@@ -7,7 +7,7 @@
     <meta name="theme-color" content="#cdd4e6" media="(prefers-color-scheme: light)">
     <link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
     <script>try{window.__ef=fetch("https://script.google.com/macros/s/AKfycby9n6IbwFJIaACAmR1dQ5OgN9aSZW_9OwvlYYz5tUGgPPznrNhw_eiy97ilUIjbIosL6Q/exec").then(function(r){return r.json()}).catch(function(){return null})}catch(e){}</script>
-    <meta name="ctf-build" content="20261214-1230">
+    <meta name="ctf-build" content="20261214-1330">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Lịch Chụp Ảnh">
@@ -7496,6 +7496,68 @@ body.fab-hide .fab-create-btn{transform:translateY(120px) scale(.6)!important;op
     document.querySelectorAll('.tp-row').forEach(el=>{ if(el.querySelector('.av')) return; const b=el.querySelector('[onclick*="tpOpen"]')||el; const m=/tpOpen\('(\d+)'/.exec(b.getAttribute('onclick')||''); if(!m) return; const row=rowOf(m[1]); if(!row) return; const a=mkAv(row), t=(b.querySelector('.tp-time')||{}); (t.parentNode||b).insertBefore(a,t.nextSibling||null); paint(a); want(row); });
   }
   let t=null; new MutationObserver(()=>{ cancelAnimationFrame(t); t=requestAnimationFrame(deco); }).observe(document.body,{childList:true,subtree:true}); deco();
+})();
+</script>
+<style id="dmMetaCss">
+#dayModalCards .lu-line,#dayModalCards .wx-box,#dayModalCards .tl{display:none!important}
+#dayModalCards .dm-on{display:block!important}
+#dayModalCards .wx-h,#dayModalCards .tl-head{display:none!important}
+#dayModalCards .dm-on.wx-box .wx-body,#dayModalCards .dm-on.tl .tl-track,#dayModalCards .dm-on.tl .tl-axis{display:block!important}
+#dayModalCards .dm-on.lu-line{margin:0 0 10px;padding:9px 12px;border-radius:14px;background:var(--widget-inner-bg);border:1px solid var(--divider-line)}
+#dayModalCards .dm-meta{display:flex;gap:6px;margin:0 0 10px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#dayModalCards .dm-meta::-webkit-scrollbar{display:none}
+#dayModalCards .dm-chip{flex:none;display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 11px;border-radius:999px;border:1px solid var(--divider-line);background:var(--widget-inner-bg);color:var(--text-muted);font:inherit;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer;touch-action:manipulation;transition:transform .15s,background .2s}
+#dayModalCards .dm-chip:active{transform:scale(.94)}
+#dayModalCards .dm-chip b{color:var(--text-main);font-weight:800}
+#dayModalCards .dm-chip.on{background:var(--tag-gold-bg);border-color:var(--accent-gold);color:var(--accent-gold)}
+#dayModalCards .dm-chip.on b{color:inherit}
+#dayModalCards .dm-chip.bad{border-color:rgba(255,69,58,.5);color:#ff6a60}
+#dayModalCards .dm-chip.warn{border-color:rgba(255,159,10,.55)}
+#dayModalCards .dm-chip .gd{color:#34a853}#dayModalCards .dm-chip .bd{color:#e8714a}
+/* nút Link Maps / Drive nổi bật */
+html:root:root body .action-link-btn.link-add,html:root:root body .action-link-btn.maps:not(.link-add),html:root:root body .action-link-btn.drive:not(.link-add){border-style:solid!important;font-weight:800!important;letter-spacing:.2px}
+html:root:root body .action-link-btn.maps{background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0) 55%),linear-gradient(150deg,#4aa3ff,#2f6df0)!important;color:#fff!important;border-color:rgba(255,255,255,.35)!important;box-shadow:0 4px 12px rgba(47,109,240,.35),inset 0 1px 0 rgba(255,255,255,.4)!important}
+html:root:root body .action-link-btn.drive{background:linear-gradient(180deg,rgba(255,255,255,.3),rgba(255,255,255,0) 55%),linear-gradient(150deg,#ffd66b,#f0a020)!important;color:#4a2f00!important;border-color:rgba(255,255,255,.4)!important;box-shadow:0 4px 12px rgba(240,160,32,.35),inset 0 1px 0 rgba(255,255,255,.5)!important}
+html:root:root body .action-link-btn.link-add::before{content:"+";font-size:15px;line-height:1;font-weight:900;margin-right:1px}
+html:root:root body .action-link-btn.link-add{height:36px!important;padding:0 14px!important}
+html:root:root body .action-link-btn.maps:not(.link-add) svg,html:root:root body .action-link-btn.maps:not(.link-add) img{filter:brightness(0) invert(1)}
+</style>
+<script>
+(function () {
+    const dm = document.getElementById('dayModalCards'); if (!dm) return;
+    const txt = (el) => (el ? el.textContent.replace(/\s+/g, ' ').trim() : '');
+    let busy = false;
+    function build() {
+        if (busy) return; busy = true;
+        try {
+            const lu = dm.querySelector('.lu-line'), wx = dm.querySelector('.wx-box'), tl = dm.querySelector('.tl');
+            if (!lu && !wx && !tl) return;
+            let bar = dm.querySelector('.dm-meta');
+            const sig = [lu ? 1 : 0, wx ? 1 : 0, tl ? 1 : 0, txt(wx && wx.querySelector('.wx-sum')), txt(tl && tl.querySelector('.tl-free')), wx && wx.classList.contains('bad') ? 'b' : '', tl && tl.querySelector('.tl-warn') ? 'w' : ''].join('|');
+            if (bar && bar.dataset.sig === sig) return;
+            const openKey = bar ? bar.dataset.open || '' : '';
+            if (bar) bar.remove();
+            bar = document.createElement('div'); bar.className = 'dm-meta'; bar.dataset.sig = sig; bar.dataset.open = openKey;
+            const chips = [];
+            if (lu) {
+                const good = !!lu.querySelector('.lu-good'), m = txt(lu).match(/(\d+\/\d+)/);
+                chips.push({ k: 'lu', el: lu, h: `Âm <b>${m ? m[1] : ''}</b> · <span class="${good ? 'gd' : 'bd'}">${good ? 'Hoàng đạo' : 'Hắc đạo'}</span>` });
+            }
+            if (wx) chips.push({ k: 'wx', el: wx, cls: wx.classList.contains('bad') ? 'bad' : '', h: (wx.querySelector('.wx-sum') ? wx.querySelector('.wx-sum').innerHTML : 'Thời tiết') + (wx.classList.contains('bad') ? ' · dễ mưa' : '') });
+            if (tl) {
+                const fr = txt(tl.querySelector('.tl-free')).replace(/^Còn trống:\s*/i, ''), hasW = !!tl.querySelector('.tl-warn');
+                chips.push({ k: 'tl', el: tl, cls: hasW ? 'warn' : '', h: hasW ? 'Trùng giờ' : (fr ? 'Trống <b>' + fr + '</b>' : 'Dòng thời gian') });
+            }
+            const apply = () => { chips.forEach(c => { const on = bar.dataset.open === c.k; c.el.classList.toggle('dm-on', on); if (c.k !== 'lu') c.el.classList.toggle('open', on); c.btn.classList.toggle('on', on); }); };
+            chips.forEach(c => {
+                const b = document.createElement('button'); b.type = 'button'; b.className = 'dm-chip ' + (c.cls || ''); b.innerHTML = c.h; c.btn = b;
+                b.onclick = () => { bar.dataset.open = bar.dataset.open === c.k ? '' : c.k; try { window.ctfHaptic && ctfHaptic('light'); } catch (e) {} apply(); };
+                bar.appendChild(b);
+            });
+            dm.insertBefore(bar, dm.firstChild); apply();
+        } finally { setTimeout(() => { busy = false; }, 0); }
+    }
+    new MutationObserver(() => { try { build(); } catch (e) {} }).observe(dm, { childList: true, subtree: true, characterData: true });
 })();
 </script>
 </body>
