@@ -5,7 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="theme-color" content="#060606" media="(prefers-color-scheme: dark)">
     <meta name="theme-color" content="#cdd4e6" media="(prefers-color-scheme: light)">
-    <meta name="ctf-build" content="20261214-0050">
+    <link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+    <script>try{window.__ef=fetch("https://script.google.com/macros/s/AKfycby9n6IbwFJIaACAmR1dQ5OgN9aSZW_9OwvlYYz5tUGgPPznrNhw_eiy97ilUIjbIosL6Q/exec").then(function(r){return r.json()}).catch(function(){return null})}catch(e){}</script>
+    <meta name="ctf-build" content="20261214-1230">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Lịch Chụp Ảnh">
@@ -2671,6 +2673,7 @@ body.peeking .ios-cal-cell:not(.peek-src), body.peeking .cal-summary, body.peeki
             if (state !== 'busy') syncBadgeTimer = setTimeout(() => el.classList.remove('show'), state === 'error' ? 7000 : 2200);
         }
         async function fetchSheetData() {
+            if (window.__ef) { const p = window.__ef; window.__ef = null; try { const d0 = await p; if (Array.isArray(d0)) return d0; } catch (e) {} }
             const res = await fetch(API_URL);
             const data = await res.json();
             if (!Array.isArray(data)) throw new Error('Dữ liệu không hợp lệ');
@@ -3330,7 +3333,7 @@ function isRowHasDate(row, targetDate) {
 
             let expId = `${idPrefix}-${rowIndex}`;
             return `
-                <div class="card" data-search="${esc(searchString)}" data-upcoming="${isUpcomingAttr}" data-debt="${isDebtAttr}" data-nodrive="${isNoDriveAttr}" onclick="toggleSection('${expId}', this, true)">
+                <div class="card" data-ri="${rowIndex}" data-search="${esc(searchString)}" data-upcoming="${isUpcomingAttr}" data-debt="${isDebtAttr}" data-nodrive="${isNoDriveAttr}" onclick="toggleSection('${expId}', this, true)">
                     <div class="card-header">
                         <div>
                             <h2 class="client-name">${clientNameHTML}</h2>
@@ -7321,19 +7324,31 @@ html:root:root body .ios-cal-cell:not(.has-ev):not(.other-month):not(.is-today):
 html:root:root body .ios-cal-cell.other-month{opacity:.5}
 </style>
 <style id="ptrCss">
-#ptr{position:fixed;left:50%;top:calc(var(--isl-top) + 56px);z-index:2147481000;width:44px;height:44px;margin-left:-22px;border-radius:50%;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;transform:translateY(-30px) scale(.6);background:var(--tb-bg,#fff);color:#b7791f;box-shadow:0 8px 22px -8px rgba(0,0,0,.45),0 0 0 .5px rgba(128,128,140,.3)}
-#ptr svg{width:22px;height:22px;transition:transform .15s}
-#ptr.ready{color:#fff;background:linear-gradient(155deg,#ffd66b,#f0a020)}
-#ptr.ready svg{transform:rotate(180deg)}
-#ptr.spin svg{animation:ptrSpin .8s linear infinite;transform:none}
-#ptr.snap{transition:opacity .25s,transform .25s}
-@keyframes ptrSpin{to{transform:rotate(360deg)}}
+#ptr{position:fixed;left:50%;top:calc(var(--isl-top) + 58px);z-index:2147481000;width:42px;height:42px;margin-left:-21px;border-radius:50%;pointer-events:none;opacity:0;transform:scale(.5);
+ background:color-mix(in srgb,var(--tb-bg,#fff) 70%,transparent);-webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%);
+ box-shadow:0 10px 24px -10px rgba(0,0,0,.45),0 0 0 .5px rgba(255,255,255,.35) inset,0 0 0 .5px rgba(128,128,140,.25)}
+#ptr svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+#ptr .tr{fill:none;stroke:rgba(128,128,140,.22);stroke-width:2.6}
+#ptr .pg{fill:none;stroke:url(#ptrG);stroke-width:3;stroke-linecap:round;stroke-dasharray:100.5;stroke-dashoffset:100.5}
+#ptr i{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;color:#d98a12;transition:transform .25s cubic-bezier(.3,1.5,.5,1),opacity .2s}
+#ptr i svg{position:static;transform:none}
+#ptr.ready i{transform:scale(1.18)}
+#ptr.ready .pg{filter:drop-shadow(0 0 4px rgba(247,168,35,.7))}
+#ptr.spin svg.ring{animation:ptrSpin .9s linear infinite}
+#ptr.spin .pg{stroke-dashoffset:72!important}
+#ptr.spin i{opacity:0}
+#ptr.snap{transition:opacity .28s ease,transform .32s cubic-bezier(.3,1.2,.5,1)}
+@keyframes ptrSpin{to{transform:rotate(270deg)}}
+html{overscroll-behavior-y:none}
 </style>
 <script>
 (function(){
   var el=document.createElement('div');el.id='ptr';
-  el.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v13M6 12l6 6 6-6"/></svg>';
+  el.innerHTML='<svg class="ring" viewBox="0 0 40 40"><defs><linearGradient id="ptrG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd66b"/><stop offset="1" stop-color="#f0a020"/></linearGradient></defs><circle class="tr" cx="20" cy="20" r="16"/><circle class="pg" cx="20" cy="20" r="16" pathLength="100.5"/></svg><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></i>';
   document.body.appendChild(el);
+  var pg=el.querySelector('.pg'), arrow=el.querySelector('i'), ct=document.querySelector('.container');
+  function pos(sh){ var pt=ct?parseFloat(getComputedStyle(ct).paddingTop)||110:110; el.style.top=Math.round(pt+sh-58)+'px'; }
+  function shift(px,anim){ if(!ct) return; ct.style.transition=anim?'transform .38s cubic-bezier(.25,1.1,.4,1)':'none'; ct.style.transform=px?'translate3d(0,'+px+'px,0)':''; }
   var TH=230, y0=0, x0=0, on=false, dead=false, ready=false, busy=false;
   function blocked(t){
     var b=document.body.classList;
@@ -7342,11 +7357,13 @@ html:root:root body .ios-cal-cell.other-month{opacity:.5}
     return window.scrollY>1;
   }
   function draw(dy){
-    var p=Math.min(1,dy/TH), ty=-30+Math.min(dy*.32,92);
-    el.style.opacity=Math.min(1,p*1.6); el.style.transform='translateY('+ty+'px) scale('+(.6+.4*p)+') rotate('+(p*200)+'deg)';
+    var p=Math.min(1,dy/TH), e=1-Math.pow(1-p,2), sh=Math.min(dy*.34,78);
+    pos(sh); el.style.opacity=Math.min(1,p*2.2); el.style.transform='scale('+(.5+.5*e)+')';
+    pg.style.strokeDashoffset=(100.5*(1-p)).toFixed(1); shift(Math.min(dy*.34,78),false);
+    arrow.style.transform=(p>=1?'scale(1.18) rotate(180deg)':'scale(1) rotate(0deg)');
     var r=p>=1; if(r!==ready){ ready=r; el.classList.toggle('ready',r); try{ctfHaptic(r?[22]:[6])}catch(e){} }
   }
-  function hide(){ el.classList.add('snap'); el.classList.remove('ready','spin'); el.style.opacity=0; el.style.transform='translateY(-30px) scale(.6)'; setTimeout(function(){el.classList.remove('snap')},300); ready=false; }
+  function hide(){ el.classList.add('snap'); el.classList.remove('ready','spin'); el.style.opacity=0; el.style.transform='scale(.5)'; setTimeout(function(){el.classList.remove('snap'); pg.style.strokeDashoffset=100.5; arrow.style.transform='';},340); ready=false; shift(0,true); setTimeout(function(){ if(ct&&!ct.style.transform) ct.style.transition=''; },420); }
   document.addEventListener('touchstart',function(e){ on=false; dead=blocked(e.target); if(dead||e.touches.length!==1) return; y0=e.touches[0].clientY; x0=e.touches[0].clientX; },{passive:true});
   document.addEventListener('touchmove',function(e){
     if(dead||busy) return; var t=e.touches[0], dy=t.clientY-y0, dx=t.clientX-x0;
@@ -7356,8 +7373,8 @@ html:root:root body .ios-cal-cell.other-month{opacity:.5}
   function end(){
     if(!on){ return; } on=false;
     if(!ready){ hide(); return; }
-    busy=true; el.classList.add('spin'); el.style.opacity=1; el.style.transform='translateY(52px) scale(1)'; try{ctfHaptic([16,50,22])}catch(e){}
-    var min=new Promise(function(r){setTimeout(r,900)}), job=(async function(){
+    busy=true; el.classList.add('snap','spin'); el.style.opacity=1; pos(62); el.style.transform='scale(1)'; shift(62,true); try{ctfHaptic([16,50,22])}catch(e){}
+    var min=new Promise(function(r){setTimeout(r,1000)}), job=(async function(){
       try{
         if(navigator.onLine===false) throw new Error('off');
         if(window.ctfCheckUpdate){ var rl=await window.ctfCheckUpdate(); if(rl) return 'reload'; }
@@ -7371,6 +7388,114 @@ html:root:root body .ios-cal-cell.other-month{opacity:.5}
     });
   }
   document.addEventListener('touchend',end,{passive:true}); document.addEventListener('touchcancel',function(){ if(on){on=false;hide();} },{passive:true});
+})();
+</script>
+<style id="polish2Css">
+/* thông báo: viên thuốc đen trượt xuống từ đảo động */
+html:root:root body .toast-msg{top:calc(var(--isl-top) + 54px)!important;background:#000!important;color:#fff!important;border:0!important;padding:11px 20px!important;border-radius:22px!important;font-size:13px!important;font-weight:700!important;box-shadow:0 0 0 .5px rgba(255,255,255,.16),0 14px 30px -12px rgba(0,0,0,.6)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;max-width:calc(100vw - 32px);white-space:normal!important;transform:translateX(-50%) translateY(-14px) scale(.9)!important;z-index:2147481500!important}
+html:root:root body .toast-msg.show{transform:translateX(-50%) translateY(0) scale(1)!important}
+/* nút QR ở danh sách nợ: tròn, vàng */
+html:root:root body .mn-qr{align-self:center!important;border:0!important;border-radius:50%!important;width:40px;height:40px;margin:0 12px 0 4px;padding:0!important;background:linear-gradient(155deg,#ffd66b,#f0a020)!important;color:#3a2600!important;font-size:12.5px!important;box-shadow:0 6px 12px -6px rgba(240,160,32,.8),inset 0 1px 0 rgba(255,255,255,.6)}
+/* menu Thêm: lưới 2 cột */
+html:root:root body #mmList{display:grid!important;grid-template-columns:1fr 1fr;gap:10px;padding:4px 14px 22px}
+html:root:root body .mm-it{flex-direction:column!important;align-items:flex-start!important;gap:10px!important;padding:14px!important;border-radius:20px!important;background:var(--widget-inner-bg,rgba(128,128,140,.1))!important;border:1px solid var(--divider-line,rgba(128,128,140,.18))!important;min-height:112px}
+html:root:root body .mm-it:active{transform:scale(.97)}
+html:root:root body .mm-ic{width:40px!important;height:40px!important;border-radius:13px!important}
+html:root:root body .mm-t b{font-size:14.5px!important;line-height:1.2}
+html:root:root body .mm-t small{font-size:11.5px!important;line-height:1.3;margin-top:3px}
+</style>
+<style id="ux3Css">
+/* 5. số đều nét */
+body,input,button{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1,"cv11" 1}
+/* 2. ô hôm nay: vòng sáng thở */
+html:root:root body .ios-cal-cell.is-today::after{content:'';position:absolute;inset:-4px;border-radius:19px;border:2px solid rgba(76,140,255,.6);pointer-events:none;animation:todayHalo 2.6s cubic-bezier(.2,.6,.3,1) infinite}
+@keyframes todayHalo{0%{transform:scale(.96);opacity:.9}70%,100%{transform:scale(1.14);opacity:0}}
+@media (prefers-reduced-motion:reduce){html:root:root body .ios-cal-cell.is-today::after{animation:none;opacity:.6}}
+/* 3. ảnh đại diện khách */
+.av{flex:none;position:relative;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:linear-gradient(150deg,var(--c1,#ffd66b),var(--c2,#e8961a));color:#fff;font:800 14px/1 -apple-system,system-ui,sans-serif;text-shadow:0 1px 2px rgba(0,0,0,.25);background-size:cover;background-position:center;box-shadow:0 4px 10px -4px rgba(0,0,0,.4),inset 0 0 0 1.5px rgba(255,255,255,.55);vertical-align:middle}
+.av.has-img{color:transparent;text-shadow:none}
+.card .client-name-container{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.card .client-name-container .av{width:32px;height:32px;font-size:13px}
+.tp-row .av{width:34px;height:34px;margin:0 2px 0 -2px}
+/* 7. chuyển tab có hướng */
+.tab-in-r{animation:tabInR .34s cubic-bezier(.2,.8,.25,1) both}
+.tab-in-l{animation:tabInL .34s cubic-bezier(.2,.8,.25,1) both}
+@keyframes tabInR{from{opacity:0;transform:translate3d(34px,0,0)}to{opacity:1;transform:none}}
+@keyframes tabInL{from{opacity:0;transform:translate3d(-34px,0,0)}to{opacity:1;transform:none}}
+/* 10. khung xương khi tải */
+.sk-cell{height:58px;width:44px;margin:0 auto;border-radius:15px;background:linear-gradient(100deg,rgba(128,128,140,.08) 30%,rgba(128,128,140,.2) 50%,rgba(128,128,140,.08) 70%);background-size:300% 100%;animation:skm 1.2s linear infinite}
+@keyframes skm{from{background-position:100% 0}to{background-position:0 0}}
+/* 13. nút nổi tự ẩn khi cuộn xuống */
+.fab-create-btn{transition:transform .32s cubic-bezier(.3,1.2,.4,1),opacity .22s!important}
+body.fab-hide .fab-create-btn{transform:translateY(120px) scale(.6)!important;opacity:0!important;pointer-events:none!important}
+</style>
+<script>
+(function(){
+  'use strict';
+  const $=id=>document.getElementById(id);
+  const norm=t=>String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/gi,'d').toLowerCase();
+  // ===== 10. khung xương =====
+  try{ if(!localStorage.getItem('chutoanFotoCache')){ const g=$('iosCalGrid'); if(g&&!g.children.length) g.innerHTML=Array(35).fill('<div class="sk-cell"></div>').join(''); } }catch(e){}
+  // ===== 7. chuyển tab có hướng =====
+  const ORDER={cal:0,money:1};
+  const _st=window.setTab;
+  if(_st) window.setTab=function(t,opt){
+    const from=document.body.dataset.tab||'cal'; const r=_st.apply(this,arguments); const to=document.body.dataset.tab;
+    if(from!==to){
+      const cls=(ORDER[to]||0)>(ORDER[from]||0)?'tab-in-r':'tab-in-l';
+      document.querySelectorAll('.ios-widget-container,#calendarViewContainer,#bookingList,#inlineStatsSection,#moneyPane').forEach(e=>{ if(getComputedStyle(e).display==='none') return; e.classList.remove('tab-in-r','tab-in-l'); void e.offsetWidth; e.classList.add(cls); setTimeout(()=>e.classList.remove(cls),420); });
+    }
+    return r;
+  };
+  // ===== 13. nút nổi ẩn khi cuộn xuống, hiện khi cuộn lên =====
+  (function(){ let ly=window.scrollY,tk=false; window.addEventListener('scroll',()=>{ if(tk) return; tk=true; requestAnimationFrame(()=>{ const y=window.scrollY,d=y-ly; if(y<90||d<-7) document.body.classList.remove('fab-hide'); else if(d>9&&y>140) document.body.classList.add('fab-hide'); if(Math.abs(d)>4) ly=y; tk=false; }); },{passive:true}); })();
+  // ===== 14. nhớ vị trí cuộn khi mở/đóng cửa sổ =====
+  (function(){ let was=false,y0=0; new MutationObserver(()=>{ const b=document.body.classList, now=b.contains('modal-open')||b.contains('gs-open'); if(now&&!was){ y0=window.scrollY; } else if(!now&&was){ const go=()=>{ if(Math.abs(window.scrollY-y0)>2) window.scrollTo(0,y0); }; requestAnimationFrame(()=>{ go(); setTimeout(go,90); setTimeout(go,260); }); } was=now; }).observe(document.body,{attributes:true,attributeFilter:['class']}); })();
+  // ===== 3. ảnh đại diện (Instagram / Facebook / TikTok từ link đã nhập) =====
+  const CK='ctfAv',BK='ctfAvB',LIMIT=18,OKD=45*864e5,NOD=7*864e5;
+  let cache={}; try{cache=JSON.parse(localStorage.getItem(CK)||'{}')||{};}catch(e){}
+  const save=()=>{ const ks=Object.keys(cache); if(ks.length>140) ks.sort((a,b)=>cache[a][1]-cache[b][1]).slice(0,ks.length-140).forEach(k=>delete cache[k]); try{localStorage.setItem(CK,JSON.stringify(cache));}catch(e){} };
+  const today=()=>new Date().toISOString().slice(0,10);
+  function budget(){ try{ const b=JSON.parse(localStorage.getItem(BK)||'{}'); return b.d===today()?b.n:0; }catch(e){return 0;} }
+  function spend(){ try{ localStorage.setItem(BK,JSON.stringify({d:today(),n:budget()+1})); }catch(e){} }
+  function fbId(raw){ try{ let u=raw; if(!/^https?:\/\//i.test(u)) u=/facebook\.com|fb\.com/i.test(u)?'https://'+u:'https://facebook.com/'+u.replace(/^@/,''); const x=new URL(u),h=x.hostname.replace(/^(www\.|m\.|mbasic\.|web\.)/,''); if(!/^(facebook\.com|fb\.com)$/.test(h)) return ''; const id=x.searchParams.get('id'); if(/profile\.php$/.test(x.pathname)&&id) return id; const sg=x.pathname.split('/').filter(Boolean); if(!sg.length) return ''; if(sg[0]==='people'){ const n=sg.slice().reverse().find(t=>/^\d{5,}$/.test(t)); return n||''; } if(['groups','pages','watch','photo','share','story.php','permalink.php','profile.php'].includes(sg[0])) return ''; return sg[0]; }catch(e){return '';} }
+  function igId(raw){ try{ let u=raw; if(!/^https?:\/\//i.test(u)) u=/instagram\.com/i.test(u)?'https://'+u:'https://instagram.com/'+u.replace(/^@/,''); const x=new URL(u); if(!/instagram\.com$/.test(x.hostname.replace(/^www\./,''))) return ''; const sg=x.pathname.split('/').filter(Boolean); if(!sg.length||['p','reel','reels','explore','stories','accounts','tv'].includes(sg[0])) return ''; return sg[0]; }catch(e){return '';} }
+  function sources(row){ const o=[], ig=String(findVal(row,'instagram')||row['Link Instagram']||'').trim(), fb=String(findVal(row,'facebook')||row['Link Facebook']||'').trim(); if(ig){ const i=igId(ig); if(i) o.push(['instagram',i]); } if(fb){ const f=fbId(fb); if(f) o.push(['facebook',f]); } return o; }
+  function pal(row){ const k=norm(findVal(row,'nội dung')); if(/ky\s*yeu/.test(k)) return ['#8fc08a','#3f7a4a']; if(/cuoi|hoi/.test(k)) return ['#ffd66b','#e8961a']; if(/tot\s*nghiep/.test(k)) return ['#7cb8ff','#3d6fe0']; return ['#c3a0ff','#7a56e0']; }
+  const rowOf=ri=>(window.allValidData||allValidData||[]).find(r=>String(r._rowIndex)===String(ri));
+  function mkAv(row){ const nm=String(row['Khách hàng']||findVal(row,'khách')||'?').trim(), w=nm.split(/\s+/), c=pal(row), a=document.createElement('span'); a.className='av'; a.dataset.ri=row._rowIndex; a.style.setProperty('--c1',c[0]); a.style.setProperty('--c2',c[1]); a.textContent=(w[w.length-1]||'?').charAt(0).toUpperCase(); return a; }
+  function paint(a){ const row=rowOf(a.dataset.ri); if(!row) return; const s=sources(row); for(const [p,i] of s){ const e=cache[p+':'+i]; if(e&&e[0]){ a.style.backgroundImage='url("'+e[0]+'")'; a.classList.add('has-img'); return; } } }
+  const queue=[]; let running=false, cur=null;
+  function want(row){ const s=sources(row); if(!s.length) return; if(s.some(([p,i])=>{ const e=cache[p+':'+i]; return e&&e[0]; })) return; const todo=s.filter(([p,i])=>{ const e=cache[p+':'+i]; return !e||Date.now()-e[1]>(e[0]?OKD:NOD); }); if(!todo.length) return; if(cur===row._rowIndex||queue.some(q=>q.ri===row._rowIndex)) return; queue.push({ri:row._rowIndex,todo}); run(); }
+  async function shrink(b){ const bm=await createImageBitmap(b), c=document.createElement('canvas'); c.width=c.height=72; const x=c.getContext('2d'), m=Math.min(bm.width,bm.height); x.drawImage(bm,(bm.width-m)/2,(bm.height-m)/2,m,m,0,0,72,72); return c.toDataURL('image/jpeg',.82); }
+  async function fetchOne(p,i){
+    const url='https://unavatar.io/'+p+'/'+encodeURIComponent(i)+'?fallback=false';
+    try{
+      const r=await fetch(url,{mode:'cors'}); if(r.status===429) throw new Error('rate'); if(!r.ok) return '';
+      const b=await r.blob(); if(!/^image\//.test(b.type)) return ''; try{ return await shrink(b); }catch(e){ return URL.createObjectURL?await new Promise(res=>{ const fr=new FileReader(); fr.onload=()=>res(fr.result); fr.onerror=()=>res(''); fr.readAsDataURL(b); }):''; }
+    }catch(e){ if(String(e.message)==='rate') throw e; return ''; }
+  }
+  async function run(){
+    if(running) return; running=true;
+    while(queue.length){
+      if(navigator.onLine===false||budget()>=LIMIT) break;
+      const q=queue.shift(); cur=q.ri; let got=false;
+      for(const [p,i] of q.todo){
+        if(budget()>=LIMIT) break; spend(); let d='';
+        try{ d=await fetchOne(p,i); }catch(e){ queue.length=0; break; }
+        cache[p+':'+i]=[d,Date.now()]; save();
+        if(d){ got=true; document.querySelectorAll('.av[data-ri="'+q.ri+'"]').forEach(paint); break; }
+        await new Promise(r=>setTimeout(r,300));
+      }
+      cur=null; await new Promise(r=>setTimeout(r,350));
+    }
+    cur=null; running=false;
+  }
+  function deco(){
+    document.querySelectorAll('.card[data-ri] .client-name-container').forEach(c=>{ if(c.querySelector('.av')) return; const row=rowOf(c.closest('.card').dataset.ri); if(!row) return; const a=mkAv(row); c.insertBefore(a,c.firstChild); paint(a); want(row); });
+    document.querySelectorAll('.tp-row').forEach(el=>{ if(el.querySelector('.av')) return; const b=el.querySelector('[onclick*="tpOpen"]')||el; const m=/tpOpen\('(\d+)'/.exec(b.getAttribute('onclick')||''); if(!m) return; const row=rowOf(m[1]); if(!row) return; const a=mkAv(row), t=(b.querySelector('.tp-time')||{}); (t.parentNode||b).insertBefore(a,t.nextSibling||null); paint(a); want(row); });
+  }
+  let t=null; new MutationObserver(()=>{ cancelAnimationFrame(t); t=requestAnimationFrame(deco); }).observe(document.body,{childList:true,subtree:true}); deco();
 })();
 </script>
 </body>
