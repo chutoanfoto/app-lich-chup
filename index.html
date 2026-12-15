@@ -7,7 +7,7 @@
     <meta name="theme-color" content="#cdd4e6" media="(prefers-color-scheme: light)">
     <link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
     <script>try{window.__ef=fetch("https://script.google.com/macros/s/AKfycby9n6IbwFJIaACAmR1dQ5OgN9aSZW_9OwvlYYz5tUGgPPznrNhw_eiy97ilUIjbIosL6Q/exec").then(function(r){return r.json()}).catch(function(){return null})}catch(e){}</script>
-    <meta name="ctf-build" content="20261215-1200">
+    <meta name="ctf-build" content="20261215-1300">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Lịch Chụp Ảnh">
@@ -6893,8 +6893,6 @@ body.gs-open{overflow:hidden}
             ['look', 'Giao diện & độ sáng', 'Màu sắc, kính, giảm chói', "openLookModal()"],
             ['price', 'Bảng giá', 'Xem và sửa giá từng gói', "openPriceList()"]
         ];
-        if (inCal) items.push(['cal2', two ? 'Ẩn tháng kế tiếp' : 'Hiện tháng kế tiếp', 'Xem 2 tháng cùng lúc trên lịch', "toggleCalOpt('two')"]);
-        if (busyOK) items.push(['busy', 'Đánh dấu ngày bận', 'Nghỉ, đi công tác… cho ngày đang chọn', "openBlockModal()"]);
         if (sheetHref) items.push(['sheet', 'Mở Google Sheet', 'Bảng dữ liệu gốc', "window.open('" + sheetHref + "','_blank')"]);
         items.push(['sync', 'Làm mới dữ liệu', 'Tải lại toàn bộ từ Google Sheet', "location.reload()"]);
         $('mmList').innerHTML = items.map(x => `<button type="button" class="mm-it" onclick="closeMore();setTimeout(function(){${x[3]}},180)"><span class="mm-ic">${I[x[0]]}</span><span class="mm-t"><b>${x[1]}</b><small>${x[2]}</small></span></button>`).join('');
@@ -7256,9 +7254,10 @@ body.a11y-big #dayModalCards,body.a11y-big #bookingList,body.a11y-big #moneyPane
                     if (k === 'fs') { ls('ctfFs', v); ls('ctfBig', v === 'l' ? '1' : null); applyBig(); } else { ls('ctfSens', v); }
                     try { ctfHaptic([10]); } catch (e) {}
                 });
-                l.appendChild(box);
+                window.__mmSeg = box;
             }
             mk('<path d="M3 10v4M6 7v10M18 7v10M21 10v4"/><rect x="9" y="4" width="6" height="16" rx="2"/>', 'Rung phản hồi', hap ? 'Đang bật · chạm để tắt' : 'Đang tắt · chạm để bật', () => { ls('ctfHapOff', hap ? '1' : null); if (!hap) ctfHaptic([20]); showToast(hap ? 'Đã tắt rung' : 'Đã bật rung'); });
+            if (window.__mmSeg) l.appendChild(window.__mmSeg);
         } catch (e) {}
         return r;
     };
@@ -7982,5 +7981,58 @@ html:root:root:root body #iosCalSelectedTitle .dt-lu{display:inline!important;fo
     if (!mv()) { let n = 0; const iv = setInterval(() => { if (mv() || ++n > 60) clearInterval(iv); }, 150); }
 })();
 </script>
+
+<style id="f7Css">
+/* ===== ô lịch phẳng, nhỏ gọn (bỏ kiểu kính) ===== */
+html:root:root:root:root:root:root:root:root body .ios-cal-grid .ios-cal-cell{width:40px!important;height:46px!important;border-radius:12px!important;padding-top:6px!important;background-image:none!important;box-shadow:none!important;text-shadow:none!important;filter:none}
+html:root:root:root:root:root:root:root:root body .ios-cal-grid .ios-cal-cell.other-month{height:46px!important;background:none!important}
+html:root:root:root:root:root:root:root:root body .ios-cal-grid .ios-cal-cell::after{background:none!important;animation:none!important}
+html:root:root:root:root:root:root:root:root body .ios-cal-grid .ios-cal-cell.is-today::after{display:none!important}
+html:root:root:root:root:root:root:root:root body .ios-cal-grid .ios-cal-cell>span:first-child{font-size:16px!important;font-weight:700!important;color:inherit!important;text-shadow:none!important}
+html:root:root:root:root:root:root:root:root body .ios-cal-grid .ios-cal-cell:is(.has-ev,.is-full,.is-selected)>span:first-child{font-weight:800!important}
+html:root:root:root:root:root:root:root:root body .ios-cal-grid .ios-cal-cell .lu{font-size:8.5px!important;margin-top:3px!important}
+html:root:root:root:root:root:root:root:root body .ios-cal-grid .ios-cal-cell .ev-n{font-size:8.5px!important;margin-top:4px!important;padding:2px 3px!important;border-radius:6px!important;background:rgba(255,255,255,.38)!important;color:inherit!important}
+html:root:root:root:root:root:root:root:root body .ios-cal-grid .ios-cal-cell:not(.other-month):not(.is-blocked){background-color:rgba(128,132,150,.10)!important;color:var(--text-main)!important}
+html:root:root:root:root:root:root:root:root body .ios-cal-grid .ios-cal-cell.has-ev:not(.is-full):not(.pk-ky){background-color:#ffd36b!important;color:#4a2e00!important}
+html:root:root:root:root:root:root:root:root body .ios-cal-grid .ios-cal-cell.has-ev.pk-ky:not(.is-full){background-color:#86b080!important;color:#fff!important}
+html:root:root:root:root:root:root:root:root body .ios-cal-grid .ios-cal-cell.is-full{background-color:#f48b7f!important;color:#fff!important}
+html:root:root:root:root:root:root:root:root body .ios-cal-grid .ios-cal-cell.is-selected:not(.has-ev):not(.is-full){background-color:#3b82f6!important;color:#fff!important}
+html:root:root:root:root:root:root:root:root body .ios-cal-grid .ios-cal-cell.is-selected:is(.has-ev,.is-full){box-shadow:0 0 0 2px var(--card-solid-bg,#fff),0 0 0 4px #3b82f6!important}
+html:root:root:root:root:root:root:root:root body .ios-cal-grid .ios-cal-cell.is-today:not(.is-selected){box-shadow:inset 0 0 0 2px #f0a420!important}
+html:root:root:root:root:root:root:root:root body .ios-cal-grid .ios-cal-cell.all-done:not(.is-selected):not(.is-today){opacity:.6;filter:saturate(.6)}
+html:root:root:root:root:root:root:root:root body .ios-cal-grid .ios-cal-cell .dn{top:3px!important;right:3px!important;width:12px!important;height:12px!important;border:0!important;font-size:8px!important;line-height:12px!important;box-shadow:none!important}
+html:root:root:root:root:root:root:root:root[data-dk="1"] body .ios-cal-grid .ios-cal-cell:not(.other-month):not(.is-blocked){background-color:rgba(255,255,255,.07)!important;color:var(--text-main)!important}
+html:root:root:root:root:root:root:root:root[data-dk="1"] body .ios-cal-grid .ios-cal-cell.has-ev:not(.is-full):not(.pk-ky){background-color:#6e5413!important;color:#ffe9a8!important}
+html:root:root:root:root:root:root:root:root[data-dk="1"] body .ios-cal-grid .ios-cal-cell.has-ev.pk-ky:not(.is-full){background-color:#2f5d3c!important;color:#d9f0de!important}
+html:root:root:root:root:root:root:root:root[data-dk="1"] body .ios-cal-grid .ios-cal-cell.is-full{background-color:#8f3a33!important;color:#ffdad5!important}
+html:root:root:root:root:root:root:root:root[data-dk="1"] body .ios-cal-grid .ios-cal-cell.is-selected:not(.has-ev):not(.is-full){background-color:#3b82f6!important;color:#fff!important}
+html:root:root:root:root:root:root:root:root[data-dk="1"] body .ios-cal-grid .ios-cal-cell.is-selected:is(.has-ev,.is-full){box-shadow:0 0 0 2px #0b0b0d,0 0 0 4px #5b9bff!important}
+html:root:root:root:root:root:root:root:root[data-dk="1"] body .ios-cal-grid .ios-cal-cell.is-today:not(.is-selected){box-shadow:inset 0 0 0 2px #f0a420!important}
+html:root:root:root body .sk-cell{width:40px;height:46px;border-radius:12px}
+/* bỏ dải số liệu */
+html:root:root:root body #calStrip{display:none!important}
+/* nút tháng kế tiếp + đánh dấu ngày bận: ra ngoài lại */
+html:root:root:root body .cal-handle{display:flex!important}
+html:root:root:root body .cal-block-btn{display:block!important;width:100%;margin:6px 0 4px;padding:9px!important;border:1px dashed var(--divider-line)!important;border-radius:12px!important;background:transparent!important;text-decoration:none!important;font-size:12.5px!important;font-weight:700;opacity:1!important;color:var(--text-muted)}
+/* menu Thêm: nút nhỏ gọn */
+html:root:root:root body #mmList{grid-template-columns:repeat(3,1fr)!important;gap:8px!important;padding:4px 12px 16px!important}
+html:root:root:root body .mm-it{min-height:0!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;text-align:center!important;gap:7px!important;padding:12px 6px 10px!important;border-radius:16px!important}
+html:root:root:root body .mm-ic{width:36px!important;height:36px!important;border-radius:12px!important;flex:none}
+html:root:root:root body .mm-ic svg{width:19px;height:19px}
+html:root:root:root body .mm-t{min-width:0;align-items:center}
+html:root:root:root body .mm-t b{font-size:12px!important;line-height:1.2;font-weight:700}
+html:root:root:root body .mm-t small{display:none!important}
+html:root:root:root body .mm-seg{padding:10px;gap:8px;border-radius:16px;grid-column:1/-1!important}
+html:root:root:root body .mm-seg-r>b{font-size:12.5px}
+html:root:root:root body .mm-seg-c button{height:26px;min-width:48px;padding:0 10px;font-size:12px}
+/* chỉnh nhỏ các chi tiết khác */
+html:root:root:root body .fab-create-btn{width:48px!important;height:48px!important;border-radius:16px!important}
+html:root:root:root body .fab-create-btn svg{width:22px;height:22px}
+.dm-nav button{width:30px;height:30px;font-size:18px}
+#dayModalCards .dm-chip{height:28px;font-size:11.5px;padding:0 10px}
+.wk-row{padding:7px 4px}
+.wk-d b{font-size:20px}
+.wk-it{padding:7px 10px}
+</style>
 </body>
 </html>
