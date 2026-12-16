@@ -7,7 +7,7 @@
     <meta name="theme-color" content="#cdd4e6" media="(prefers-color-scheme: light)">
     <link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
     <script>try{window.__ef=fetch("https://script.google.com/macros/s/AKfycby9n6IbwFJIaACAmR1dQ5OgN9aSZW_9OwvlYYz5tUGgPPznrNhw_eiy97ilUIjbIosL6Q/exec").then(function(r){return r.json()}).catch(function(){return null})}catch(e){}</script>
-    <meta name="ctf-build" content="20261216-0400">
+    <meta name="ctf-build" content="20261216-2000">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Lịch Chụp Ảnh">
@@ -3549,7 +3549,7 @@ function isRowHasDate(row, targetDate) {
                 const t = e.touches[0]; sx = t.clientX; sy = t.clientY; fired = false; moved = false;
                 const c = cellOf(e.target);
                 clearTimeout(timer);
-                if (c && c.dataset.free === '1') {
+                if (false && c && c.dataset.free === '1') {
                     timer = setTimeout(() => {
                         fired = true;
                         if (navigator.vibrate) try { navigator.vibrate(15); } catch (er) {}
@@ -5962,7 +5962,7 @@ function openPeek(cell) {
     box.addEventListener('touchstart', e => {
         if (peekSticky) { closePeek(); swallow = true; setTimeout(() => { swallow = false; }, 450); return; }   // chạm ra ngoài: chỉ đóng
         peekOn = false;
-        const c = cellOf(e.target); if (!c || c.dataset.free === '1') return;
+        return; const c = cellOf(e.target); if (!c || c.dataset.free === '1') return;
         px = e.touches[0].clientX; py = e.touches[0].clientY;
         c.classList.add('pressing'); tick();
         peekT = setTimeout(() => { peekOn = openPeek(c); }, 340);
@@ -8124,7 +8124,7 @@ body.cal-week .cal-zm{display:none}
     const hap = () => { try { window.ctfHaptic && ctfHaptic([8]); } catch (e) {} };
     const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'cal-zm'; btn.setAttribute('aria-label', 'Thu phóng lịch');
     btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
-    const ctl = document.querySelector('.cal-ctl'); if (ctl) ctl.appendChild(btn);
+    /* nút 3 gạch đã bỏ: chỉ chụm hai ngón */
     function paint(v, anim) {
         z = v; if (!anim) box.classList.add('pz'); else box.classList.remove('pz');
         box.style.setProperty('--z', String(v));
@@ -8195,5 +8195,45 @@ body.cal-week .cal-zm{display:none}
     try { build(); } catch (e) {}
 })();
 </script>
+
+<style id="gl27Css">
+/* ===== Lịch kiểu iOS 27 liquid glass: chỉ số ngày, ngày có lịch = ô tròn kính, zoom -> thẻ ===== */
+html:root:root:root:root:root:root:root:root body .ios-cal-grid .ios-cal-cell:not(.zz):not(.zz):not(.zz):not(.zz):not(.zz){border:0!important;outline:0!important;width:calc(42px + (100% - 42px) * var(--z,0))!important;height:calc(42px + var(--z,0) * 70px)!important;border-radius:calc(21px - var(--z,0) * 14px)!important;padding-top:calc(6px - var(--z,0) * 2px)!important;background:none!important;background-color:transparent!important;box-shadow:none!important;position:relative;isolation:isolate;overflow:visible}
+html:root:root:root:root:root:root:root:root body .ios-cal-grid .ios-cal-cell:not(.zz):not(.zz):not(.zz):not(.zz):not(.zz).other-month{height:calc(42px + var(--z,0) * 70px)!important}
+html:root:root:root:root:root:root:root:root body .ios-cal-grid .ios-cal-cell:not(.zz):not(.zz):not(.zz):not(.zz):not(.zz) .ev-n{display:none!important}
+html:root:root:root:root:root:root:root:root body .ios-cal-grid .ios-cal-cell:not(.zz):not(.zz):not(.zz):not(.zz):not(.zz) .lu{font-size:8px!important;margin-top:1px!important}
+html:root:root:root body .sk-cell{width:42px;height:42px;border-radius:50%}
+html:root:root:root:root body .ios-cal-grid{grid-template-columns:repeat(7,minmax(0,1fr))!important;justify-items:center}
+html:root:root:root:root body .ios-cal-grid .ios-cal-cell{aspect-ratio:auto!important;min-width:0}
+/* lớp kính: ánh sáng phản chiếu, mờ dần khi zoom */
+html:root:root:root:root:root:root:root:root body .ios-cal-grid .ios-cal-cell:not(.zz):not(.zz):not(.zz):not(.zz):not(.zz)::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;opacity:0}
+html:root:root:root:root:root:root:root:root body .ios-cal-grid .ios-cal-cell:not(.zz):not(.zz):not(.zz):not(.zz):not(.zz):is(.has-ev,.is-full,.is-selected,.is-free):not(.other-month)::before{opacity:calc(1 - var(--z,0) * 1.7);background:radial-gradient(120% 90% at 28% 8%,rgba(255,255,255,.62),rgba(255,255,255,0) 56%),linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,0) 40%,rgba(0,0,0,.10));box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 0 0 .5px rgba(255,255,255,.55),inset 0 -5px 9px -5px rgba(0,0,0,.22)}
+/* ngày có lịch: màu theo gói, mờ dần khi zoom */
+html:root:root:root:root:root:root:root:root body .ios-cal-grid .ios-cal-cell:not(.zz):not(.zz):not(.zz):not(.zz):not(.zz).has-ev:not(.is-full):not(.pk-ky){background-color:color-mix(in srgb,rgba(255,196,60,.92) calc((1 - var(--z,0)) * 100%),transparent)!important;color:color-mix(in srgb,#4a2e00 calc((1 - var(--z,0)) * 100%),var(--text-main))!important;box-shadow:0 calc(6px*(1 - var(--z,0))) calc(12px*(1 - var(--z,0))) -6px rgba(214,150,20,calc(.7*(1 - var(--z,0))))!important}
+html:root:root:root:root:root:root:root:root body .ios-cal-grid .ios-cal-cell:not(.zz):not(.zz):not(.zz):not(.zz):not(.zz).has-ev.pk-ky:not(.is-full){background-color:color-mix(in srgb,rgba(98,158,96,.94) calc((1 - var(--z,0)) * 100%),transparent)!important;color:color-mix(in srgb,#fff calc((1 - var(--z,0)) * 100%),var(--text-main))!important;box-shadow:0 calc(6px*(1 - var(--z,0))) calc(12px*(1 - var(--z,0))) -6px rgba(60,120,60,calc(.7*(1 - var(--z,0))))!important}
+html:root:root:root:root:root:root:root:root body .ios-cal-grid .ios-cal-cell:not(.zz):not(.zz):not(.zz):not(.zz):not(.zz).is-full{background-color:color-mix(in srgb,rgba(242,104,92,.94) calc((1 - var(--z,0)) * 100%),transparent)!important;color:color-mix(in srgb,#fff calc((1 - var(--z,0)) * 100%),var(--text-main))!important;box-shadow:0 calc(6px*(1 - var(--z,0))) calc(12px*(1 - var(--z,0))) -6px rgba(220,70,55,calc(.7*(1 - var(--z,0))))!important}
+html:root:root:root:root:root:root:root:root[data-dk="1"] body .ios-cal-grid .ios-cal-cell:not(.zz):not(.zz):not(.zz):not(.zz):not(.zz).has-ev:not(.is-full):not(.pk-ky){background-color:color-mix(in srgb,rgba(196,146,30,.80) calc((1 - var(--z,0)) * 100%),transparent)!important;color:color-mix(in srgb,#ffe9a8 calc((1 - var(--z,0)) * 100%),var(--text-main))!important}
+html:root:root:root:root:root:root:root:root[data-dk="1"] body .ios-cal-grid .ios-cal-cell:not(.zz):not(.zz):not(.zz):not(.zz):not(.zz).has-ev.pk-ky:not(.is-full){background-color:color-mix(in srgb,rgba(64,140,86,.82) calc((1 - var(--z,0)) * 100%),transparent)!important;color:color-mix(in srgb,#e4f6e8 calc((1 - var(--z,0)) * 100%),var(--text-main))!important}
+html:root:root:root:root:root:root:root:root[data-dk="1"] body .ios-cal-grid .ios-cal-cell:not(.zz):not(.zz):not(.zz):not(.zz):not(.zz).is-full{background-color:color-mix(in srgb,rgba(206,74,64,.84) calc((1 - var(--z,0)) * 100%),transparent)!important;color:color-mix(in srgb,#ffdad5 calc((1 - var(--z,0)) * 100%),var(--text-main))!important}
+html:root:root:root:root:root:root:root:root[data-dk="1"] body .ios-cal-grid .ios-cal-cell:not(.zz):not(.zz):not(.zz):not(.zz):not(.zz):is(.has-ev,.is-full)::before{box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 0 0 .5px rgba(255,255,255,.22),inset 0 -5px 9px -5px rgba(0,0,0,.4)}
+html:root:root:root:root:root:root:root:root body .ios-cal-grid .ios-cal-cell:not(.zz):not(.zz):not(.zz):not(.zz):not(.zz):is(.has-ev,.is-full)>span:first-child{color:inherit!important;text-shadow:none!important}
+/* ngày trống (khi bật) */
+html:root:root:root:root:root:root:root:root body .ios-cal-grid .ios-cal-cell:not(.zz):not(.zz):not(.zz):not(.zz):not(.zz).is-free:not(.is-selected):not(.has-ev){background-color:color-mix(in srgb,rgba(60,205,150,.78) calc((1 - var(--z,0) * .55) * 100%),transparent)!important;color:#053b2a!important}
+html:root:root:root:root:root:root:root:root[data-dk="1"] body .ios-cal-grid .ios-cal-cell:not(.zz):not(.zz):not(.zz):not(.zz):not(.zz).is-free:not(.is-selected):not(.has-ev){background-color:color-mix(in srgb,rgba(40,190,130,.60) calc((1 - var(--z,0) * .55) * 100%),transparent)!important;color:#eafff6!important}
+/* ngày đang chọn */
+html:root:root:root:root:root:root:root:root body .ios-cal-grid .ios-cal-cell:not(.zz):not(.zz):not(.zz):not(.zz):not(.zz).is-selected:not(.has-ev):not(.is-full){background-color:color-mix(in srgb,rgba(59,130,246,.95) calc((1 - var(--z,0) * .8) * 100%),transparent)!important;color:#fff!important;box-shadow:0 calc(6px*(1 - var(--z,0))) calc(12px*(1 - var(--z,0))) -6px rgba(40,100,240,calc(.7*(1 - var(--z,0))))!important}
+html:root:root:root:root:root:root:root:root[data-dk="1"] body .ios-cal-grid .ios-cal-cell:not(.zz):not(.zz):not(.zz):not(.zz):not(.zz).is-selected:not(.has-ev):not(.is-full){background-color:color-mix(in srgb,rgba(59,130,246,.9) calc((1 - var(--z,0) * .8) * 100%),transparent)!important}
+html:root:root:root:root:root:root:root:root body .ios-cal-grid .ios-cal-cell:not(.zz):not(.zz):not(.zz):not(.zz):not(.zz).is-selected:is(.has-ev,.is-full){box-shadow:0 0 0 2px var(--card-solid-bg,#fff),0 0 0 4px #3b82f6!important}
+html:root:root:root:root:root:root:root:root[data-dk="1"] body .ios-cal-grid .ios-cal-cell:not(.zz):not(.zz):not(.zz):not(.zz):not(.zz).is-selected:is(.has-ev,.is-full){box-shadow:0 0 0 2px #0b0b0d,0 0 0 4px #5b9bff!important}
+/* hôm nay: giữ vòng cam */
+html:root:root:root:root:root:root:root:root body .ios-cal-grid .ios-cal-cell:not(.zz):not(.zz):not(.zz):not(.zz):not(.zz).is-today:not(.is-selected){box-shadow:inset 0 0 0 2px #f0a420!important}
+html:root:root:root:root:root:root:root:root[data-dk="1"] body .ios-cal-grid .ios-cal-cell:not(.zz):not(.zz):not(.zz):not(.zz):not(.zz).is-today:not(.is-selected){box-shadow:inset 0 0 0 2px #f0a420!important}
+html:root:root:root:root:root:root:root:root body .ios-cal-grid .ios-cal-cell:not(.zz):not(.zz):not(.zz):not(.zz):not(.zz).is-today.is-selected{outline:0}
+/* nút điều khiển & hộp lịch: kính */
+.cal-seg,.cal-free{background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.18))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.8),inset 0 0 0 .5px rgba(255,255,255,.5),0 6px 14px -10px rgba(30,40,80,.35)!important;border-color:rgba(255,255,255,.35)!important}
+.cal-free.on{background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,0) 50%),#46d39a!important}
+html:root:root[data-dk="1"] .cal-seg,html:root:root[data-dk="1"] .cal-free:not(.on){background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.05))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 0 0 .5px rgba(255,255,255,.12)!important;border-color:rgba(255,255,255,.1)!important}
+.cal-zm{display:none!important}
+</style>
 </body>
 </html>
