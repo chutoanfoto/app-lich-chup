@@ -7,7 +7,7 @@
     <meta name="theme-color" content="#cdd4e6" media="(prefers-color-scheme: light)">
     <link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
     <script>try{window.__ef=fetch("https://script.google.com/macros/s/AKfycby9n6IbwFJIaACAmR1dQ5OgN9aSZW_9OwvlYYz5tUGgPPznrNhw_eiy97ilUIjbIosL6Q/exec").then(function(r){return r.json()}).catch(function(){return null})}catch(e){}</script>
-    <meta name="ctf-build" content="20261219-1030">
+    <meta name="ctf-build" content="20261219-1100">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Lịch Chụp Ảnh">
@@ -3569,7 +3569,7 @@ function isRowHasDate(row, targetDate) {
             box.addEventListener('touchend', e => {
                 clearTimeout(timer);
                 const t = e.changedTouches[0]; const dx = t.clientX - sx, dy = t.clientY - sy;
-                if (!fired && Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.8) {
+                if (!fired && Math.abs(dx) > 75 && Math.abs(dx) > Math.abs(dy) * 2.2) {
                     e.preventDefault();
                     changeCalendarMonth(dx < 0 ? 1 : -1);
                     sx = sy = 0; moved = true;
@@ -8190,6 +8190,7 @@ html:root:root body .ios-cal-grid.slide-l,html:root:root body .ios-cal-grid.slid
     const EASE_OUT = 'cubic-bezier(.32,.72,0,1)';
     const grids = () => [$('iosCalGrid'), $('iosCalGrid2')].filter(g => g && g.firstChild);
     const hap = () => { try { window.ctfHaptic && ctfHaptic([6]); } catch (e) {} };
+    const FS = () => { try { return [.8, 1, 1.3][SN()] || 1; } catch (e) { return 1; } };
     const orig = window.changeCalendarMonth;
     let busy = false, inSwipe = false;
     const weekMode = () => document.body.classList.contains('cal-week');
@@ -8226,7 +8227,7 @@ html:root:root body .ios-cal-grid.slide-l,html:root:root body .ios-cal-grid.slid
         if (st === 'off' || st === 'v' || e.touches.length !== 1) { if (e.touches.length > 1) st = 'off'; return; }
         const t = e.touches[0], mx = t.clientX - x0, my = t.clientY - y0;
         if (st === 'idle') {
-            if (Math.abs(mx) > 9 && Math.abs(mx) > Math.abs(my) * 1.25) { st = 'drag'; setAll(g => { g.style.willChange = 'transform,opacity'; g.style.transition = 'none'; }); }
+            if (Math.abs(mx) > 12 * FS() && Math.abs(mx) > Math.abs(my) * 1.5) { st = 'drag'; setAll(g => { g.style.willChange = 'transform,opacity'; g.style.transition = 'none'; }); }
             else if (Math.abs(my) > 10) { st = 'v'; return; } else return;
         }
         const W = box.clientWidth || 340; dx = mx;
@@ -8238,7 +8239,7 @@ html:root:root body .ios-cal-grid.slide-l,html:root:root body .ios-cal-grid.slid
     const end = e => {
         if (st !== 'drag') { st = 'idle'; return; }
         st = 'idle'; e.stopImmediatePropagation();
-        const W = box.clientWidth || 340, go = Math.abs(dx) > W * .2 || (Math.abs(vx) > .4 && Math.abs(dx) > 22);
+        const W = box.clientWidth || 340, go = Math.abs(dx) > W * .27 * FS() || (Math.abs(vx) > .55 && Math.abs(dx) > 40 * FS());
         if (go) {
             const dir = dx < 0 ? 1 : -1, rest = Math.max(90, Math.min(160, 160 - Math.abs(vx) * 70));
             busy = true;
@@ -8369,5 +8370,42 @@ html:root:root[data-dk="1"] #modalForm .form-more{background:rgba(255,255,255,.0
 #modalForm .form-total{background:linear-gradient(180deg,rgba(255,255,255,.7),rgba(255,255,255,.4));border-radius:14px;box-shadow:inset 0 1px 0 #fff}
 html:root:root[data-dk="1"] #modalForm .form-total{background:rgba(255,255,255,.07);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
 </style>
+
+<script>
+/* v33: chỉ nhận "chạm" khi đúng là chạm: ít xê dịch, không cuộn, không lướt qua; loại click do vuốt/chạm nhẹ */
+(function () {
+    const AREA = '#iosCalTouchArea, #modalDay, #weekView, .cal-week-wrap';
+    let g = null, lastScroll = 0, lastClean = 0, lastEnd = 0;
+    const sc = () => (document.scrollingElement || document.documentElement).scrollTop;
+    const scrollers = [];
+    window.addEventListener('scroll', () => { lastScroll = Date.now(); }, { capture: true, passive: true });
+    document.addEventListener('touchstart', e => {
+        if (e.touches.length !== 1) { g = { bad: true }; return; }
+        const t = e.touches[0];
+        g = { x: t.clientX, y: t.clientY, t: e.timeStamp, s: sc(), tgt: e.target, mv: 0, bad: false, wasScrolling: Date.now() - lastScroll < 140 };
+    }, { capture: true, passive: true });
+    document.addEventListener('touchmove', e => {
+        if (!g || g.bad) return;
+        const t = e.touches[0]; g.mv = Math.max(g.mv, Math.hypot(t.clientX - g.x, t.clientY - g.y));
+    }, { capture: true, passive: true });
+    document.addEventListener('touchend', e => {
+        if (!g) return;
+        const dur = e.timeStamp - g.t, ds = Math.abs(sc() - g.s);
+        const ct = e.changedTouches[0]; let sameCell = true; g.mv = Math.max(g.mv, Math.hypot(ct.clientX - g.x, ct.clientY - g.y));
+        try {
+            const el = document.elementFromPoint(ct.clientX, ct.clientY), a = g.tgt && g.tgt.closest && g.tgt.closest('.ios-cal-cell,.card,[data-row]'), b = el && el.closest && el.closest('.ios-cal-cell,.card,[data-row]');
+            sameCell = a === b;
+        } catch (er) {}
+        const clean = !g.bad && g.mv <= 6 && dur >= 35 && dur <= 600 && ds < 2 && !g.wasScrolling && sameCell;
+        lastClean = clean ? Date.now() : 0; lastEnd = Date.now(); g = null;
+    }, { capture: true, passive: true });
+    document.addEventListener('touchcancel', () => { g = null; lastClean = 0; lastEnd = Date.now(); }, { capture: true, passive: true });
+    document.addEventListener('click', e => {
+        if (!e.isTrusted || !e.target.closest || !e.target.closest(AREA)) return;
+        if (Date.now() - lastEnd > 700) return;           // click không đến từ cảm ứng vừa rồi
+        if (!lastClean) { e.stopImmediatePropagation(); e.preventDefault(); }
+    }, true);
+})();
+</script>
 </body>
 </html>
