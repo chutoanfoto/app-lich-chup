@@ -7,7 +7,7 @@
     <meta name="theme-color" content="#cdd4e6" media="(prefers-color-scheme: light)">
     <link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
     <script>try{window.__ef=fetch("https://script.google.com/macros/s/AKfycby9n6IbwFJIaACAmR1dQ5OgN9aSZW_9OwvlYYz5tUGgPPznrNhw_eiy97ilUIjbIosL6Q/exec").then(function(r){return r.json()}).catch(function(){return null})}catch(e){}</script>
-    <meta name="ctf-build" content="20261218-1530">
+    <meta name="ctf-build" content="20261218-1600">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Lịch Chụp Ảnh">
@@ -8102,16 +8102,16 @@ body.cal-week .cal-free{display:none}
 <style id="f9Css">
 /* ===== hiệu ứng trong nhẹ cho ô lịch (không đổ bóng nặng) ===== */
 html:root:root:root:root:root:root:root:root body .ios-cal-grid .ios-cal-cell:not(.other-month):not(.is-blocked){background-color:rgba(255,255,255,.38)!important}
-html:root:root:root:root:root:root:root:root body .ios-cal-grid .ios-cal-cell.has-ev:not(.is-full):not(.pk-ky){background-color:rgba(255,196,60,.66)!important}
-html:root:root:root:root:root:root:root:root body .ios-cal-grid .ios-cal-cell.has-ev.pk-ky:not(.is-full){background-color:rgba(98,158,96,.70)!important}
+html:root:root:root:root:root:root:root:root body .ios-cal-grid .ios-cal-cell.has-ev:not(.is-full):not(.pk-ky){background-color:rgba(255,186,30,.94)!important}
+html:root:root:root:root:root:root:root:root body .ios-cal-grid .ios-cal-cell.has-ev.pk-ky:not(.is-full){background-color:rgba(74,140,74,.96)!important}
 html:root:root:root:root:root:root:root:root body .ios-cal-grid .ios-cal-cell.is-full{background-color:rgba(242,104,92,.70)!important}
 html:root:root:root:root:root:root:root:root body .ios-cal-grid .ios-cal-cell.is-free:not(.is-selected):not(.has-ev){background-color:rgba(60,205,150,.62)!important}
 html:root:root:root:root:root:root:root:root body .ios-cal-grid .ios-cal-cell.is-selected:not(.has-ev):not(.is-full){background-color:rgba(59,130,246,.88)!important}
 html:root:root:root:root:root:root:root:root body .ios-cal-grid .ios-cal-cell:not(.other-month):not(.is-today):not(.is-selected){box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 0 0 1px rgba(255,255,255,.38),0 2px 5px -3px rgba(40,50,90,.22)!important}
 html:root:root:root:root:root:root:root:root body .ios-cal-grid .ios-cal-cell.is-today:not(.is-selected){box-shadow:inset 0 0 0 2px #f0a420,inset 0 1px 0 rgba(255,255,255,.6)!important}
 html:root:root:root:root:root:root:root:root[data-dk="1"] body .ios-cal-grid .ios-cal-cell:not(.other-month):not(.is-blocked){background-color:rgba(255,255,255,.09)!important}
-html:root:root:root:root:root:root:root:root[data-dk="1"] body .ios-cal-grid .ios-cal-cell.has-ev:not(.is-full):not(.pk-ky){background-color:rgba(196,146,30,.50)!important}
-html:root:root:root:root:root:root:root:root[data-dk="1"] body .ios-cal-grid .ios-cal-cell.has-ev.pk-ky:not(.is-full){background-color:rgba(64,140,86,.55)!important}
+html:root:root:root:root:root:root:root:root[data-dk="1"] body .ios-cal-grid .ios-cal-cell.has-ev:not(.is-full):not(.pk-ky){background-color:rgba(214,156,20,.78)!important}
+html:root:root:root:root:root:root:root:root[data-dk="1"] body .ios-cal-grid .ios-cal-cell.has-ev.pk-ky:not(.is-full){background-color:rgba(46,148,84,.80)!important}
 html:root:root:root:root:root:root:root:root[data-dk="1"] body .ios-cal-grid .ios-cal-cell.is-full{background-color:rgba(206,74,64,.56)!important}
 html:root:root:root:root:root:root:root:root[data-dk="1"] body .ios-cal-grid .ios-cal-cell.is-free:not(.is-selected):not(.has-ev){background-color:rgba(40,190,130,.48)!important}
 html:root:root:root:root:root:root:root:root[data-dk="1"] body .ios-cal-grid .ios-cal-cell.is-selected:not(.has-ev):not(.is-full){background-color:rgba(59,130,246,.85)!important}
@@ -8124,14 +8124,14 @@ html:root:root:root:root:root:root:root:root[data-dk="1"] body .ios-cal-grid .io
 /* ===== v28: ngày nhiều lịch theo màu gói, kính tinh chỉnh, mục lịch hạ xuống ===== */
 html:root:root body .container{padding-top:calc(env(safe-area-inset-top,0px) + 26px + var(--sim-top,0px))!important}
 /* ngày có từ 2 lịch: màu theo gói (cùng gói = màu gói, khác gói = chia đôi) */
-html:root:root:root:root:root:root:root:root body .ios-cal-grid .ios-cal-cell:not(.zz):not(.zz):not(.zz):not(.zz):not(.zz).is-full.fl-y{background-color:rgba(255,196,60,.72)!important;background-image:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,0) 52%)!important;color:#4a2e00!important}
-html:root:root:root:root:root:root:root:root body .ios-cal-grid .ios-cal-cell:not(.zz):not(.zz):not(.zz):not(.zz):not(.zz).is-full.fl-ky{background-color:rgba(98,158,96,.78)!important;background-image:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,0) 52%)!important;color:#fff!important}
-html:root:root:root:root:root:root:root:root body .ios-cal-grid .ios-cal-cell:not(.zz):not(.zz):not(.zz):not(.zz):not(.zz).is-full.fl-mix{background-color:transparent!important;background-image:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,0) 52%),linear-gradient(135deg,rgba(255,196,60,.72) 0 49%,rgba(98,158,96,.78) 51% 100%)!important;color:#fff!important}
+html:root:root:root:root:root:root:root:root body .ios-cal-grid .ios-cal-cell:not(.zz):not(.zz):not(.zz):not(.zz):not(.zz).is-full.fl-y{background-color:rgba(255,186,30,.94)!important;background-image:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,0) 52%)!important;color:#4a2e00!important}
+html:root:root:root:root:root:root:root:root body .ios-cal-grid .ios-cal-cell:not(.zz):not(.zz):not(.zz):not(.zz):not(.zz).is-full.fl-ky{background-color:rgba(74,140,74,.96)!important;background-image:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,0) 52%)!important;color:#fff!important}
+html:root:root:root:root:root:root:root:root body .ios-cal-grid .ios-cal-cell:not(.zz):not(.zz):not(.zz):not(.zz):not(.zz).is-full.fl-mix{background-color:transparent!important;background-image:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,0) 52%),linear-gradient(135deg,rgba(255,186,30,.94) 0 49%,rgba(74,140,74,.96) 51% 100%)!important;color:#fff!important}
 html:root:root:root:root:root:root:root:root body .ios-cal-grid .ios-cal-cell:not(.zz):not(.zz):not(.zz):not(.zz):not(.zz).is-full.fl-mix>span:first-child,html:root:root:root:root:root:root:root:root body .ios-cal-grid .ios-cal-cell:not(.zz):not(.zz):not(.zz):not(.zz):not(.zz).is-full.fl-ky>span:first-child{color:#fff!important;text-shadow:0 1px 2px rgba(20,40,20,.45)!important}
 html:root:root:root:root:root:root:root:root body .ios-cal-grid .ios-cal-cell:not(.zz):not(.zz):not(.zz):not(.zz):not(.zz).is-full.fl-y>span:first-child{color:#4a2e00!important;text-shadow:none!important}
-html:root:root:root:root:root:root:root:root[data-dk="1"] body .ios-cal-grid .ios-cal-cell:not(.zz):not(.zz):not(.zz):not(.zz):not(.zz).is-full.fl-y{background-color:rgba(196,146,30,.56)!important;color:#ffe9a8!important}
-html:root:root:root:root:root:root:root:root[data-dk="1"] body .ios-cal-grid .ios-cal-cell:not(.zz):not(.zz):not(.zz):not(.zz):not(.zz).is-full.fl-ky{background-color:rgba(64,140,86,.62)!important;color:#e4f6e8!important}
-html:root:root:root:root:root:root:root:root[data-dk="1"] body .ios-cal-grid .ios-cal-cell:not(.zz):not(.zz):not(.zz):not(.zz):not(.zz).is-full.fl-mix{background-image:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,0) 52%),linear-gradient(135deg,rgba(196,146,30,.56) 0 49%,rgba(64,140,86,.62) 51% 100%)!important;color:#fff!important}
+html:root:root:root:root:root:root:root:root[data-dk="1"] body .ios-cal-grid .ios-cal-cell:not(.zz):not(.zz):not(.zz):not(.zz):not(.zz).is-full.fl-y{background-color:rgba(214,156,20,.78)!important;color:#ffe9a8!important}
+html:root:root:root:root:root:root:root:root[data-dk="1"] body .ios-cal-grid .ios-cal-cell:not(.zz):not(.zz):not(.zz):not(.zz):not(.zz).is-full.fl-ky{background-color:rgba(46,148,84,.80)!important;color:#e4f6e8!important}
+html:root:root:root:root:root:root:root:root[data-dk="1"] body .ios-cal-grid .ios-cal-cell:not(.zz):not(.zz):not(.zz):not(.zz):not(.zz).is-full.fl-mix{background-image:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,0) 52%),linear-gradient(135deg,rgba(214,156,20,.78) 0 49%,rgba(46,148,84,.80) 51% 100%)!important;color:#fff!important}
 html:root:root:root:root:root:root:root:root[data-dk="1"] body .ios-cal-grid .ios-cal-cell:not(.zz):not(.zz):not(.zz):not(.zz):not(.zz).is-full.fl-y>span:first-child{color:#ffe9a8!important}
 html:root:root:root:root:root:root:root:root body .ios-cal-grid .ios-cal-cell:not(.zz):not(.zz):not(.zz):not(.zz):not(.zz).is-full .ev-n{background:rgba(255,255,255,.34)!important;color:inherit!important}
 /* kính: ánh sáng nhẹ trên mọi ô, ô có lịch bóng hơn */
@@ -8174,6 +8174,7 @@ html:root:root body .ios-cal-grid.slide-l,html:root:root body .ios-cal-grid.slid
 @keyframes dmFadeOut{from{opacity:1}to{opacity:0}}
 @keyframes dmUp{0%{transform:translate3d(0,42px,0) scale(.965);opacity:0}60%{opacity:1}100%{transform:none;opacity:1}}
 @keyframes dmDown{from{transform:none;opacity:1}to{transform:translate3d(0,34px,0) scale(.975);opacity:0}}
+#modalDay,#modalDay .day-sheet{animation:none}
 #modalDay.pop{animation:dmFade .2s ease-out}
 #modalDay.pop .day-sheet{animation:dmUp .44s cubic-bezier(.16,1,.3,1)}
 #modalDay.closing{animation:dmFadeOut .17s ease-in forwards;pointer-events:none}
