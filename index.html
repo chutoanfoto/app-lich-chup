@@ -7,7 +7,7 @@
     <meta name="theme-color" content="#cdd4e6" media="(prefers-color-scheme: light)">
     <link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
     <script>try{window.__ef=fetch("https://script.google.com/macros/s/AKfycby9n6IbwFJIaACAmR1dQ5OgN9aSZW_9OwvlYYz5tUGgPPznrNhw_eiy97ilUIjbIosL6Q/exec").then(function(r){return r.json()}).catch(function(){return null})}catch(e){}</script>
-    <meta name="ctf-build" content="20261216-2030">
+    <meta name="ctf-build" content="20261218-1530">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Lịch Chụp Ảnh">
@@ -3168,6 +3168,7 @@ function isRowHasDate(row, targetDate) {
             return isSameDate(row._dateObj, targetDate) || (row._dateObj2 ? isSameDate(row._dateObj2, targetDate) : false);
         }
         function changeCalendarMonth(delta) {
+            window.__ctfNav = Date.now();
             calViewMonth += delta;
             if (calViewMonth > 11) { calViewMonth = 0; calViewYear++; }
             else if (calViewMonth < 0) { calViewMonth = 11; calViewYear--; }
@@ -3175,6 +3176,7 @@ function isRowHasDate(row, targetDate) {
         }
 
         function jumpToTodayCalendar() {
+            window.__ctfNav = Date.now();
             const now = new Date();
             calViewYear = now.getFullYear();
             calViewMonth = now.getMonth();
@@ -6067,6 +6069,7 @@ body,#bookingList{-webkit-overflow-scrolling:touch}
     }
     let tmr = null; const later = () => { clearTimeout(tmr); tmr = setTimeout(snap, 250); };
     function restore() {
+        if (window.__ctfNav) { ready = true; return; }   // đã tự vuốt lịch: không trả về trang cũ
         const s = load();
         if (!s || !s.t || Date.now() - s.t > MAXAGE) { ready = true; return; }
         restoring = true;
@@ -6247,18 +6250,53 @@ body,#bookingList{-webkit-overflow-scrolling:touch}
     let store = {}; try { store = JSON.parse(localStorage.getItem('ctfWx') || '{}') || {}; } catch (e) {}
     const saveStore = () => { try { localStorage.setItem('ctfWx', JSON.stringify(store)); } catch (e) {} };
     const inflight = {};
+    // Dự báo nâng cấp: gộp nhiều mô hình (ECMWF AIFS = AI, ECMWF IFS, DWD ICON, NOAA GFS, JMA, GEM) -> lấy trung vị / đồng thuận
+    const WX_MODELS = 'ecmwf_aifs025_single,ecmwf_ifs025,icon_seamless,gfs_seamless,jma_seamless,gem_seamless';
+    const num = v => (typeof v === 'number' && isFinite(v));
+    function series(sec, base) { const out = []; if (!sec) return out; for (const k in sec) if ((k === base || k.indexOf(base + '_') === 0) && Array.isArray(sec[k])) out.push(sec[k]); return out; }
+    function at(arrs, i) { const r = []; arrs.forEach(a => { const v = a[i]; if (num(v)) r.push(v); }); return r; }
+    function med(a) { if (!a.length) return null; a = a.slice().sort((x, y) => x - y); const m = a.length >> 1; return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2; }
+    function avg(a) { return a.length ? a.reduce((x, y) => x + y, 0) / a.length : null; }
+    function codeOf(a) {
+        if (!a.length) return null; const cnt = {}; a.forEach(c => { cnt[c] = (cnt[c] || 0) + 1; });
+        const wet = a.filter(c => c >= 51).length; let pool = Object.keys(cnt).map(Number);
+        if (wet * 2 >= a.length) pool = pool.filter(c => c >= 51);
+        return pool.sort((x, y) => (cnt[y] - cnt[x]) || (y - x))[0];
+    }
+    function probOf(probs, wetN, n) {
+        const pm = avg(probs), ag = n ? wetN / n * 100 : null;
+        if (pm != null && ag != null) return Math.round(Math.max(0, Math.min(100, .6 * pm + .4 * ag)));
+        if (pm != null) return Math.round(pm); return ag != null ? Math.round(ag) : 0;
+    }
+    function blend(j) {
+        const o = { t: Date.now(), v: 2, d: {}, h: {}, m: 0 };
+        const dT = (j.daily && j.daily.time) || [], hT = (j.hourly && j.hourly.time) || []; if (!dT.length) return null;
+        const dc = series(j.daily, 'weather_code'), dh = series(j.daily, 'temperature_2m_max'), dl = series(j.daily, 'temperature_2m_min'), dp = series(j.daily, 'precipitation_probability_max'), ds = series(j.daily, 'precipitation_sum');
+        o.m = Math.max(dc.length, dh.length);
+        dT.forEach((dt, i) => {
+            const hi = med(at(dh, i)), lo = med(at(dl, i)); if (hi == null || lo == null) return;
+            const sums = at(ds, i), wet = sums.filter(x => x >= 1).length;
+            o.d[dt] = { c: codeOf(at(dc, i)), hi, lo, p: probOf(at(dp, i), wet, sums.length) };
+        });
+        const hc = series(j.hourly, 'weather_code'), ht = series(j.hourly, 'temperature_2m'), hp = series(j.hourly, 'precipitation_probability'), hr = series(j.hourly, 'precipitation');
+        hT.forEach((tm, i) => {
+            const t = med(at(ht, i)); if (t == null) return;
+            const rs = at(hr, i), wet = rs.filter(x => x >= .1).length, dt = tm.slice(0, 10), h = +tm.slice(11, 13);
+            (o.h[dt] = o.h[dt] || [])[h] = [probOf(at(hp, i), wet, rs.length), t, codeOf(at(hc, i))];
+        });
+        return Object.keys(o.d).length ? o : null;
+    }
     function forecast(c) {
         const key = c[1] + ',' + c[2], cur = store[key];
-        if (cur && Date.now() - cur.t < 3600e3) return Promise.resolve(cur);
+        if (cur && cur.v === 2 && Date.now() - cur.t < 2700e3) return Promise.resolve(cur);
         if (inflight[key]) return inflight[key];
-        const url = 'https://api.open-meteo.com/v1/forecast?latitude=' + c[1] + '&longitude=' + c[2] +
-            '&daily=weathercode,temperature_2m_max,temperature_2m_min,precipitation_probability_max&hourly=temperature_2m,precipitation_probability,weathercode&timezone=Asia%2FBangkok&forecast_days=16';
-        inflight[key] = fetch(url).then(r => r.json()).then(j => {
-            const o = { t: Date.now(), d: {}, h: {} };
-            (j.daily.time || []).forEach((dt, i) => { o.d[dt] = { c: j.daily.weathercode[i], hi: j.daily.temperature_2m_max[i], lo: j.daily.temperature_2m_min[i], p: j.daily.precipitation_probability_max[i] }; });
-            (j.hourly.time || []).forEach((tm, i) => { const dt = tm.slice(0, 10), h = +tm.slice(11, 13); (o.h[dt] = o.h[dt] || [])[h] = [j.hourly.precipitation_probability[i], j.hourly.temperature_2m[i], j.hourly.weathercode[i]]; });
-            store[key] = o; saveStore(); delete inflight[key]; return o;
-        }).catch(() => { delete inflight[key]; return cur || null; });
+        const base = 'https://api.open-meteo.com/v1/forecast?latitude=' + c[1] + '&longitude=' + c[2] + '&timezone=Asia%2FBangkok&forecast_days=16';
+        const rich = base + '&models=' + WX_MODELS + '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum&hourly=temperature_2m,precipitation_probability,precipitation,weather_code';
+        const lite = base + '&models=ecmwf_ifs025,gfs_seamless,icon_seamless&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum&hourly=temperature_2m,precipitation_probability,precipitation,weather_code';
+        const legacy = base + '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&hourly=temperature_2m,precipitation_probability,weather_code';
+        const get = u => fetch(u).then(r => { if (!r.ok) throw new Error('http'); return r.json(); }).then(blend).then(o => { if (!o) throw new Error('empty'); return o; });
+        inflight[key] = get(rich).catch(() => get(lite)).catch(() => get(legacy)).then(o => { store[key] = o; saveStore(); delete inflight[key]; return o; })
+            .catch(() => { delete inflight[key]; return cur || null; });
         return inflight[key];
     }
     const iso = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
@@ -8081,5 +8119,182 @@ html:root:root:root:root:root:root:root:root[data-dk="1"] body .ios-cal-grid .io
 html:root:root:root:root:root:root:root:root[data-dk="1"] body .ios-cal-grid .ios-cal-cell.is-today:not(.is-selected){box-shadow:inset 0 0 0 2px #f0a420,inset 0 1px 0 rgba(255,255,255,.2)!important}
 </style>
 
+
+<style id="gl28Css">
+/* ===== v28: ngày nhiều lịch theo màu gói, kính tinh chỉnh, mục lịch hạ xuống ===== */
+html:root:root body .container{padding-top:calc(env(safe-area-inset-top,0px) + 26px + var(--sim-top,0px))!important}
+/* ngày có từ 2 lịch: màu theo gói (cùng gói = màu gói, khác gói = chia đôi) */
+html:root:root:root:root:root:root:root:root body .ios-cal-grid .ios-cal-cell:not(.zz):not(.zz):not(.zz):not(.zz):not(.zz).is-full.fl-y{background-color:rgba(255,196,60,.72)!important;background-image:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,0) 52%)!important;color:#4a2e00!important}
+html:root:root:root:root:root:root:root:root body .ios-cal-grid .ios-cal-cell:not(.zz):not(.zz):not(.zz):not(.zz):not(.zz).is-full.fl-ky{background-color:rgba(98,158,96,.78)!important;background-image:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,0) 52%)!important;color:#fff!important}
+html:root:root:root:root:root:root:root:root body .ios-cal-grid .ios-cal-cell:not(.zz):not(.zz):not(.zz):not(.zz):not(.zz).is-full.fl-mix{background-color:transparent!important;background-image:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,0) 52%),linear-gradient(135deg,rgba(255,196,60,.72) 0 49%,rgba(98,158,96,.78) 51% 100%)!important;color:#fff!important}
+html:root:root:root:root:root:root:root:root body .ios-cal-grid .ios-cal-cell:not(.zz):not(.zz):not(.zz):not(.zz):not(.zz).is-full.fl-mix>span:first-child,html:root:root:root:root:root:root:root:root body .ios-cal-grid .ios-cal-cell:not(.zz):not(.zz):not(.zz):not(.zz):not(.zz).is-full.fl-ky>span:first-child{color:#fff!important;text-shadow:0 1px 2px rgba(20,40,20,.45)!important}
+html:root:root:root:root:root:root:root:root body .ios-cal-grid .ios-cal-cell:not(.zz):not(.zz):not(.zz):not(.zz):not(.zz).is-full.fl-y>span:first-child{color:#4a2e00!important;text-shadow:none!important}
+html:root:root:root:root:root:root:root:root[data-dk="1"] body .ios-cal-grid .ios-cal-cell:not(.zz):not(.zz):not(.zz):not(.zz):not(.zz).is-full.fl-y{background-color:rgba(196,146,30,.56)!important;color:#ffe9a8!important}
+html:root:root:root:root:root:root:root:root[data-dk="1"] body .ios-cal-grid .ios-cal-cell:not(.zz):not(.zz):not(.zz):not(.zz):not(.zz).is-full.fl-ky{background-color:rgba(64,140,86,.62)!important;color:#e4f6e8!important}
+html:root:root:root:root:root:root:root:root[data-dk="1"] body .ios-cal-grid .ios-cal-cell:not(.zz):not(.zz):not(.zz):not(.zz):not(.zz).is-full.fl-mix{background-image:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,0) 52%),linear-gradient(135deg,rgba(196,146,30,.56) 0 49%,rgba(64,140,86,.62) 51% 100%)!important;color:#fff!important}
+html:root:root:root:root:root:root:root:root[data-dk="1"] body .ios-cal-grid .ios-cal-cell:not(.zz):not(.zz):not(.zz):not(.zz):not(.zz).is-full.fl-y>span:first-child{color:#ffe9a8!important}
+html:root:root:root:root:root:root:root:root body .ios-cal-grid .ios-cal-cell:not(.zz):not(.zz):not(.zz):not(.zz):not(.zz).is-full .ev-n{background:rgba(255,255,255,.34)!important;color:inherit!important}
+/* kính: ánh sáng nhẹ trên mọi ô, ô có lịch bóng hơn */
+html:root:root:root:root:root:root:root:root body .ios-cal-grid .ios-cal-cell:not(.zz):not(.zz):not(.zz):not(.zz):not(.zz):not(.other-month):not(.is-blocked):not(.is-full):not(.has-ev):not(.is-selected):not(.is-free){background-image:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0) 60%)!important}
+html:root:root:root:root:root:root:root:root body .ios-cal-grid .ios-cal-cell:not(.zz):not(.zz):not(.zz):not(.zz):not(.zz).has-ev:not(.is-full){background-image:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,0) 52%)!important}
+html:root:root:root:root:root:root:root:root body .ios-cal-grid .ios-cal-cell:not(.zz):not(.zz):not(.zz):not(.zz):not(.zz){transition:transform .18s cubic-bezier(.2,1.2,.4,1),box-shadow .2s,background-color .25s}
+html:root:root:root:root:root:root:root:root body .ios-cal-grid .ios-cal-cell:not(.zz):not(.zz):not(.zz):not(.zz):not(.zz):active{transform:scale(.93)}
+html:root:root:root:root:root:root:root:root[data-dk="1"] body .ios-cal-grid .ios-cal-cell:not(.zz):not(.zz):not(.zz):not(.zz):not(.zz):not(.other-month):not(.is-blocked):not(.is-full):not(.has-ev):not(.is-selected):not(.is-free){background-image:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,0) 60%)!important}
+/* thanh tab, nút nổi, thẻ lịch: kính mịn hơn */
+html:root:root:root body .ios-cal-box{box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 0 0 .5px rgba(255,255,255,.5),0 18px 40px -24px rgba(40,50,100,.45)!important}
+html:root:root:root[data-dk="1"] body .ios-cal-box{box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 .5px rgba(255,255,255,.08),0 18px 40px -24px rgba(0,0,0,.8)!important}
+html:root:root:root body .fab-create-btn:active,html:root:root:root body .tabbar button:active{transform:scale(.93)}
+.cal-seg,.cal-free{box-shadow:inset 0 1px 0 rgba(255,255,255,.8),inset 0 0 0 .5px rgba(255,255,255,.45),0 6px 14px -10px rgba(30,40,80,.3)}
+</style>
+<script>
+(function () {
+    const nrm = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').toLowerCase();
+    function tag() {
+        ['iosCalGrid', 'iosCalGrid2'].forEach(id => {
+            const g = document.getElementById(id); if (!g) return;
+            g.querySelectorAll('.ios-cal-cell.is-full[data-d]').forEach(c => {
+                c.classList.remove('fl-y', 'fl-ky', 'fl-mix');
+                const dt = new Date(+c.dataset.y, +c.dataset.m, +c.dataset.d);
+                const rs = (allValidData || []).filter(r => isRowHasDate(r, dt)); if (!rs.length) return;
+                const ky = rs.filter(r => /ky yeu/.test(nrm(findVal(r, 'nội dung')))).length;
+                c.classList.add(ky === rs.length ? 'fl-ky' : ky === 0 ? 'fl-y' : 'fl-mix');
+            });
+        });
+    }
+    const _rc = window.renderCalendarView; window.renderCalendarView = function () { const r = _rc.apply(this, arguments); try { tag(); } catch (e) {} return r; };
+    try { tag(); } catch (e) {}
+})();
+</script>
+
+<style id="mo29Css">
+/* ===== v29: vuốt đổi tháng bám theo ngón tay + mở/đóng cửa sổ ngày mượt ===== */
+#iosCalTouchArea{touch-action:pan-y}
+html:root:root body .ios-cal-grid.slide-l,html:root:root body .ios-cal-grid.slide-r{animation:none!important}
+@keyframes dmFade{from{opacity:0}to{opacity:1}}
+@keyframes dmFadeOut{from{opacity:1}to{opacity:0}}
+@keyframes dmUp{0%{transform:translate3d(0,42px,0) scale(.965);opacity:0}60%{opacity:1}100%{transform:none;opacity:1}}
+@keyframes dmDown{from{transform:none;opacity:1}to{transform:translate3d(0,34px,0) scale(.975);opacity:0}}
+#modalDay.pop{animation:dmFade .2s ease-out}
+#modalDay.pop .day-sheet{animation:dmUp .44s cubic-bezier(.16,1,.3,1)}
+#modalDay.closing{animation:dmFadeOut .17s ease-in forwards;pointer-events:none}
+#modalDay.closing .day-sheet{animation:dmDown .17s cubic-bezier(.4,0,1,1) forwards}
+#modalDay .day-sheet .card,#modalDay .day-sheet .tl,#modalDay .day-sheet .wx-box{backface-visibility:hidden}
+@media (prefers-reduced-motion:reduce){#modalDay.pop,#modalDay.pop .day-sheet,#modalDay.closing,#modalDay.closing .day-sheet{animation:none!important}}
+</style>
+<script>
+(function () {
+    const box = document.getElementById('iosCalTouchArea'); if (!box) return;
+    const $ = id => document.getElementById(id);
+    const EASE_OUT = 'cubic-bezier(.16,1,.3,1)';
+    const grids = () => [$('iosCalGrid'), $('iosCalGrid2')].filter(g => g && g.firstChild);
+    const hap = () => { try { window.ctfHaptic && ctfHaptic([6]); } catch (e) {} };
+    const orig = window.changeCalendarMonth;
+    let busy = false, inSwipe = false;
+    const weekMode = () => document.body.classList.contains('cal-week');
+    function setAll(fn) { grids().forEach(fn); }
+    function clean() { setAll(g => { g.style.transition = ''; g.style.transform = ''; g.style.opacity = ''; g.style.willChange = ''; g.classList.remove('slide-l', 'slide-r'); }); }
+    /* đổi tháng: lưới cũ trượt ra, dựng tháng mới, lưới mới trượt vào */
+    function animate(dir, fromX, dur) {
+        const W = box.clientWidth || 340; busy = true;
+        setAll(g => { g.style.willChange = 'transform,opacity'; g.style.transition = 'transform ' + (dur || 150) + 'ms cubic-bezier(.4,0,1,1),opacity ' + (dur || 150) + 'ms linear'; g.style.transform = 'translate3d(' + (-dir * W * .42) + 'px,0,0)'; g.style.opacity = '0'; });
+        setTimeout(() => {
+            inSwipe = true; try { orig.call(window, dir); } finally { inSwipe = false; }
+            setAll(g => { g.classList.remove('slide-l', 'slide-r'); g.style.transition = 'none'; g.style.transform = 'translate3d(' + (dir * W * .32) + 'px,0,0)'; g.style.opacity = '0'; });
+            void box.offsetWidth;
+            requestAnimationFrame(() => {
+                setAll(g => { g.style.transition = 'transform .42s ' + EASE_OUT + ',opacity .26s ease-out'; g.style.transform = 'translate3d(0,0,0)'; g.style.opacity = '1'; });
+                setTimeout(() => { clean(); busy = false; }, 460);
+            });
+        }, dur || 150);
+        hap();
+    }
+    window.changeCalendarMonth = function (d) {
+        if (inSwipe || weekMode()) return orig.apply(this, arguments);
+        if (busy) { clean(); busy = false; return orig.apply(this, arguments); }
+        animate(d > 0 ? 1 : -1, 0, 130);
+    };
+    /* kéo bám ngón */
+    let x0 = 0, y0 = 0, t0 = 0, st = 'idle', dx = 0, vx = 0, lx = 0, lt = 0;
+    box.addEventListener('touchstart', e => {
+        if (e.touches.length !== 1 || weekMode()) { st = 'off'; return; }
+        if (busy) { clean(); busy = false; }
+        const t = e.touches[0]; x0 = lx = t.clientX; y0 = t.clientY; t0 = lt = e.timeStamp; st = 'idle'; dx = 0; vx = 0;
+    }, { capture: true, passive: true });
+    box.addEventListener('touchmove', e => {
+        if (st === 'off' || st === 'v' || e.touches.length !== 1) { if (e.touches.length > 1) st = 'off'; return; }
+        const t = e.touches[0], mx = t.clientX - x0, my = t.clientY - y0;
+        if (st === 'idle') {
+            if (Math.abs(mx) > 9 && Math.abs(mx) > Math.abs(my) * 1.25) { st = 'drag'; setAll(g => { g.style.willChange = 'transform,opacity'; g.style.transition = 'none'; }); }
+            else if (Math.abs(my) > 10) { st = 'v'; return; } else return;
+        }
+        const W = box.clientWidth || 340; dx = mx;
+        const dt = e.timeStamp - lt; if (dt > 0) { vx = .8 * vx + .2 * ((t.clientX - lx) / dt); } lx = t.clientX; lt = e.timeStamp;
+        const k = Math.abs(dx) > W * .9 ? .35 : 1, x = dx * k;
+        setAll(g => { g.style.transform = 'translate3d(' + x * .85 + 'px,0,0)'; g.style.opacity = String(1 - Math.min(Math.abs(dx) / W, 1) * .55); });
+        if (e.cancelable) e.preventDefault();
+    }, { capture: true, passive: false });
+    const end = e => {
+        if (st !== 'drag') { st = 'idle'; return; }
+        st = 'idle'; e.stopImmediatePropagation();
+        const W = box.clientWidth || 340, go = Math.abs(dx) > W * .2 || (Math.abs(vx) > .4 && Math.abs(dx) > 22);
+        if (go) {
+            const dir = dx < 0 ? 1 : -1, rest = Math.max(90, Math.min(160, 160 - Math.abs(vx) * 70));
+            busy = true;
+            setAll(g => { g.style.transition = 'transform ' + rest + 'ms cubic-bezier(.4,0,1,1),opacity ' + rest + 'ms linear'; g.style.transform = 'translate3d(' + (-dir * -W * .55) + 'px,0,0)'; g.style.opacity = '0'; });
+            setTimeout(() => {
+                inSwipe = true; try { orig.call(window, dir); } finally { inSwipe = false; }
+                setAll(g => { g.classList.remove('slide-l', 'slide-r'); g.style.transition = 'none'; g.style.transform = 'translate3d(' + (dir * W * .32) + 'px,0,0)'; g.style.opacity = '0'; });
+                void box.offsetWidth;
+                requestAnimationFrame(() => {
+                    setAll(g => { g.style.transition = 'transform .42s ' + EASE_OUT + ',opacity .26s ease-out'; g.style.transform = 'translate3d(0,0,0)'; g.style.opacity = '1'; });
+                    setTimeout(() => { clean(); busy = false; }, 460);
+                });
+            }, rest);
+            hap();
+        } else {
+            setAll(g => { g.style.transition = 'transform .38s ' + EASE_OUT + ',opacity .25s ease-out'; g.style.transform = 'translate3d(0,0,0)'; g.style.opacity = '1'; });
+            setTimeout(() => { if (!busy) clean(); }, 400);
+        }
+    };
+    box.addEventListener('touchend', end, { capture: true, passive: false });
+    box.addEventListener('touchcancel', e => { if (st === 'drag') { st = 'idle'; setAll(g => { g.style.transition = 'transform .3s ' + EASE_OUT + ',opacity .2s'; g.style.transform = 'translate3d(0,0,0)'; g.style.opacity = '1'; }); setTimeout(() => { if (!busy) clean(); }, 320); } }, { capture: true, passive: true });
+
+    /* cửa sổ ngày: mở/đóng có chuyển động */
+    const md = $('modalDay'); if (!md) return;
+    const _open = window.openDayModal, _close = window.closeDayModal; let ct = null, pt = null;
+    window.openDayModal = function () {
+        clearTimeout(ct); md.classList.remove('closing');
+        const was = md.style.display === 'flex';
+        const r = _open.apply(this, arguments);
+        if (!was && md.style.display === 'flex') { md.classList.remove('pop'); void md.offsetWidth; md.classList.add('pop'); clearTimeout(pt); pt = setTimeout(() => md.classList.remove('pop'), 480); hap(); }
+        return r;
+    };
+    window.closeDayModal = function () {
+        if (md.style.display !== 'flex' || md.classList.contains('closing')) return;
+        const sh = md.querySelector('.day-sheet'), dragged = sh && ((sh.style.transform && sh.style.transform !== 'none') || sh.classList.contains('dragging') || sh.classList.contains('snap'));
+        if (dragged || document.hidden) return _close.apply(this, arguments);
+        const self = this, args = arguments; md.classList.remove('pop'); md.classList.add('closing');
+        ct = setTimeout(() => { md.classList.remove('closing'); _close.apply(self, args); }, 170);
+    };
+})();
+</script>
+
+<style id="fr30Css">
+/* ===== v30: ngày trống không đóng ô, chỉ là số; bật "Trống" thì số đổi màu xanh ngọc ===== */
+html:root:root:root:root:root:root:root:root body .ios-cal-grid .ios-cal-cell:not(.zz):not(.zz):not(.zz):not(.zz):not(.zz):not(.zz):not(.has-ev):not(.is-full):not(.is-selected):not(.other-month):not(.is-blocked){background:none!important;background-color:transparent!important;background-image:none!important}
+html:root:root:root:root:root:root:root:root body .ios-cal-grid .ios-cal-cell:not(.zz):not(.zz):not(.zz):not(.zz):not(.zz):not(.zz):not(.has-ev):not(.is-full):not(.is-selected):not(.other-month):not(.is-blocked):not(.is-today){box-shadow:none!important}
+html:root:root:root:root:root:root:root:root body .ios-cal-grid .ios-cal-cell:not(.zz):not(.zz):not(.zz):not(.zz):not(.zz):not(.zz).is-free:not(.has-ev):not(.is-full):not(.is-selected):not(.other-month):not(.is-blocked){color:#08906a!important;font-weight:800!important;text-shadow:none!important}
+html:root:root:root:root:root:root:root:root body .ios-cal-grid .ios-cal-cell:not(.zz):not(.zz):not(.zz):not(.zz):not(.zz):not(.zz).is-free:not(.has-ev):not(.is-full):not(.is-selected):not(.other-month):not(.is-blocked)>span:first-child{color:#08906a!important;font-weight:800!important;text-shadow:none!important}
+html:root:root:root:root:root:root:root:root body .ios-cal-grid .ios-cal-cell:not(.zz):not(.zz):not(.zz):not(.zz):not(.zz):not(.zz).is-free:not(.has-ev):not(.is-full):not(.is-selected):not(.other-month):not(.is-blocked) .lu{color:#08906a!important;opacity:.75!important}
+html:root:root:root:root:root:root:root:root[data-dk="1"] body .ios-cal-grid .ios-cal-cell:not(.zz):not(.zz):not(.zz):not(.zz):not(.zz):not(.zz).is-free:not(.has-ev):not(.is-full):not(.is-selected):not(.other-month):not(.is-blocked){color:#4fe0b2!important}
+html:root:root:root:root:root:root:root:root[data-dk="1"] body .ios-cal-grid .ios-cal-cell:not(.zz):not(.zz):not(.zz):not(.zz):not(.zz):not(.zz).is-free:not(.has-ev):not(.is-full):not(.is-selected):not(.other-month):not(.is-blocked)>span:first-child{color:#4fe0b2!important}
+html:root:root:root:root:root:root:root:root[data-dk="1"] body .ios-cal-grid .ios-cal-cell:not(.zz):not(.zz):not(.zz):not(.zz):not(.zz):not(.zz).is-free:not(.has-ev):not(.is-full):not(.is-selected):not(.other-month):not(.is-blocked) .lu{color:#4fe0b2!important;opacity:.7!important}
+html:root:root:root:root:root:root:root:root[data-dk="1"] body .ios-cal-grid .ios-cal-cell:not(.zz):not(.zz):not(.zz):not(.zz):not(.zz):not(.zz):not(.has-ev):not(.is-full):not(.is-selected):not(.other-month):not(.is-blocked){background:none!important;background-color:transparent!important;background-image:none!important}
+html:root:root:root:root:root:root:root:root[data-dk="1"] body .ios-cal-grid .ios-cal-cell:not(.zz):not(.zz):not(.zz):not(.zz):not(.zz):not(.zz):not(.has-ev):not(.is-full):not(.is-selected):not(.other-month):not(.is-blocked):not(.is-today){box-shadow:none!important}
+.cal-free i{background:#12a678!important}
+html:root:root .cal-free.on{background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0) 55%),#0f9d72!important;color:#fff!important;border-color:transparent!important}
+html:root:root .cal-free.on b{color:#fff!important}
+html:root:root .cal-free.on i{background:#fff!important}
+</style>
 </body>
 </html>
