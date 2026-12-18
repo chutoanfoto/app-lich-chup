@@ -7,7 +7,7 @@
     <meta name="theme-color" content="#cdd4e6" media="(prefers-color-scheme: light)">
     <link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
     <script>try{window.__ef=fetch("https://script.google.com/macros/s/AKfycby9n6IbwFJIaACAmR1dQ5OgN9aSZW_9OwvlYYz5tUGgPPznrNhw_eiy97ilUIjbIosL6Q/exec").then(function(r){return r.json()}).catch(function(){return null})}catch(e){}</script>
-    <meta name="ctf-build" content="20261218-1600">
+    <meta name="ctf-build" content="20261219-1030">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Lịch Chụp Ảnh">
@@ -2212,15 +2212,9 @@ body.peeking .ios-cal-cell:not(.peek-src), body.peeking .cal-summary, body.peeki
                 <form id="formCreate" onsubmit="submitCreate(event)">
                     <input type="hidden" id="c_linkmaps"><input type="hidden" id="c_linkdrive">
 
-                    <div class="form-section">Khách hàng</div>
-                    <div class="form-group"><label>Tên khách</label><input type="text" id="c_khach" class="form-control" required placeholder="Tên khách hàng" list="clientList" autocomplete="off" onchange="fillFromKnownClient()"><datalist id="clientList"></datalist><div class="form-hint" id="clientHint"></div></div>
-                    <div class="form-row">
-                        <div class="form-group"><label>Số điện thoại</label><input type="tel" id="c_sdt" class="form-control" placeholder="0987654321"></div>
-                        <div class="form-group"><label>Zalo</label><input type="tel" id="c_zalo" class="form-control" placeholder="Nếu khác SĐT"></div>
-                    </div>
-
                     <div class="form-section">Lịch chụp</div>
-                    <div class="form-row">
+<div class="fgrp">
+<div class="form-row">
                         <div class="form-group"><label>Ngày chụp</label><input type="date" id="c_ngay" class="form-control" required onchange="triggerCreateConflictCheck()"></div>
                         <div class="form-group"><label>Giờ</label><input type="text" id="c_thoigian" class="form-control" placeholder="Sáng 7h" oninput="triggerCreateConflictCheck()"></div>
                     </div>
@@ -2232,32 +2226,38 @@ body.peeking .ios-cal-cell:not(.peek-src), body.peeking .cal-summary, body.peeki
                     </div>
                     <label class="multi-toggle">
                         <input type="checkbox" id="c_is_multi_day" onchange="document.getElementById('c_ngay2_group').style.display = this.checked ? 'block' : 'none'" style="width:18px; height:18px; accent-color:var(--accent-gold);">
-                        <span>Chụp 2 ngày liên tiếp (gộp chung bill &amp; drive)</span>
+                        <span>Chụp 2 ngày liên tiếp <small style="font-weight:600;color:var(--text-muted)">· gộp bill &amp; drive</small></span>
                     </label>
                     <div class="form-group" id="c_ngay2_group" style="display:none;"><label>Ngày chụp thứ 2</label><input type="date" id="c_ngay2" class="form-control" onchange="triggerCreateConflictCheck()"><div class="form-hint">Hai ngày khác giờ thì nhập ở ô Giờ dạng: Sáng 7h | Chiều 13h</div></div>
                     <div id="createConflictBox" class="conflict-warning-box"></div>
-                    <div id="cExtraBox" class="conflict-warning-box"></div>
-                    <div class="form-group"><label>Địa điểm</label><input type="text" id="c_diadiem" class="form-control" placeholder="Nơi chụp chính"></div>
+                    <div id="cExtraBox" class="conflict-warning-box"></div></div>
+
+                    <div class="form-section">Khách hàng</div>
+<div class="fgrp">
+<div class="form-group"><label>Tên khách</label><input type="text" id="c_khach" class="form-control" required placeholder="Tên khách hàng" list="clientList" autocomplete="off" onchange="fillFromKnownClient()"><datalist id="clientList"></datalist><div class="form-hint" id="clientHint"></div></div>
+<div class="form-row"><div class="form-group"><label>Số điện thoại</label><input type="tel" id="c_sdt" class="form-control" placeholder="0987654321"></div><div class="form-group fb-row"><label>Facebook <em>link trang cá nhân</em></label><input type="url" inputmode="url" autocapitalize="none" autocorrect="off" spellcheck="false" id="c_linkfb" class="form-control" placeholder="https://fb.com/..."></div></div></div>
+
+                    <div class="form-section">Địa điểm</div>
+<div class="fgrp">
+<div class="form-group"><label>Địa điểm</label><input type="text" id="c_diadiem" class="form-control" placeholder="Nơi chụp chính"></div></div>
 
                     <div class="form-section">Gói &amp; tiền</div>
-                    <div class="form-group"><label>Gói dịch vụ</label><select id="c_noidung" class="form-select"><option value="Phóng Sự Cưới">Phóng Sự Cưới</option><option value="Ăn Hỏi">Ăn Hỏi</option><option value="Chụp Studio">Chụp Studio</option><option value="Sự Kiện">Sự Kiện</option><option value="Tốt Nghiệp">Tốt Nghiệp</option><option value="Kỷ Yếu Đơn">Kỷ Yếu Đơn</option><option value="Kỷ Yếu Nhóm 2">Kỷ Yếu Nhóm 2</option><option value="Kỷ Yếu Nhóm 3">Kỷ Yếu Nhóm 3</option><option value="Kỷ yếu lớp">Kỷ yếu lớp</option><option value="Khác">Khác</option></select></div>
-                    <div class="form-group" id="c_variant_group" style="display:none"><label>Mức giá của gói</label><select id="c_variant" class="form-select"></select></div>
-                    <div class="form-row3">
+<div class="fgrp">
+<div class="pkg-row"><div class="form-group"><label>Gói dịch vụ</label><select id="c_noidung" class="form-select"><option value="Phóng Sự Cưới">Phóng Sự Cưới</option><option value="Ăn Hỏi">Ăn Hỏi</option><option value="Chụp Studio">Chụp Studio</option><option value="Sự Kiện">Sự Kiện</option><option value="Tốt Nghiệp">Tốt Nghiệp</option><option value="Kỷ Yếu Đơn">Kỷ Yếu Đơn</option><option value="Kỷ Yếu Nhóm 2">Kỷ Yếu Nhóm 2</option><option value="Kỷ Yếu Nhóm 3">Kỷ Yếu Nhóm 3</option><option value="Kỷ yếu lớp">Kỷ yếu lớp</option><option value="Khác">Khác</option></select></div><div class="form-group" id="c_variant_group" style="display:none"><label>Mức giá của gói</label><select id="c_variant" class="form-select"></select></div></div>
+<div class="form-row3">
                         <div class="form-group"><label>Giá gói</label><input type="text" inputmode="numeric" id="c_gia" class="form-control money-input" placeholder="0"></div>
                         <div class="form-group"><label>Phí đi lại</label><input type="text" inputmode="numeric" id="c_phi" class="form-control money-input" placeholder="0"></div>
                         <div class="form-group"><label>Tiền cọc</label><input type="text" inputmode="numeric" id="c_coc" class="form-control money-input" placeholder="0"></div>
                     </div>
-                    <div class="form-total" id="c_total"></div>
+                    <div class="form-total" id="c_total"></div></div>
 
                     <div class="form-section">Ghi chú</div>
-                    <div class="form-group"><textarea id="c_ghichu" class="form-control" rows="2" placeholder="Timeline, yêu cầu của khách..."></textarea></div>
+<div class="fgrp">
+<div class="form-group"><textarea id="c_ghichu" class="form-control" rows="2" placeholder="Timeline, yêu cầu của khách..."></textarea></div></div>
 
                     <details class="form-more">
-                        <summary>Thông tin thêm <span>Facebook, Instagram, tính doanh thu</span></summary>
-                        <div class="form-row">
-                            <div class="form-group"><label>Link Facebook</label><input type="url" id="c_linkfb" class="form-control" placeholder="https://fb.com/..."></div>
-                            <div class="form-group"><label>Link Instagram</label><input type="url" id="c_ig" class="form-control" placeholder="https://instagram.com/..."></div>
-                        </div>
+                        <summary>Thông tin thêm <span>Zalo, Instagram, doanh thu</span></summary>
+                        <div class="form-row"><div class="form-group"><label>Zalo</label><input type="tel" id="c_zalo" class="form-control" placeholder="Nếu khác SĐT"></div><div class="form-group"><label>Link Instagram</label><input type="url" id="c_ig" class="form-control" placeholder="https://instagram.com/..."></div></div>
                         <div class="form-group"><label>Tính doanh thu vào ngày</label><input type="date" id="c_revdate" class="form-control"><div class="form-hint">Để trống = theo ngày chụp. Khách trả gộp nhiều lịch vào một ngày thì chọn ngày đó. Cũng có nút "Đổi tháng doanh thu" trên thẻ lịch.</div></div>
                     </details>
 
@@ -2270,15 +2270,9 @@ body.peeking .ios-cal-cell:not(.peek-src), body.peeking .cal-summary, body.peeki
                     <input type="hidden" id="e_rowindex">
                     <input type="hidden" id="e_linkmaps"><input type="hidden" id="e_linkdrive">
 
-                    <div class="form-section">Khách hàng</div>
-                    <div class="form-group"><label>Tên khách</label><input type="text" id="e_khach" class="form-control" required placeholder="Tên khách hàng"></div>
-                    <div class="form-row">
-                        <div class="form-group"><label>Số điện thoại</label><input type="tel" id="e_sdt" class="form-control" placeholder="0987654321"></div>
-                        <div class="form-group"><label>Zalo</label><input type="tel" id="e_zalo" class="form-control" placeholder="Nếu khác SĐT"></div>
-                    </div>
-
                     <div class="form-section">Lịch chụp</div>
-                    <div class="form-row">
+<div class="fgrp">
+<div class="form-row">
                         <div class="form-group"><label>Ngày chụp</label><input type="date" id="e_ngay" class="form-control" required onchange="triggerEditConflictCheck()"></div>
                         <div class="form-group"><label>Giờ</label><input type="text" id="e_thoigian" class="form-control" placeholder="Sáng 7h" oninput="triggerEditConflictCheck()"></div>
                     </div>
@@ -2290,31 +2284,38 @@ body.peeking .ios-cal-cell:not(.peek-src), body.peeking .cal-summary, body.peeki
                     </div>
                     <label class="multi-toggle">
                         <input type="checkbox" id="e_is_multi_day" onchange="document.getElementById('e_ngay2_group').style.display = this.checked ? 'block' : 'none'" style="width:18px; height:18px; accent-color:var(--accent-gold);">
-                        <span>Chụp 2 ngày liên tiếp (gộp chung bill &amp; drive)</span>
+                        <span>Chụp 2 ngày liên tiếp <small style="font-weight:600;color:var(--text-muted)">· gộp bill &amp; drive</small></span>
                     </label>
                     <div class="form-group" id="e_ngay2_group" style="display:none;"><label>Ngày chụp thứ 2</label><input type="date" id="e_ngay2" class="form-control" onchange="triggerEditConflictCheck()"><div class="form-hint">Hai ngày khác giờ thì nhập ở ô Giờ dạng: Sáng 7h | Chiều 13h</div></div>
                     <div id="editConflictBox" class="conflict-warning-box"></div>
-                    <div id="eExtraBox" class="conflict-warning-box"></div>
-                    <div class="form-group"><label>Địa điểm</label><input type="text" id="e_diadiem" class="form-control" placeholder="Nơi chụp chính"></div>
+                    <div id="eExtraBox" class="conflict-warning-box"></div></div>
+
+                    <div class="form-section">Khách hàng</div>
+<div class="fgrp">
+<div class="form-group"><label>Tên khách</label><input type="text" id="e_khach" class="form-control" required placeholder="Tên khách hàng"></div>
+<div class="form-row"><div class="form-group"><label>Số điện thoại</label><input type="tel" id="e_sdt" class="form-control" placeholder="0987654321"></div><div class="form-group fb-row"><label>Facebook <em>link trang cá nhân</em></label><input type="url" inputmode="url" autocapitalize="none" autocorrect="off" spellcheck="false" id="e_linkfb" class="form-control" placeholder="https://fb.com/..."></div></div></div>
+
+                    <div class="form-section">Địa điểm</div>
+<div class="fgrp">
+<div class="form-group"><label>Địa điểm</label><input type="text" id="e_diadiem" class="form-control" placeholder="Nơi chụp chính"></div></div>
 
                     <div class="form-section">Gói &amp; tiền</div>
-                    <div class="form-group"><label>Gói dịch vụ</label><select id="e_noidung" class="form-select"><option value="Phóng Sự Cưới">Phóng Sự Cưới</option><option value="Ăn Hỏi">Ăn Hỏi</option><option value="Chụp Studio">Chụp Studio</option><option value="Sự Kiện">Sự Kiện</option><option value="Tốt Nghiệp">Tốt Nghiệp</option><option value="Kỷ Yếu Đơn">Kỷ Yếu Đơn</option><option value="Kỷ Yếu Nhóm 2">Kỷ Yếu Nhóm 2</option><option value="Kỷ Yếu Nhóm 3">Kỷ Yếu Nhóm 3</option><option value="Kỷ yếu lớp">Kỷ yếu lớp</option><option value="Khác">Khác</option></select></div>
-                    <div class="form-row3">
+<div class="fgrp">
+<div class="form-group"><label>Gói dịch vụ</label><select id="e_noidung" class="form-select"><option value="Phóng Sự Cưới">Phóng Sự Cưới</option><option value="Ăn Hỏi">Ăn Hỏi</option><option value="Chụp Studio">Chụp Studio</option><option value="Sự Kiện">Sự Kiện</option><option value="Tốt Nghiệp">Tốt Nghiệp</option><option value="Kỷ Yếu Đơn">Kỷ Yếu Đơn</option><option value="Kỷ Yếu Nhóm 2">Kỷ Yếu Nhóm 2</option><option value="Kỷ Yếu Nhóm 3">Kỷ Yếu Nhóm 3</option><option value="Kỷ yếu lớp">Kỷ yếu lớp</option><option value="Khác">Khác</option></select></div>
+<div class="form-row3">
                         <div class="form-group"><label>Giá gói</label><input type="text" inputmode="numeric" id="e_gia" class="form-control money-input" placeholder="0"></div>
                         <div class="form-group"><label>Phí đi lại</label><input type="text" inputmode="numeric" id="e_phi" class="form-control money-input" placeholder="0"></div>
                         <div class="form-group"><label>Tiền cọc</label><input type="text" inputmode="numeric" id="e_coc" class="form-control money-input" placeholder="0"></div>
                     </div>
-                    <div class="form-total" id="e_total"></div>
+                    <div class="form-total" id="e_total"></div></div>
 
                     <div class="form-section">Ghi chú</div>
-                    <div class="form-group"><textarea id="e_ghichu" class="form-control" rows="2" placeholder="Timeline, yêu cầu của khách..."></textarea></div>
+<div class="fgrp">
+<div class="form-group"><textarea id="e_ghichu" class="form-control" rows="2" placeholder="Timeline, yêu cầu của khách..."></textarea></div></div>
 
                     <details class="form-more">
-                        <summary>Thông tin thêm <span>Facebook, Instagram, tính doanh thu</span></summary>
-                        <div class="form-row">
-                            <div class="form-group"><label>Link Facebook</label><input type="url" id="e_linkfb" class="form-control" placeholder="https://fb.com/..."></div>
-                            <div class="form-group"><label>Link Instagram</label><input type="url" id="e_ig" class="form-control" placeholder="https://instagram.com/..."></div>
-                        </div>
+                        <summary>Thông tin thêm <span>Zalo, Instagram, doanh thu</span></summary>
+                        <div class="form-row"><div class="form-group"><label>Zalo</label><input type="tel" id="e_zalo" class="form-control" placeholder="Nếu khác SĐT"></div><div class="form-group"><label>Link Instagram</label><input type="url" id="e_ig" class="form-control" placeholder="https://instagram.com/..."></div></div>
                         <div class="form-group"><label>Tính doanh thu vào ngày</label><input type="date" id="e_revdate" class="form-control"><div class="form-hint">Để trống = theo ngày chụp. Khách trả gộp nhiều lịch vào một ngày thì chọn ngày đó. Cũng có nút "Đổi tháng doanh thu" trên thẻ lịch.</div></div>
                     </details>
 
@@ -8172,13 +8173,13 @@ html:root:root:root body .fab-create-btn:active,html:root:root:root body .tabbar
 html:root:root body .ios-cal-grid.slide-l,html:root:root body .ios-cal-grid.slide-r{animation:none!important}
 @keyframes dmFade{from{opacity:0}to{opacity:1}}
 @keyframes dmFadeOut{from{opacity:1}to{opacity:0}}
-@keyframes dmUp{0%{transform:translate3d(0,42px,0) scale(.965);opacity:0}60%{opacity:1}100%{transform:none;opacity:1}}
-@keyframes dmDown{from{transform:none;opacity:1}to{transform:translate3d(0,34px,0) scale(.975);opacity:0}}
+@keyframes dmUp{from{transform:translate3d(0,100%,0)}to{transform:none}}
+@keyframes dmDown{from{transform:none}to{transform:translate3d(0,100%,0)}}
 #modalDay,#modalDay .day-sheet{animation:none}
-#modalDay.pop{animation:dmFade .2s ease-out}
-#modalDay.pop .day-sheet{animation:dmUp .44s cubic-bezier(.16,1,.3,1)}
-#modalDay.closing{animation:dmFadeOut .17s ease-in forwards;pointer-events:none}
-#modalDay.closing .day-sheet{animation:dmDown .17s cubic-bezier(.4,0,1,1) forwards}
+#modalDay.pop{animation:dmFade .35s ease-out}
+#modalDay.pop .day-sheet{animation:dmUp .5s cubic-bezier(.32,.72,0,1)}
+#modalDay.closing{animation:dmFadeOut .3s ease-in forwards;pointer-events:none}
+#modalDay.closing .day-sheet{animation:dmDown .3s cubic-bezier(.32,.72,0,1) forwards}
 #modalDay .day-sheet .card,#modalDay .day-sheet .tl,#modalDay .day-sheet .wx-box{backface-visibility:hidden}
 @media (prefers-reduced-motion:reduce){#modalDay.pop,#modalDay.pop .day-sheet,#modalDay.closing,#modalDay.closing .day-sheet{animation:none!important}}
 </style>
@@ -8186,7 +8187,7 @@ html:root:root body .ios-cal-grid.slide-l,html:root:root body .ios-cal-grid.slid
 (function () {
     const box = document.getElementById('iosCalTouchArea'); if (!box) return;
     const $ = id => document.getElementById(id);
-    const EASE_OUT = 'cubic-bezier(.16,1,.3,1)';
+    const EASE_OUT = 'cubic-bezier(.32,.72,0,1)';
     const grids = () => [$('iosCalGrid'), $('iosCalGrid2')].filter(g => g && g.firstChild);
     const hap = () => { try { window.ctfHaptic && ctfHaptic([6]); } catch (e) {} };
     const orig = window.changeCalendarMonth;
@@ -8203,8 +8204,8 @@ html:root:root body .ios-cal-grid.slide-l,html:root:root body .ios-cal-grid.slid
             setAll(g => { g.classList.remove('slide-l', 'slide-r'); g.style.transition = 'none'; g.style.transform = 'translate3d(' + (dir * W * .32) + 'px,0,0)'; g.style.opacity = '0'; });
             void box.offsetWidth;
             requestAnimationFrame(() => {
-                setAll(g => { g.style.transition = 'transform .42s ' + EASE_OUT + ',opacity .26s ease-out'; g.style.transform = 'translate3d(0,0,0)'; g.style.opacity = '1'; });
-                setTimeout(() => { clean(); busy = false; }, 460);
+                setAll(g => { g.style.transition = 'transform .5s ' + EASE_OUT + ',opacity .3s ease-out'; g.style.transform = 'translate3d(0,0,0)'; g.style.opacity = '1'; });
+                setTimeout(() => { clean(); busy = false; }, 520);
             });
         }, dur || 150);
         hap();
@@ -8247,13 +8248,13 @@ html:root:root body .ios-cal-grid.slide-l,html:root:root body .ios-cal-grid.slid
                 setAll(g => { g.classList.remove('slide-l', 'slide-r'); g.style.transition = 'none'; g.style.transform = 'translate3d(' + (dir * W * .32) + 'px,0,0)'; g.style.opacity = '0'; });
                 void box.offsetWidth;
                 requestAnimationFrame(() => {
-                    setAll(g => { g.style.transition = 'transform .42s ' + EASE_OUT + ',opacity .26s ease-out'; g.style.transform = 'translate3d(0,0,0)'; g.style.opacity = '1'; });
-                    setTimeout(() => { clean(); busy = false; }, 460);
+                    setAll(g => { g.style.transition = 'transform .5s ' + EASE_OUT + ',opacity .3s ease-out'; g.style.transform = 'translate3d(0,0,0)'; g.style.opacity = '1'; });
+                    setTimeout(() => { clean(); busy = false; }, 520);
                 });
             }, rest);
             hap();
         } else {
-            setAll(g => { g.style.transition = 'transform .38s ' + EASE_OUT + ',opacity .25s ease-out'; g.style.transform = 'translate3d(0,0,0)'; g.style.opacity = '1'; });
+            setAll(g => { g.style.transition = 'transform .45s ' + EASE_OUT + ',opacity .25s ease-out'; g.style.transform = 'translate3d(0,0,0)'; g.style.opacity = '1'; });
             setTimeout(() => { if (!busy) clean(); }, 400);
         }
     };
@@ -8267,7 +8268,7 @@ html:root:root body .ios-cal-grid.slide-l,html:root:root body .ios-cal-grid.slid
         clearTimeout(ct); md.classList.remove('closing');
         const was = md.style.display === 'flex';
         const r = _open.apply(this, arguments);
-        if (!was && md.style.display === 'flex') { md.classList.remove('pop'); void md.offsetWidth; md.classList.add('pop'); clearTimeout(pt); pt = setTimeout(() => md.classList.remove('pop'), 480); hap(); }
+        if (!was && md.style.display === 'flex') { md.classList.remove('pop'); void md.offsetWidth; md.classList.add('pop'); clearTimeout(pt); pt = setTimeout(() => md.classList.remove('pop'), 540); hap(); }
         return r;
     };
     window.closeDayModal = function () {
@@ -8275,7 +8276,7 @@ html:root:root body .ios-cal-grid.slide-l,html:root:root body .ios-cal-grid.slid
         const sh = md.querySelector('.day-sheet'), dragged = sh && ((sh.style.transform && sh.style.transform !== 'none') || sh.classList.contains('dragging') || sh.classList.contains('snap'));
         if (dragged || document.hidden) return _close.apply(this, arguments);
         const self = this, args = arguments; md.classList.remove('pop'); md.classList.add('closing');
-        ct = setTimeout(() => { md.classList.remove('closing'); _close.apply(self, args); }, 170);
+        ct = setTimeout(() => { md.classList.remove('closing'); _close.apply(self, args); }, 300);
     };
 })();
 </script>
@@ -8296,6 +8297,77 @@ html:root:root:root:root:root:root:root:root[data-dk="1"] body .ios-cal-grid .io
 html:root:root .cal-free.on{background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0) 55%),#0f9d72!important;color:#fff!important;border-color:transparent!important}
 html:root:root .cal-free.on b{color:#fff!important}
 html:root:root .cal-free.on i{background:#fff!important}
+</style>
+
+<style id="ios31Css">
+/* ===== v31: form tạo lịch dạng nhóm iOS + chuyển động đường cong iOS ===== */
+#formCreate .form-section,#formEdit .form-section{border:0!important;padding:0 6px!important;margin:18px 0 7px!important;font-size:11.5px;letter-spacing:.9px;color:var(--text-muted)!important}
+#formCreate .form-section:first-of-type,#formEdit .form-section:first-of-type{margin-top:4px!important}
+.fgrp{background:var(--widget-inner-bg);border:1px solid var(--divider-line);border-radius:18px;padding:14px 12px 4px;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+html:root[data-dk="1"] .fgrp{box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.fgrp .form-total:empty{display:none}
+.fgrp .form-total{margin:2px 0 10px}
+.fgrp .time-chips{margin:-2px 0 12px}
+.fgrp .multi-toggle{margin:2px 0 12px!important;flex-wrap:nowrap}.fgrp .multi-toggle span{line-height:1.3}
+.fb-row label em{font-style:normal;font-weight:600;font-size:10.5px;color:var(--text-muted);margin-left:6px;text-transform:none;letter-spacing:0}
+.fb-row input.form-control{padding-left:40px!important;background-repeat:no-repeat!important;background-position:13px 50%!important;background-size:18px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%231877F2'%3E%3Cpath d='M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z'/%3E%3C/svg%3E")!important}
+/* khung bấm iOS: nhấn lún nhanh, thả bật lại mềm */
+button,.close-btn,.rev-chip,summary,.cal-seg>*,.cal-free{transition:transform .45s cubic-bezier(.34,1.56,.64,1),opacity .2s,background-color .25s,box-shadow .25s}
+button:active,.close-btn:active,.rev-chip:active,.cal-free:active{transform:scale(.95);transition-duration:.07s}
+html:root:root:root:root:root:root:root:root body .ios-cal-grid .ios-cal-cell:not(.zz):not(.zz):not(.zz):not(.zz):not(.zz){transition:transform .5s cubic-bezier(.34,1.56,.64,1),box-shadow .25s,background-color .25s}
+html:root:root:root:root:root:root:root:root body .ios-cal-grid .ios-cal-cell:not(.zz):not(.zz):not(.zz):not(.zz):not(.zz):active{transform:scale(.9);transition-duration:.07s}
+/* các cửa sổ trượt từ đáy: đường cong iOS (.32,.72,0,1) */
+.modal-content,.price-modal,.day-sheet,.mm-sheet{animation-timing-function:cubic-bezier(.32,.72,0,1)!important}
+.modal-content,.price-modal{animation-duration:.5s!important}
+.modal{animation:dmFade .3s ease-out}
+#modalForm.closing{animation:dmFadeOut .28s ease-in forwards;pointer-events:none}
+#modalForm.closing .modal-content{animation:dmDown .28s cubic-bezier(.32,.72,0,1) forwards!important}
+@media (prefers-reduced-motion:reduce){.modal,.modal-content,#modalForm.closing,#modalForm.closing .modal-content{animation:none!important}}
+</style>
+<script>
+(function () {
+    const mf = document.getElementById('modalForm'); if (!mf || !window.closeModal) return;
+    const _c = window.closeModal; let t = null;
+    window.closeModal = function () {
+        if (mf.style.display !== 'flex' || mf.classList.contains('closing')) return _c.apply(this, arguments);
+        const self = this, a = arguments; mf.classList.add('closing');
+        t = setTimeout(() => { mf.classList.remove('closing'); _c.apply(self, a); }, 280);
+    };
+    const _o = window.openModal; if (_o) window.openModal = function () { clearTimeout(t); mf.classList.remove('closing'); return _o.apply(this, arguments); };
+})();
+</script>
+
+<style id="gl32Css">
+/* ===== v32: trang tạo/sửa lịch kiểu liquid glass ===== */
+.pkg-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:0}
+.pkg-row:has(#c_variant_group[style*="none"]){grid-template-columns:1fr}
+.pkg-row .form-group{min-width:0}
+.fb-row label em{display:none}
+.form-group:has(>#c_diadiem)>label,.form-group:has(>#e_diadiem)>label{display:none}
+.form-row .fb-row .form-control{font-size:14px}
+/* tấm kính nền */
+#modalForm .modal-content{background:linear-gradient(180deg,rgba(252,252,255,.95),rgba(238,241,252,.94) 60%,rgba(255,246,230,.93))!important;-webkit-backdrop-filter:blur(34px) saturate(1.7);backdrop-filter:blur(34px) saturate(1.7);border:0!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 0 0 .5px rgba(255,255,255,.6),0 -24px 60px -20px rgba(30,40,90,.38)!important}
+html:root:root[data-dk="1"] #modalForm .modal-content{background:linear-gradient(180deg,rgba(46,48,60,.96),rgba(24,25,33,.97))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 0 0 .5px rgba(255,255,255,.08),0 -24px 60px -20px rgba(0,0,0,.8)!important}
+/* thẻ nhóm */
+#modalForm .fgrp{background:linear-gradient(180deg,rgba(255,255,255,.62),rgba(255,255,255,.34))!important;border:0!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 0 0 .5px rgba(255,255,255,.65),0 10px 24px -16px rgba(40,50,110,.35)!important;border-radius:20px}
+html:root:root[data-dk="1"] #modalForm .fgrp{background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.04))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 0 0 .5px rgba(255,255,255,.07),0 10px 24px -16px rgba(0,0,0,.7)!important}
+/* ô nhập: lõm nhẹ, lấy nét có vầng sáng */
+#modalForm .form-control,#modalForm .form-select{background-color:rgba(255,255,255,.78)!important;border:.5px solid rgba(110,120,160,.22)!important;box-shadow:inset 0 1.5px 3px rgba(30,40,80,.07),0 1px 0 rgba(255,255,255,.9);transition:box-shadow .25s,border-color .25s,background-color .25s}
+html:root:root[data-dk="1"] #modalForm .form-control,html:root:root[data-dk="1"] #modalForm .form-select{background-color:rgba(255,255,255,.07)!important;border-color:rgba(255,255,255,.12)!important;box-shadow:inset 0 1.5px 4px rgba(0,0,0,.35),0 1px 0 rgba(255,255,255,.05)}
+#modalForm .form-control:focus,#modalForm .form-select:focus{border-color:rgba(232,162,26,.75)!important;background-color:rgba(255,255,255,.95)!important;box-shadow:0 0 0 4px rgba(232,162,26,.20),inset 0 1px 2px rgba(30,40,80,.05)!important;outline:0}
+html:root:root[data-dk="1"] #modalForm .form-control:focus,html:root:root[data-dk="1"] #modalForm .form-select:focus{background-color:rgba(255,255,255,.12)!important}
+/* chip nhanh, nút đóng: kính */
+#modalForm .rev-chip{background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(255,255,255,.5))!important;border:0!important;box-shadow:inset 0 1px 0 #fff,inset 0 0 0 .5px rgba(255,255,255,.7),0 4px 10px -6px rgba(40,50,110,.35)!important;border-radius:999px}
+html:root:root[data-dk="1"] #modalForm .rev-chip{background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.06))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),inset 0 0 0 .5px rgba(255,255,255,.1)!important}
+#modalForm .close-btn{background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(255,255,255,.5))!important;border:0!important;box-shadow:inset 0 1px 0 #fff,0 6px 14px -8px rgba(40,50,110,.45)!important}
+html:root:root[data-dk="1"] #modalForm .close-btn{background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.06))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.25)!important}
+#modalForm .form-more{background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.3))!important;border:0!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 0 0 .5px rgba(255,255,255,.6)!important;border-radius:20px}
+html:root:root[data-dk="1"] #modalForm .form-more{background:rgba(255,255,255,.06)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.14)!important}
+/* nút tạo: vàng kính bóng */
+#modalForm .btn-submit{background:linear-gradient(180deg,rgba(255,255,255,.38),rgba(255,255,255,0) 52%),linear-gradient(135deg,#f0b232,#c88a14)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 -6px 12px -6px rgba(120,70,0,.35),0 14px 26px -12px rgba(200,138,20,.7)!important;border:0!important;border-radius:18px;text-shadow:0 1px 1px rgba(110,60,0,.35)}
+#modalForm .btn-submit:active{transform:scale(.97)}
+#modalForm .form-total{background:linear-gradient(180deg,rgba(255,255,255,.7),rgba(255,255,255,.4));border-radius:14px;box-shadow:inset 0 1px 0 #fff}
+html:root:root[data-dk="1"] #modalForm .form-total{background:rgba(255,255,255,.07);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
 </style>
 </body>
 </html>
