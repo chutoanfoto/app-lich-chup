@@ -7,7 +7,7 @@
     <meta name="theme-color" content="#cdd4e6" media="(prefers-color-scheme: light)">
     <link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
     <script>try{window.__ef=fetch("https://script.google.com/macros/s/AKfycby9n6IbwFJIaACAmR1dQ5OgN9aSZW_9OwvlYYz5tUGgPPznrNhw_eiy97ilUIjbIosL6Q/exec").then(function(r){return r.json()}).catch(function(){return null})}catch(e){}</script>
-    <meta name="ctf-build" content="20261219-1900">
+    <meta name="ctf-build" content="20261219-2100">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Lịch Chụp Ảnh">
@@ -7592,7 +7592,7 @@ body.fab-hide .fab-create-btn{transform:translateY(120px) scale(.6)!important;op
     document.querySelectorAll('.card[data-ri] .client-name-container').forEach(c=>{ if(c.querySelector('.av')) return; const row=rowOf(c.closest('.card').dataset.ri); if(!row) return; const a=mkAv(row); c.insertBefore(a,c.firstChild); paint(a); lazy(a,row); });
     document.querySelectorAll('.tp-row').forEach(el=>{ if(el.querySelector('.av')) return; const b=el.querySelector('[onclick*="tpOpen"]')||el; const m=/tpOpen\('(\d+)'/.exec(b.getAttribute('onclick')||''); if(!m) return; const row=rowOf(m[1]); if(!row) return; const a=mkAv(row), t=(b.querySelector('.tp-time')||{}); (t.parentNode||b).insertBefore(a,t.nextSibling||null); paint(a); lazy(a,row); });
   }
-  let t=null; new MutationObserver(()=>{ cancelAnimationFrame(t); t=requestAnimationFrame(deco); }).observe(document.body,{childList:true,subtree:true}); deco();
+  let t=null; new MutationObserver(ms=>{ if(!ms.some(m=>m.addedNodes.length)) return; cancelAnimationFrame(t); t=requestAnimationFrame(deco); }).observe(document.body,{childList:true,subtree:true}); deco();
 })();
 </script>
 <style id="wt35Css">
@@ -7822,7 +7822,7 @@ body.cal-week #iosCalTouchArea :is(.ios-cal-weekdays,#iosCalGrid,#calNextBar,#ca
         const SN = () => { let v = 1; try { const x = parseInt(localStorage.getItem('ctfSens'), 10); if (x >= 0 && x <= 2) v = x; } catch (e) {} return v; };
         sheet.addEventListener('touchstart', e => {
             if (e.touches.length !== 1) return; const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; t0 = Date.now(); mode = ''; dy = 0;
-            sheet._skip = skip(e.target); sheet._fromHead = !!e.target.closest('.day-sheet-head,.dm-grab');
+            sheet._vs = []; sheet._skip = skip(e.target); sheet._fromHead = !!e.target.closest('.day-sheet-head,.dm-grab');
         }, { passive: true });
         sheet.addEventListener('touchmove', e => {
             if (x0 == null) return; const t = e.touches[0], ax = t.clientX - x0, ay = t.clientY - y0;
@@ -7832,13 +7832,14 @@ body.cal-week #iosCalTouchArea :is(.ios-cal-weekdays,#iosCalGrid,#calNextBar,#ca
                 else if (Math.abs(ax) > Math.abs(ay) * [1.15, 1.5, 2.1][SN()] && !sheet._skip) mode = 'swipe';
                 else mode = 'x';
             }
-            if (mode === 'drag') { dy = Math.max(0, ay); sheet.classList.add('dragging'); sheet.classList.remove('snap'); sheet.style.transform = 'translateY(' + dy + 'px)'; if (e.cancelable) e.preventDefault(); }
+            if (mode === 'drag') { dy = Math.max(0, ay); (sheet._vs = sheet._vs || []).push([Date.now(), dy]); sheet.classList.add('dragging'); sheet.classList.remove('snap'); sheet.style.transform = 'translateY(' + dy + 'px)'; if (e.cancelable) e.preventDefault(); }
         }, { passive: false });
         const end = e => {
             if (x0 == null) return; const t = (e.changedTouches && e.changedTouches[0]) || { clientX: x0, clientY: y0 }, ax = t.clientX - x0, dt = Date.now() - t0;
             if (mode === 'drag') {
                 sheet.classList.remove('dragging'); sheet.classList.add('snap');
-                if (dy > [80, 120, 180][SN()] || (dy > [36, 50, 80][SN()] && dy / dt > [0.4, 0.55, 0.8][SN()])) { sheet.style.transform = 'translateY(100%)'; hap(); setTimeout(() => { closeDayModal(); sheet.classList.remove('snap'); sheet.style.transform = ''; }, 230); }
+                const _nw = Date.now(), _a = (sheet._vs || []).find(p => _nw - p[0] < 170), _vv = _a && _nw - _a[0] > 10 ? (dy - _a[1]) / (_nw - _a[0]) : 0;
+                if ((_vv > [.45, .6, .9][SN()] && dy > 20) || dy > [80, 120, 180][SN()] || (dy > [36, 50, 80][SN()] && dy / dt > [0.4, 0.55, 0.8][SN()])) { sheet.style.transform = 'translateY(100%)'; hap(); setTimeout(() => { closeDayModal(); sheet.classList.remove('snap'); sheet.style.transform = ''; }, 230); }
                 else { sheet.style.transition = 'transform .6s cubic-bezier(.34,1.56,.64,1)'; sheet.style.transform = ''; setTimeout(() => { sheet.classList.remove('snap'); sheet.style.transition = ''; }, 620); }
             } else if (mode === 'swipe' && Math.abs(ax) > [42, 64, 100][SN()]) shift(ax < 0 ? 1 : -1);
             x0 = null; mode = '';
@@ -7867,7 +7868,7 @@ body.cal-week #iosCalTouchArea :is(.ios-cal-weekdays,#iosCalGrid,#calNextBar,#ca
             });
         }
         let q = 0; const sched = () => { if (q) return; q = setTimeout(() => { q = 0; try { deco(); } catch (e) {} }, 60); };
-        new MutationObserver(sched).observe(document.body, { childList: true, subtree: true }); sched();
+        new MutationObserver(ms => { if (ms.some(m => m.addedNodes.length)) sched(); }).observe(document.body, { childList: true, subtree: true }); sched();
     })();
 
     /* ===== 9. Biểu đồ doanh thu 6 tháng ở tab Tiền ===== */
@@ -8464,7 +8465,7 @@ html:root:root[data-dk="1"] #modalForm .form-total{background:rgba(255,255,255,.
 <script>
 /* v33: chỉ nhận "chạm" khi đúng là chạm: ít xê dịch, không cuộn, không lướt qua; loại click do vuốt/chạm nhẹ */
 (function () {
-    const AREA = '#iosCalTouchArea, #modalDay, #weekView, .cal-week-wrap';
+    const AREA = '#iosCalTouchArea, #modalDay, #weekView, .cal-week-wrap, .card';
     let g = null, lastScroll = 0, lastClean = 0, lastEnd = 0;
     const sc = () => (document.scrollingElement || document.documentElement).scrollTop;
     const scrollers = [];
@@ -8678,14 +8679,14 @@ body[data-tab="cal"] #todoCard.show{display:block;animation:tdIn .4s cubic-bezie
     });
     late.sort((a,b)=>b.days-a.days); debt.sort((a,b)=>b.days-a.days);
     const n=today.length+late.length+debt.length;
-    if(!n){ card.classList.remove('show'); card.innerHTML=''; return; }
+    if(!n){ card.classList.remove('show'); card.innerHTML=''; card.dataset.n=0; return; }
     const sec=(title,arr,fn)=>{ if(!arr.length) return ''; return '<div class="td-t">'+title+' ('+arr.length+')</div>'+arr.slice(0,3).map(fn).join('')+(arr.length>3?'<div class="td-more">… và '+(arr.length-3)+' lịch khác</div>':''); };
     const row=(r,m,cls)=>'<button type="button" class="td-r" onclick="todoGo(\''+String(r._rowIndex).replace(/[^\w-]/g,'')+'\')"><span class="n">'+nm(r)+'</span><span class="m '+(cls||'')+'">'+m+'</span></button>';
     card.innerHTML='<div class="td-h"><b>Việc hôm nay · '+n+'</b><button type="button" class="td-x" onclick="todoHide()">Ẩn hôm nay</button></div>'
       +sec('Lịch chụp hôm nay',today,r=>{ let tm=''; try{ tm=String(timeOnDate(r,t)||'').trim(); }catch(e){} return row(r,esc(tm||'Cả ngày'),'gd'); })
       +sec('Chưa giao ảnh (quá 7 ngày)',late,x=>row(x.r,'quá '+x.days+' ngày','bad'))
       +sec('Khách nợ lâu',debt,x=>row(x.r,formatMoney(x.amt)+' · '+x.days+'n','bad'));
-    card.classList.add('show');
+    card.dataset.n=n; card.classList.add('show');
   }
   window.ctfTodoBuild=build;
   const _ru=window.renderUI; if(typeof _ru==='function') window.renderUI=function(){ const o=_ru.apply(this,arguments); try{build();}catch(e){} return o; };
@@ -8714,10 +8715,11 @@ html body #island.idle.open{width:min(calc(100vw - 20px),392px);border-radius:36
   const card=document.getElementById('todoCard'); if(!card) return;
   function inject(){
     const el=document.getElementById('island'); if(!el||el.hidden) return;
-    const n=(card.innerText.match(/Việc hôm nay · (\d+)/)||[])[1]|0;
+    const n=+card.dataset.n||0;
     const inner=el.querySelector('.isl-inner'), lead=el.querySelector('.isl-lead');
+    const sig=n+'|'+card.innerHTML.length; if(n&&window.__todoSig===sig&&el.querySelector('.isl-todo')&&el.querySelector('.isl-bdg')) return; window.__todoSig=sig;
     el.querySelectorAll('.isl-todo').forEach(x=>x.remove()); el.querySelectorAll('.isl-bdg').forEach(x=>x.remove());
-    if(!n||!card.innerHTML) return;
+    if(!n||!card.innerHTML){ window.__todoSig=''; return; }
     const c=card.cloneNode(true); c.querySelectorAll('.td-h').forEach(x=>x.remove());
     const d=document.createElement('div'); d.className='isl-todo'; d.innerHTML='<div class="td-head">Việc hôm nay · '+n+'</div>'+c.innerHTML;
     d.addEventListener('click',e=>{ if(e.target.closest('.td-r')){ try{ if(el.classList.contains('open')) toggleIsland(); }catch(x){} } },true);
@@ -8755,7 +8757,7 @@ html body #island.idle.open{width:min(calc(100vw - 20px),392px);border-radius:36
   // 1. viên thuốc
   const isl=$('island'); if(isl){ let was=isl.classList.contains('open'); new MutationObserver(()=>{ const now=isl.classList.contains('open'); if(now===was) return; was=now; if(rm) return; isl.classList.remove('sq'); void isl.offsetWidth; isl.classList.add('sq'); setTimeout(()=>isl.classList.remove('sq'),600); }).observe(isl,{attributes:true,attributeFilter:['class']}); }
   // 5. đếm số lịch
-  const cnt=$('iosCalMonthCount'); if(cnt){ let prev=null,busy=false,raf=0; const ob=new MutationObserver(()=>{ if(busy) return; const m=/^(\d+)(.*)$/.exec(cnt.textContent.trim()); if(!m) return; const to=+m[1], tail=m[2]; if(prev===null||prev===to||rm){ prev=to; return; } const from=prev; prev=to; cancelAnimationFrame(raf); const t0=performance.now(), D=520; const step=t=>{ const p=Math.min(1,(t-t0)/D), e=1-Math.pow(1-p,3); busy=true; cnt.textContent=Math.round(from+(to-from)*e)+tail; busy=false; ob.takeRecords(); if(p<1) raf=requestAnimationFrame(step); }; raf=requestAnimationFrame(step); }); ob.observe(cnt,{childList:true,characterData:true,subtree:true}); const m0=/^(\d+)/.exec(cnt.textContent.trim()); if(m0) prev=+m0[1]; }
+  const cnt=$('iosCalMonthCount'); if(cnt){ let prev=null,busy=false,raf=0; const ob=new MutationObserver(()=>{ if(busy) return; const m=/^(\d+)(.*)$/.exec(cnt.textContent.trim()); if(!m) return; const to=+m[1], tail=m[2]; if(prev===null||prev===to||rm){ prev=to; return; } const from=prev; prev=to; cancelAnimationFrame(raf); const t0=performance.now(), D=520; const step=t=>{ const p=Math.min(1,(t-t0)/D), e=1-Math.pow(1-p,3); busy=true; const tx=Math.round(from+(to-from)*e)+tail; if(cnt.firstChild&&cnt.firstChild.nodeType===3) cnt.firstChild.data=tx; else cnt.textContent=tx; busy=false; ob.takeRecords(); if(p<1) raf=requestAnimationFrame(step); }; raf=requestAnimationFrame(step); }); ob.observe(cnt,{childList:true,characterData:true,subtree:true}); const m0=/^(\d+)/.exec(cnt.textContent.trim()); if(m0) prev=+m0[1]; }
   // 6. vòng sáng khi chọn ngày
   const cellOf=d=>document.querySelector('#iosCalGrid .ios-cal-cell[data-y="'+d.getFullYear()+'"][data-m="'+d.getMonth()+'"][data-d="'+d.getDate()+'"]:not(.other-month)');
   const _sel=window.selectCalendarDay;
@@ -8773,8 +8775,119 @@ html body #island.idle.open{width:min(calc(100vw - 20px),392px);border-radius:36
   // 10. bước tiến độ: chỉ hoạt hóa bước mới đạt
   const SK=new Map(); let t=0;
   function scan(){ document.querySelectorAll('.stp').forEach(st=>{ const c=st.closest('.card[data-ri]'); if(!c) return; const id=c.dataset.ri, steps=[...st.children], key=steps.map(x=>x.classList.contains('on')?1:0).join(''), old=SK.get(id); SK.set(id,key); if(old===undefined||old===key||rm) return; let k=0; steps.forEach((x,i)=>{ if(x.classList.contains('on')&&old[i]!=='1'){ x.style.setProperty('--k',k++); x.classList.add('pop'); setTimeout(()=>x.classList.remove('pop'),1500); } }); }); }
-  new MutationObserver(()=>{ cancelAnimationFrame(t); t=requestAnimationFrame(scan); }).observe(document.body,{childList:true,subtree:true});
+  new MutationObserver(ms=>{ if(!ms.some(m=>m.addedNodes.length)) return; cancelAnimationFrame(t); t=requestAnimationFrame(scan); }).observe(document.body,{childList:true,subtree:true});
   scan();
+})();
+</script>
+<script>
+/* Rung iPhone (công tắc switch của Safari 17.4+) – bản chắc chắn hơn */
+(function(){
+  var lab=null,inp=null;
+  function ensure(){
+    if(lab&&lab.isConnected) return true;
+    try{
+      lab=document.createElement('label'); lab.setAttribute('aria-hidden','true'); lab.style.display='none';
+      inp=document.createElement('input'); inp.type='checkbox'; inp.setAttribute('switch',''); inp.tabIndex=-1;
+      lab.appendChild(inp); (document.head||document.body).appendChild(lab); return true;
+    }catch(e){ return false; }
+  }
+  window.ctfHaptic=function(p){
+    try{ if(localStorage.getItem('ctfHapOff')==='1') return; }catch(e){}
+    try{ if(navigator.vibrate&&navigator.vibrate(p||15)) return; }catch(e){}
+    if(!ensure()) return;
+    try{ lab.click(); }catch(e){}
+  };
+  /* chạm là rung ngay trong cử chỉ (touchend) – iOS chỉ cho rung khi nằm trong thao tác của người dùng */
+  var sel='.tb,.ios-cal-cell:not(.other-month),.btn-chip,.mm-it,.isl-act a,.isl-act button,.isl-search,.filter-pill,.td-r,.cal-seg button,.wk-it,.wt-e,button.submit-btn,.undo-btn';
+  var fired=0;
+  document.addEventListener('touchend',function(e){ var t=e.target&&e.target.closest&&e.target.closest(sel); if(t&&Date.now()-fired>60){ fired=Date.now(); window.ctfHaptic(8); } },true);
+})();
+</script>
+<style id="mx40Css">
+.card{-webkit-touch-callout:none}
+.card.lp{transform:scale(.975);transition:transform .25s cubic-bezier(.34,1.56,.5,1);box-shadow:0 16px 36px -10px rgba(0,0,0,.45)}
+#lpMenu{position:fixed;z-index:2147483000;min-width:190px;padding:6px;border-radius:18px;background:rgba(30,31,38,.88);-webkit-backdrop-filter:blur(26px) saturate(170%);backdrop-filter:blur(26px) saturate(170%);border:1px solid rgba(255,255,255,.1);box-shadow:0 22px 50px -12px rgba(0,0,0,.6);transform-origin:var(--ox,50%) 0;animation:lpIn .32s cubic-bezier(.32,.72,0,1)}
+@keyframes lpIn{from{opacity:0;transform:scale(.7)}}
+#lpMenu b{display:block;padding:6px 10px 4px;font-size:11px;letter-spacing:.4px;color:rgba(255,255,255,.55);font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:240px}
+#lpMenu button{display:flex;width:100%;align-items:center;gap:10px;border:0;background:transparent;color:#fff;font:inherit;font-size:14px;font-weight:700;padding:11px 10px;border-radius:12px;text-align:left}
+#lpMenu button:active{background:rgba(255,255,255,.14)}
+#lpMenu button.dg{color:#7be29a}
+#lpBack{position:fixed;inset:0;z-index:2147482999;background:rgba(0,0,0,.28);animation:dmFade .25s both}
+.hit-a::after,.hit-b::before{content:'';position:absolute;inset:-9px}
+.hit-s{position:relative}
+#cNameSug{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+#cNameSug:empty{display:none}
+#cNameSug button{border:0;border-radius:999px;padding:6px 11px;font:inherit;font-size:12.5px;font-weight:700;background:rgba(240,160,32,.16);color:var(--text-main);animation:cellIn .3s both}
+#cNameSug button small{opacity:.65;font-weight:600;margin-left:4px}
+.od{display:inline-block;height:1.2em;line-height:1.2em;overflow:hidden;vertical-align:bottom}
+.od>i{display:block;font-style:normal;will-change:transform}
+@keyframes mfIn{from{clip-path:circle(var(--r0,26px) at var(--cx,50%) var(--cy,90%))}to{clip-path:circle(160% at var(--cx,50%) var(--cy,90%))}}
+#modalForm.mf .modal-content{animation:mfIn .55s cubic-bezier(.32,.72,0,1) both}
+</style>
+<script>
+(function(){
+  const $=id=>document.getElementById(id), rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const vis=id=>{ const e=$(id); return !!e&&getComputedStyle(e).display!=='none'&&!e.hidden; };
+  /* 42. vuốt từ mép trái để quay lại */
+  (function(){ let g=null;
+    document.addEventListener('touchstart',e=>{ const t=e.touches[0]; g=(e.touches.length===1&&t.clientX<24&&(vis('modalDay')||vis('modalForm')))?{x:t.clientX,y:t.clientY}:null; },{capture:true,passive:true});
+    document.addEventListener('touchend',e=>{ if(!g) return; const t=e.changedTouches[0], dx=t.clientX-g.x, dy=Math.abs(t.clientY-g.y); g=null;
+      if(dx>70&&dy<70){ window.__ctfEdge=Date.now(); try{ if(vis('modalForm')) closeModal(); else closeDayModal(); }catch(x){} } },{capture:true,passive:true});
+    document.addEventListener('click',e=>{ if(Date.now()-(window.__ctfEdge||0)<500){ e.stopImmediatePropagation(); e.preventDefault(); } },true);
+  })();
+  /* 44. vùng chạm lớn hơn (không đổi hình) */
+  (function(){ const SEL='.card button,.card a,.btn-chip,.mchips button,.stp .s,.dm-nav button,.close-btn,.td-r,.undo-btn,#cNameSug button'; let t=0;
+    function pass(){ document.querySelectorAll(SEL).forEach(el=>{ if(el.__h44) return; el.__h44=1; const r=el.getBoundingClientRect(); if(!r.width||(r.width>=40&&r.height>=40)) return; const cs=getComputedStyle(el); if(cs.display==='none') return;
+        if(cs.position==='static') el.classList.add('hit-s');
+        if(getComputedStyle(el,'::after').content==='none') el.classList.add('hit-a'); else if(getComputedStyle(el,'::before').content==='none') el.classList.add('hit-b'); }); }
+    new MutationObserver(ms=>{ if(!ms.some(m=>m.addedNodes.length)) return; clearTimeout(t); t=setTimeout(pass,150); }).observe(document.body,{childList:true,subtree:true}); setTimeout(pass,600);
+  })();
+  /* 46. nhớ tab + vị trí cuộn */
+  (function(){ const K='ctfTab'; const ld=()=>{ try{return JSON.parse(localStorage.getItem(K)||'null');}catch(e){return null;} };
+    let st=ld()||{sc:{}}; const sv=()=>{ try{ const tb=document.body.dataset.tab||'cal'; st.t=Date.now(); st.tab=tb; if(tb!=='cal') st.sc[tb]=scrollY; localStorage.setItem(K,JSON.stringify(st)); }catch(e){} };
+    const _s=window.setTab; if(typeof _s==='function') window.setTab=function(t,o){ try{ const cur=document.body.dataset.tab||'cal'; if(cur!=='cal') st.sc[cur]=scrollY; }catch(e){} const r=_s.apply(this,arguments); sv(); return r; };
+    addEventListener('scroll',()=>{ clearTimeout(window.__tsv); window.__tsv=setTimeout(sv,300); },{passive:true}); document.addEventListener('visibilitychange',()=>{ if(document.hidden) sv(); });
+    setTimeout(()=>{ const s=ld(); if(!s||!s.tab||Date.now()-s.t>12*36e5||s.tab===(document.body.dataset.tab||'cal')||typeof _s!=='function') return; try{ _s(s.tab,{quiet:true}); const y=(s.sc&&s.sc[s.tab])||0; setTimeout(()=>scrollTo(0,y),120); }catch(e){} },1000);
+  })();
+  /* 47. nút + nở thành form */
+  (function(){ const f=$('modalForm'); if(!f||rm) return; const _o=window.openModal; if(typeof _o!=='function') return;
+    window.openModal=function(){ const btn=document.querySelector('.fab-create-btn:not(.fab-dep)'); const r=btn&&btn.getBoundingClientRect(); const out=_o.apply(this,arguments);
+      if(r&&r.width&&vis('modalForm')){ const mc=f.querySelector('.modal-content'); if(mc){ const b=mc.getBoundingClientRect(); mc.style.setProperty('--cx',(r.left+r.width/2-b.left)+'px'); mc.style.setProperty('--cy',(r.top+r.height/2-b.top)+'px'); mc.style.setProperty('--r0',(r.width/2)+'px'); f.classList.remove('mf'); void f.offsetWidth; f.classList.add('mf'); setTimeout(()=>f.classList.remove('mf'),650); } }
+      return out; };
+  })();
+  /* 48. tổng tiền cuộn như đồng hồ cơ */
+  (function(){ const el=$('totalRevenue'); if(!el||rm) return; let prev=el.textContent, busy=false;
+    const ob=new MutationObserver(()=>{ if(busy) return; const nw=el.textContent; if(nw===prev){ return; } const old=prev; prev=nw; if(!/\d/.test(old)||old==='0 đ'&&false) return;
+      const A=[...old], B=[...nw]; let out='', cols=[]; busy=true; el.textContent='';
+      const frag=document.createDocumentFragment();
+      for(let i=0;i<B.length;i++){ const ch=B[i], oc=A[A.length-B.length+i]; if(/\d/.test(ch)&&oc!==ch){ const o=/\d/.test(oc||'')?+oc:0, k=((+ch-o+10)%10)+10; const sp=document.createElement('span'); sp.className='od'; const col=document.createElement('i'); let h=''; for(let j=0;j<=k;j++) h+='<div>'+((o+j)%10)+'</div>'; col.innerHTML=h; sp.appendChild(col); frag.appendChild(sp); cols.push([col,k,B.length-i]); } else frag.appendChild(document.createTextNode(ch)); }
+      el.appendChild(frag); ob.takeRecords();
+      cols.forEach(([c,k,pos])=>{ try{ c.animate([{transform:'translateY(0)'},{transform:'translateY(-'+(k*1.2)+'em)'}],{duration:850+pos*60,easing:'cubic-bezier(.2,.8,.2,1)',fill:'forwards'}); }catch(e){} });
+      const tk=window.__odTk=(window.__odTk||0)+1; setTimeout(()=>{ if(window.__odTk!==tk) return; busy=true; el.textContent=prev; ob.takeRecords(); busy=false; },1200+cols.length*60); busy=false; });
+    ob.observe(el,{childList:true,characterData:true,subtree:true}); })();
+  /* 49. nhấn giữ thẻ khách -> menu nhanh */
+  (function(){ let tm=null,g=null,card=null; const close=()=>{ ['lpMenu','lpBack'].forEach(i=>{const e=$(i); if(e) e.remove();}); document.querySelectorAll('.card.lp').forEach(c=>c.classList.remove('lp')); };
+    const dg=v=>String(v||'').replace(/\D/g,'');
+    function show(c,x,y){ const ri=c.dataset.ri, r=(window.allValidData||allValidData||[]).find(z=>String(z._rowIndex)===String(ri)); if(!r) return; const ph=dg(getPhone(r)); const nm=String(r['Khách hàng']||findVal(r,'khách')||'Khách').trim();
+      close(); c.classList.add('lp'); const bk=document.createElement('div'); bk.id='lpBack'; bk.onclick=()=>{ if(Date.now()-(window.__lpAt||0)<600) return; close(); }; document.body.appendChild(bk);
+      const m=document.createElement('div'); m.id='lpMenu'; const it=[]; if(ph){ it.push(['📞 Gọi '+ph,()=>{ location.href='tel:'+ph; }]); it.push(['💬 Nhắn Zalo',()=>{ window.open('https://zalo.me/'+ph,'_blank'); }]); }
+      it.push(['📁 Link Drive',()=>openQuickLink('drive',ri)]); it.push(['✅ Tất toán',()=>requireSecurity('pay',ri),'dg']);
+      m.innerHTML='<b></b>'; m.firstChild.textContent=nm; it.forEach(([t,f,cl])=>{ const b=document.createElement('button'); b.textContent=t; if(cl) b.className=cl; b.onclick=()=>{ close(); setTimeout(f,60); }; m.appendChild(b); });
+      document.body.appendChild(m); const w=m.offsetWidth,h=m.offsetHeight; let L=Math.min(Math.max(10,x-w/2),innerWidth-w-10), T=y+14; if(T+h>innerHeight-10) T=Math.max(10,y-h-14); m.style.left=L+'px'; m.style.top=T+'px'; m.style.setProperty('--ox',(x-L)+'px'); window.__lpAt=Date.now(); }
+    document.addEventListener('touchstart',e=>{ clearTimeout(tm); const c=e.target.closest&&e.target.closest('.card[data-ri]'); if(!c||e.touches.length!==1||e.target.closest('input,textarea,select')){ g=null; return; } const t=e.touches[0]; g={x:t.clientX,y:t.clientY}; card=c; tm=setTimeout(()=>{ if(g){ show(card,g.x,g.y); g=null; } },480); },{capture:true,passive:true});
+    document.addEventListener('touchmove',e=>{ if(!g) return; const t=e.touches[0]; if(Math.hypot(t.clientX-g.x,t.clientY-g.y)>8){ clearTimeout(tm); g=null; } },{capture:true,passive:true});
+    ['touchend','touchcancel'].forEach(n=>document.addEventListener(n,()=>{ clearTimeout(tm); g=null; },{capture:true,passive:true}));
+    document.addEventListener('click',e=>{ if(Date.now()-(window.__lpAt||0)<700 && !e.target.closest('#lpMenu,#lpBack')){ e.stopImmediatePropagation(); e.preventDefault(); } },true);
+    document.addEventListener('contextmenu',e=>{ if(e.target.closest&&e.target.closest('.card')) e.preventDefault(); },true);
+  })();
+  /* 54. gợi ý khách cũ khi gõ tên */
+  (function(){ const inp=$('c_khach'); if(!inp) return; const box=document.createElement('div'); box.id='cNameSug'; (inp.closest('.form-group')||inp.parentNode).appendChild(box);
+    const nz=x=>(typeof normalizeStr==='function'?normalizeStr(x):String(x).toLowerCase()).trim();
+    function upd(){ const q=nz(inp.value); box.innerHTML=''; if(q.length<2) return; const seen=new Map();
+      (window.allValidData||allValidData||[]).forEach(r=>{ const n=String(r['Khách hàng']||findVal(r,'khách')||'').trim(); const k=nz(n); if(!k||k===q||k.indexOf(q)<0) return; const d=r._dateObj?+r._dateObj:0; const o=seen.get(k); if(!o||d>o.d) seen.set(k,{n,r,d,s:k.startsWith(q)?0:1}); });
+      [...seen.values()].sort((a,b)=>a.s-b.s||b.d-a.d).slice(0,4).forEach(x=>{ const b=document.createElement('button'); b.type='button'; const pk=String(findVal(x.r,'nội dung')||'').trim(); b.innerHTML=''; b.append(x.n); if(pk){ const sm=document.createElement('small'); sm.textContent=pk; b.appendChild(sm); }
+        b.onclick=()=>{ inp.value=x.n; try{ fillFromKnownClient(); }catch(e){} const sel=$('c_noidung'); if(sel&&pk&&[...sel.options].some(o=>o.value===pk)){ sel.value=pk; sel.dispatchEvent(new Event('change',{bubbles:true})); } box.innerHTML=''; }; box.appendChild(b); }); }
+    inp.addEventListener('input',upd); inp.addEventListener('blur',()=>setTimeout(()=>{ box.innerHTML=''; },250)); })();
 })();
 </script>
 </body>
