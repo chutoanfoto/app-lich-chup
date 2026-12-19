@@ -7,7 +7,7 @@
     <meta name="theme-color" content="#cdd4e6" media="(prefers-color-scheme: light)">
     <link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
     <script>try{window.__ef=fetch("https://script.google.com/macros/s/AKfycby9n6IbwFJIaACAmR1dQ5OgN9aSZW_9OwvlYYz5tUGgPPznrNhw_eiy97ilUIjbIosL6Q/exec").then(function(r){return r.json()}).catch(function(){return null})}catch(e){}</script>
-    <meta name="ctf-build" content="20261219-2100">
+    <meta name="ctf-build" content="20261219-2130">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Lịch Chụp Ảnh">
@@ -8822,6 +8822,7 @@ html body #island.idle.open{width:min(calc(100vw - 20px),392px);border-radius:36
 .od{display:inline-block;height:1.2em;line-height:1.2em;overflow:hidden;vertical-align:bottom}
 .od>i{display:block;font-style:normal;will-change:transform}
 @keyframes mfIn{from{clip-path:circle(var(--r0,26px) at var(--cx,50%) var(--cy,90%))}to{clip-path:circle(160% at var(--cx,50%) var(--cy,90%))}}
+#modalForm .modal-content{animation:dmUp .45s cubic-bezier(.32,.72,0,1) both}
 #modalForm.mf .modal-content{animation:mfIn .55s cubic-bezier(.32,.72,0,1) both}
 </style>
 <script>
@@ -8852,7 +8853,7 @@ html body #island.idle.open{width:min(calc(100vw - 20px),392px);border-radius:36
   /* 47. nút + nở thành form */
   (function(){ const f=$('modalForm'); if(!f||rm) return; const _o=window.openModal; if(typeof _o!=='function') return;
     window.openModal=function(){ const btn=document.querySelector('.fab-create-btn:not(.fab-dep)'); const r=btn&&btn.getBoundingClientRect(); const out=_o.apply(this,arguments);
-      if(r&&r.width&&vis('modalForm')){ const mc=f.querySelector('.modal-content'); if(mc){ const b=mc.getBoundingClientRect(); mc.style.setProperty('--cx',(r.left+r.width/2-b.left)+'px'); mc.style.setProperty('--cy',(r.top+r.height/2-b.top)+'px'); mc.style.setProperty('--r0',(r.width/2)+'px'); f.classList.remove('mf'); void f.offsetWidth; f.classList.add('mf'); setTimeout(()=>f.classList.remove('mf'),650); } }
+      if(r&&r.width&&vis('modalForm')){ const mc=f.querySelector('.modal-content'); if(mc){ const b=mc.getBoundingClientRect(); mc.style.setProperty('--cx',(r.left+r.width/2-b.left)+'px'); mc.style.setProperty('--cy',(r.top+r.height/2-b.top)+'px'); mc.style.setProperty('--r0',(r.width/2)+'px'); f.classList.remove('mf'); void f.offsetWidth; f.classList.add('mf'); } }
       return out; };
   })();
   /* 48. tổng tiền cuộn như đồng hồ cơ */
