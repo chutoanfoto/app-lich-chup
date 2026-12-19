@@ -7,7 +7,7 @@
     <meta name="theme-color" content="#cdd4e6" media="(prefers-color-scheme: light)">
     <link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
     <script>try{window.__ef=fetch("https://script.google.com/macros/s/AKfycby9n6IbwFJIaACAmR1dQ5OgN9aSZW_9OwvlYYz5tUGgPPznrNhw_eiy97ilUIjbIosL6Q/exec").then(function(r){return r.json()}).catch(function(){return null})}catch(e){}</script>
-    <meta name="ctf-build" content="20261219-2250">
+    <meta name="ctf-build" content="20261219-2300">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Lịch Chụp Ảnh">
@@ -6400,6 +6400,8 @@ body,#bookingList{-webkit-overflow-scrolling:touch}
             else if (kind === 'sun') for (let i = 0; i < 9; i++) h += `<i style="left:${(8 + i * 10.5).toFixed(1)}%;top:${(15 + (i * 37) % 60)}%;animation-delay:${(i * 0.27).toFixed(2)}s"></i>`;
             else for (let i = 0; i < 3; i++) h += `<i style="top:${10 + i * 28}%;animation-delay:${-i * 3}s;animation-duration:${9 + i * 3}s"></i>`;
             fx.innerHTML = h; el.insertBefore(fx, el.firstChild); setTimeout(() => fx.classList.add('end'), 7000);
+            const pv = window.__wxLast; window.__wxLast = { kind, t: Date.now() };
+            if (pv && pv.kind !== kind && Date.now() - pv.t < 20000) { const gh = document.createElement('div'); gh.className = 'wx-fx fx-' + pv.kind + ' ghost'; gh.innerHTML = fx.innerHTML.replace(/<i/g, '<i'); gh.firstChild && (gh.innerHTML = ''); el.insertBefore(gh, el.firstChild); setTimeout(() => gh.remove(), 1100); }
         } catch (e) {}
         const tl = host.querySelector('.tl'); if (tl) host.insertBefore(el, tl); else host.appendChild(el);
         const btn = document.querySelector('.day-reopen'); if (btn && !btn.querySelector('.wx-mini')) btn.insertAdjacentHTML('beforeend', ` <span class="wx-mini ${items[0].s.lvl}">${icon(items[0].s.c, items[0].s.p)} ${items[0].s.t}°${items[0].s.p >= 30 ? ' · mưa ' + items[0].s.p + '%' : ''}</span>`);
@@ -9030,6 +9032,51 @@ html:root:root body .toast-msg.show{animation:toastDrop .55s cubic-bezier(.34,1.
         w.appendChild(b); }); }
     new MutationObserver(ms=>{ if(!ms.some(m=>m.addedNodes.length)) return; clearTimeout(t); t=setTimeout(pass,80); }).observe(document.body,{childList:true,subtree:true}); pass();
   })();
+})();
+</script>
+<style id="an43Css">
+/* 117 */
+@keyframes fxIn{from{opacity:0}}
+.wx-fx:not(.ghost){animation:fxIn .9s ease backwards}
+.wx-fx.ghost{animation:fxOut 1s ease forwards;background:var(--ghost-bg,transparent)}
+@keyframes fxOut{from{opacity:.9}to{opacity:0}}
+.wx-fx.ghost.fx-rain{background:linear-gradient(180deg,rgba(80,130,220,.28),transparent)}
+.wx-fx.ghost.fx-sun{background:radial-gradient(circle at 85% 0,rgba(255,200,60,.45),transparent 65%)}
+.wx-fx.ghost.fx-cloud{background:linear-gradient(180deg,rgba(160,170,190,.25),transparent)}
+.wx-fx.ghost::before{display:none}
+/* 123 */
+#tabBar .tb-glow{position:absolute;left:0;top:4px;bottom:4px;border-radius:16px;z-index:0;pointer-events:none;background:linear-gradient(180deg,color-mix(in srgb,var(--accent-gold) 30%,transparent),color-mix(in srgb,var(--accent-gold) 16%,transparent));box-shadow:0 0 0 .5px color-mix(in srgb,var(--accent-gold) 40%,transparent),0 6px 18px -6px color-mix(in srgb,var(--accent-gold) 70%,transparent);will-change:transform}
+html:root:root body #tabBar .tb.on{background:transparent!important}
+#tabBar .tb{z-index:1}
+</style>
+<script>
+(function(){
+  const rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  /* 123. đốm sáng trượt theo tab */
+  (function(){ const bar=document.getElementById('tabBar'); if(!bar) return; const g=document.createElement('i'); g.className='tb-glow'; bar.insertBefore(g,bar.firstChild); let x=null;
+    function move(first){ const on=bar.querySelector('.tb.on'); if(!on){ g.style.opacity=0; return; } g.style.opacity=1; const nx=on.offsetLeft, w=on.offsetWidth; g.style.width=w+'px';
+      if(x===null||first||rm){ g.style.transform='translateX('+nx+'px)'; x=nx; return; }
+      if(nx===x) return; const mid=(x+nx)/2, sx=1+Math.min(.6,Math.abs(nx-x)/Math.max(1,w)*.22);
+      g.animate([{transform:'translateX('+x+'px) scaleX(1)'},{transform:'translateX('+mid+'px) scaleX('+sx+')',offset:.45},{transform:'translateX('+nx+'px) scaleX(1)'}],{duration:480,easing:'cubic-bezier(.34,1.3,.5,1)',fill:'forwards'}).onfinish=function(){ g.style.transform='translateX('+nx+'px)'; };
+      g.style.transform='translateX('+nx+'px)'; x=nx; }
+    new MutationObserver(()=>move(false)).observe(bar,{attributes:true,subtree:true,attributeFilter:['class']}); addEventListener('resize',()=>{ x=null; move(true); }); setTimeout(()=>move(true),150); setTimeout(()=>move(true),900); })();
+  /* 125. chữ trên viên thuốc đổi kiểu cuộn */
+  (function(){ const _u=window.updateIsland; if(typeof _u!=='function'||rm) return;
+    window.updateIsland=function(){ const el=document.getElementById('island'); const pv={}; if(el) ['b','small'].forEach(k=>{ const n=el.querySelector('.isl-txt '+k); pv[k]=n?n.textContent:null; });
+      const r=_u.apply(this,arguments);
+      try{ if(el) ['b','small'].forEach(k=>{ const n=el.querySelector('.isl-txt '+k); if(!n||pv[k]==null||pv[k]===n.textContent) return; const p=n.parentNode; if(getComputedStyle(p).position==='static') p.style.position='relative';
+        n.animate([{transform:'translateY(80%)',opacity:0},{transform:'none',opacity:1}],{duration:360,easing:'cubic-bezier(.32,.72,0,1)'});
+        const gh=n.cloneNode(false); gh.textContent=pv[k]; gh.style.cssText+=';position:absolute;left:0;top:'+n.offsetTop+'px;pointer-events:none;max-width:100%'; p.appendChild(gh);
+        gh.animate([{transform:'none',opacity:.9},{transform:'translateY(-80%)',opacity:0}],{duration:320,easing:'cubic-bezier(.32,.72,0,1)',fill:'forwards'}).onfinish=()=>gh.remove(); }); }catch(e){}
+      return r; }; })();
+  /* 124. nảy đàn hồi ở cuối trang */
+  (function(){ if(rm) return; const box=document.querySelector('.container'); if(!box) return; let y0=null,dy=0,on=false;
+    const atEnd=()=>Math.ceil(scrollY+innerHeight)>=document.documentElement.scrollHeight-1;
+    const busy=()=>document.body.classList.contains('modal-open')||document.body.classList.contains('gs-open');
+    document.addEventListener('touchstart',e=>{ y0=(e.touches.length===1&&!busy())?e.touches[0].clientY:null; dy=0; on=false; },{passive:true});
+    document.addEventListener('touchmove',e=>{ if(y0==null) return; const d=y0-e.touches[0].clientY; if(d<=0||!atEnd()){ if(on){ box.style.transform=''; on=false; } return; } dy=34*(1-Math.exp(-d/170)); on=true; box.style.transition='none'; box.style.transform='translateY('+(-dy).toFixed(1)+'px)'; },{passive:true});
+    const end=()=>{ if(!on) { y0=null; return; } on=false; y0=null; box.style.transition='transform .55s cubic-bezier(.34,1.56,.5,1)'; box.style.transform=''; setTimeout(()=>{ box.style.transition=''; },600); };
+    document.addEventListener('touchend',end,{passive:true}); document.addEventListener('touchcancel',end,{passive:true}); })();
 })();
 </script>
 </body>
