@@ -7,7 +7,7 @@
     <meta name="theme-color" content="#cdd4e6" media="(prefers-color-scheme: light)">
     <link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
     <script>try{window.__ef=fetch("https://script.google.com/macros/s/AKfycby9n6IbwFJIaACAmR1dQ5OgN9aSZW_9OwvlYYz5tUGgPPznrNhw_eiy97ilUIjbIosL6Q/exec").then(function(r){return r.json()}).catch(function(){return null})}catch(e){}</script>
-    <meta name="ctf-build" content="20261219-1100">
+    <meta name="ctf-build" content="20261219-1500">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Lịch Chụp Ảnh">
@@ -7644,7 +7644,7 @@ html:root:root body .action-link-btn.maps:not(.link-add) svg,html:root:root body
 /* ---- cửa sổ ngày: kéo đóng + vuốt đổi ngày ---- */
 #modalDay .day-sheet{will-change:transform;touch-action:pan-y}
 #modalDay .day-sheet.dragging{transition:none!important}
-#modalDay .day-sheet.snap{transition:transform .28s cubic-bezier(.2,.9,.3,1)}
+#modalDay .day-sheet.snap{transition:transform .32s cubic-bezier(.32,.72,0,1)}
 .dm-grab{width:40px;height:5px;border-radius:5px;background:var(--divider-line);opacity:.9;margin:2px auto 8px;flex:none}
 .dm-nav{display:inline-flex;gap:6px;margin-left:auto;margin-right:8px}
 .dm-nav button{width:34px;height:34px;border-radius:50%;border:1px solid var(--divider-line);background:var(--widget-inner-bg);color:var(--text-main);font:inherit;font-size:20px;font-weight:700;line-height:1;display:inline-flex;align-items:center;justify-content:center;padding:0 0 3px;touch-action:manipulation}
@@ -7775,7 +7775,7 @@ body.cal-week #iosCalTouchArea :is(.ios-cal-weekdays,#iosCalGrid,#calNextBar,#ca
             if (mode === 'drag') {
                 sheet.classList.remove('dragging'); sheet.classList.add('snap');
                 if (dy > [80, 120, 180][SN()] || (dy > [36, 50, 80][SN()] && dy / dt > [0.4, 0.55, 0.8][SN()])) { sheet.style.transform = 'translateY(100%)'; hap(); setTimeout(() => { closeDayModal(); sheet.classList.remove('snap'); sheet.style.transform = ''; }, 230); }
-                else { sheet.style.transform = ''; setTimeout(() => sheet.classList.remove('snap'), 300); }
+                else { sheet.style.transition = 'transform .6s cubic-bezier(.34,1.56,.64,1)'; sheet.style.transform = ''; setTimeout(() => { sheet.classList.remove('snap'); sheet.style.transition = ''; }, 620); }
             } else if (mode === 'swipe' && Math.abs(ax) > [42, 64, 100][SN()]) shift(ax < 0 ? 1 : -1);
             x0 = null; mode = '';
         };
@@ -7789,7 +7789,8 @@ body.cal-week #iosCalTouchArea :is(.ios-cal-weekdays,#iosCalGrid,#calNextBar,#ca
         function steps(r) {
             const mo = moneyOf(r), ld = getLastShootDate(r), today = t0();
             const s1 = mo.coc > 0 || mo.settled, s2 = !!(ld && ld < today), s3 = hasDrive(r), s4 = mo.settled || mo.conLai <= 0 && mo.tong > 0;
-            return [['Cọc', s1], ['Chụp', s2], ['Drive', s3], ['Tất toán', s4]];
+            const late = !s3 && ld && Math.round((today - ld) / 864e5) > 7, ld7 = late ? Math.round((today - ld) / 864e5) : 0;
+            return [['Cọc', s1], ['Chụp', s2], [late ? 'Quá ' + ld7 + ' ngày' : 'Drive', s3, late], ['Tất toán', s4]];
         }
         function deco() {
             document.querySelectorAll('.card[data-ri]:not([data-stp])').forEach(c => {
@@ -7797,7 +7798,7 @@ body.cal-week #iosCalTouchArea :is(.ios-cal-weekdays,#iosCalGrid,#calNextBar,#ca
                 const r = rowByIndex(allValidData, c.getAttribute('data-ri')); if (!r) return;
                 const st = steps(r); let cur = st.findIndex(x => !x[1]);
                 const el = document.createElement('div'); el.className = 'stp';
-                el.innerHTML = st.map((x, i) => `<div class="s ${x[1] ? 'on' : ''} ${i === cur ? 'cur' : ''}"><i></i><em>${x[0]}</em></div>`).join('');
+                el.innerHTML = st.map((x, i) => `<div class="s ${x[1] ? 'on' : ''} ${i === cur ? 'cur' : ''} ${x[2] ? 'late' : ''}" data-k="${i}"><i></i><em>${x[0]}</em></div>`).join('');
                 const w = c.querySelector('.card-badges-wrap'); if (w) w.insertAdjacentElement('afterend', el);
             });
         }
@@ -8275,7 +8276,7 @@ html:root:root body .ios-cal-grid.slide-l,html:root:root body .ios-cal-grid.slid
     window.closeDayModal = function () {
         if (md.style.display !== 'flex' || md.classList.contains('closing')) return;
         const sh = md.querySelector('.day-sheet'), dragged = sh && ((sh.style.transform && sh.style.transform !== 'none') || sh.classList.contains('dragging') || sh.classList.contains('snap'));
-        if (dragged || document.hidden) return _close.apply(this, arguments);
+        if (dragged || document.hidden || window.__noCloseAnim) return _close.apply(this, arguments);
         const self = this, args = arguments; md.classList.remove('pop'); md.classList.add('closing');
         ct = setTimeout(() => { md.classList.remove('closing'); _close.apply(self, args); }, 300);
     };
@@ -8405,6 +8406,144 @@ html:root:root[data-dk="1"] #modalForm .form-total{background:rgba(255,255,255,.
         if (Date.now() - lastEnd > 700) return;           // click không đến từ cảm ứng vừa rồi
         if (!lastClean) { e.stopImmediatePropagation(); e.preventDefault(); }
     }, true);
+})();
+</script>
+
+<style id="ux34Css">
+/* ===== v34: chuyển cảnh ô→cửa sổ, lưới hiện lần lượt, tiến trình bấm được, chấm quá hạn, chip tiền ===== */
+#modalDay.zm.pop .day-sheet,#modalDay.zm.closing .day-sheet{animation:none!important}
+@keyframes cellIn{from{opacity:0;transform:translate3d(0,9px,0) scale(.88)}to{opacity:1;transform:none}}
+.ios-cal-grid.stg .ios-cal-cell{animation:cellIn .55s cubic-bezier(.32,.72,0,1) backwards;animation-delay:calc(var(--r,0) * 38ms)}
+.ios-cal-cell .ov-dot{position:absolute;top:3px;right:5px;width:7px;height:7px;border-radius:50%;background:#ff453a;box-shadow:0 0 0 1.5px rgba(255,255,255,.85),0 0 8px rgba(255,69,58,.7);pointer-events:none;animation:ovPulse 2s ease-in-out infinite}
+@keyframes ovPulse{50%{transform:scale(1.25)}}
+.stp{pointer-events:auto!important}
+.stp .s{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .4s cubic-bezier(.34,1.56,.64,1)}
+.stp .s:active{transform:scale(.9);transition-duration:.07s}
+.stp .s.late i{border-color:#ff453a;background:#ff6b61;box-shadow:0 0 0 3px rgba(255,69,58,.2);animation:ovPulse 1.6s ease-in-out infinite}
+.stp .s.late em{color:#ff453a}
+.ch-debt{display:inline-block;margin-top:5px;padding:3px 9px;border-radius:999px;background:rgba(255,69,58,.14);color:#e0352b;font-weight:800;font-size:11.5px}
+@keyframes cfIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.conflict-warning-box.show{animation:cfIn .35s cubic-bezier(.32,.72,0,1)}
+.mchips{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:-2px 0 12px}
+.mchips small{width:100%;font-size:10.5px;font-weight:800;letter-spacing:.5px;color:var(--text-muted);text-transform:uppercase;margin-bottom:1px}
+.mchips button{border:0;border-radius:999px;padding:6px 12px;font:inherit;font-size:12.5px;font-weight:800;color:var(--text-main);background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(255,255,255,.5));box-shadow:inset 0 1px 0 #fff,0 3px 8px -5px rgba(40,50,110,.4)}
+html:root:root[data-dk="1"] .mchips button{background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.06));box-shadow:inset 0 1px 0 rgba(255,255,255,.22)}
+.mchips button.clr{color:#e0352b}
+</style>
+<script>
+(function () {
+    const $ = id => document.getElementById(id);
+    /* ---------- (4) rung phản hồi theo ngữ cảnh ---------- */
+    const H = { select: [0], ok: [0, 85], warn: [0, 130], err: [0, 60, 120] };
+    window.ctfHap = function (kind) { try { (H[kind] || H.select).forEach(t => setTimeout(() => window.ctfHaptic && ctfHaptic(), t)); } catch (e) {} };
+    const _sel = window.selectCalendarDay; if (_sel) window.selectCalendarDay = function () { ctfHap('select'); return _sel.apply(this, arguments); };
+    const _toast = window.showToast;
+    if (_toast) window.showToast = function (m) { try { const t = String(m || ''); if (/lỗi|thất bại|không thể|không sao|sai|chưa/i.test(t)) ctfHap('err'); else if (/đã |thành công|hoàn tác/i.test(t)) ctfHap('ok'); } catch (e) {} return _toast.apply(this, arguments); };
+    const _sub = window.showUndoBar; if (_sub) window.showUndoBar = function () { ctfHap('warn'); initShake(); return _sub.apply(this, arguments); };
+
+    /* ---------- (5) lắc máy để hoàn tác xóa ---------- */
+    let shakeOn = false, lastS = 0, cnt = 0, permAsked = false;
+    function initShake() {
+        if (shakeOn) return; shakeOn = true;
+        window.addEventListener('devicemotion', e => {
+            const a = e.accelerationIncludingGravity; if (!a) return;
+            const g = Math.hypot(a.x || 0, a.y || 0, a.z || 0); const now = Date.now();
+            if (g > 24) { if (now - lastS > 90) { cnt = now - lastS < 700 ? cnt + 1 : 1; lastS = now; } if (cnt >= 3) { cnt = 0; const bar = $('undoBar'); if (bar && bar.classList.contains('show') && window.undoDelete) { ctfHap('ok'); undoDelete(); } } }
+        }, { passive: true });
+    }
+    document.addEventListener('click', e => {      // iOS cần xin quyền cảm biến trong lúc người dùng chạm
+        if (permAsked) return; const b = e.target.closest && e.target.closest('.btn-delete,.btn-confirm-del,[onclick*="delete"]'); if (!b) return;
+        permAsked = true; try { if (window.DeviceMotionEvent && DeviceMotionEvent.requestPermission) DeviceMotionEvent.requestPermission().then(r => { if (r === 'granted') initShake(); }).catch(() => {}); else initShake(); } catch (er) {}
+    }, true);
+    const ub = $('undoText'); if (ub && !$('undoText').dataset.sh) { ub.dataset.sh = 1; }
+
+    /* ---------- (1)(2) cửa sổ ngày mở ra từ chính ô vừa chạm ---------- */
+    const md = $('modalDay'); let last = null, zr = null;
+    document.addEventListener('click', e => { const c = e.target.closest && e.target.closest('#iosCalGrid .ios-cal-cell[data-d],#iosCalGrid2 .ios-cal-cell[data-d]'); if (c) { const r = c.getBoundingClientRect(); last = { x: r.x, y: r.y, w: r.width, h: r.height, t: Date.now() }; } }, true);
+    if (md) {
+        const _o = window.openDayModal, _c = window.closeDayModal;
+        const from = (rc, sh, b) => ({ transform: 'translate3d(' + (rc.x + rc.w / 2 - (b.x + b.width / 2)) + 'px,' + (rc.y + rc.h / 2 - (b.y + b.height / 2)) + 'px,0) scale(.2)', opacity: 0, borderRadius: '44px' });
+        window.openDayModal = function () {
+            const was = md.style.display === 'flex', rc = last && Date.now() - last.t < 900 ? last : null; last = null;
+            if (!was && rc) md.classList.add('zm');
+            const r = _o.apply(this, arguments);
+            if (!was && md.style.display === 'flex' && rc && !window.matchMedia('(prefers-reduced-motion:reduce)').matches) {
+                const sh = md.querySelector('.day-sheet'); sh.getAnimations().forEach(a => a.cancel());
+                const b = sh.getBoundingClientRect(), br = getComputedStyle(sh).borderRadius; zr = rc;
+                sh.animate([from(rc, sh, b), { transform: 'translate3d(0,0,0) scale(1)', opacity: 1, borderRadius: br }], { duration: 560, easing: 'cubic-bezier(.32,.72,0,1)' });
+            } else if (!rc) { md.classList.remove('zm'); zr = null; }
+            return r;
+        };
+        window.closeDayModal = function () {
+            if (md.style.display !== 'flex' || md.classList.contains('closing')) return;
+            const sh = md.querySelector('.day-sheet'), dragged = sh && ((sh.style.transform && sh.style.transform !== 'none') || sh.classList.contains('dragging') || sh.classList.contains('snap'));
+            if (!zr || dragged || !md.classList.contains('zm')) return _c.apply(this, arguments);
+            let rc = zr; try { const d = calSelectedDate, c = document.querySelector('#iosCalGrid .ios-cal-cell[data-y="' + d.getFullYear() + '"][data-m="' + d.getMonth() + '"][data-d="' + d.getDate() + '"]:not(.other-month)'); if (c) { const r = c.getBoundingClientRect(); rc = { x: r.x, y: r.y, w: r.width, h: r.height }; } } catch (e) {}
+            const b = sh.getBoundingClientRect(), self = this, args = arguments; md.classList.add('closing');
+            const an = sh.animate([{ transform: 'translate3d(0,0,0) scale(1)', opacity: 1 }, from(rc, sh, b)], { duration: 320, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' });
+            setTimeout(() => { an.cancel(); md.classList.remove('closing', 'zm'); window.__noCloseAnim = true; try { _c.apply(self, args); } finally { window.__noCloseAnim = false; } zr = null; }, 320);
+        };
+    }
+
+    /* ---------- (3)(8) lưới hiện lần lượt + chấm quá 7 ngày chưa giao ảnh ---------- */
+    let lastKey = '', stgT = null;
+    function decorate() {
+        const g = $('iosCalGrid'); if (!g) return;
+        const key = calViewYear + '-' + calViewMonth;
+        const today = new Date(); today.setHours(0, 0, 0, 0);
+        const late = {};
+        (allValidData || []).forEach(r => { try { const ld = getLastShootDate(r); if (!ld) return; const d = new Date(ld.getFullYear(), ld.getMonth(), ld.getDate()); if (Math.round((today - d) / 864e5) > 7 && !driveOf(r)) late[d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate()] = 1; } catch (e) {} });
+        [g, $('iosCalGrid2')].filter(Boolean).forEach(grid => grid.querySelectorAll('.ios-cal-cell[data-d]').forEach((c, i) => {
+            c.style.setProperty('--r', Math.floor(i / 7));
+            const k = c.dataset.y + '-' + c.dataset.m + '-' + c.dataset.d, has = c.querySelector('.ov-dot');
+            if (late[k] && !c.classList.contains('other-month')) { if (!has) { const d = document.createElement('i'); d.className = 'ov-dot'; c.appendChild(d); } } else if (has) has.remove();
+        }));
+        if (key !== lastKey) { lastKey = key; g.classList.add('stg'); clearTimeout(stgT); stgT = setTimeout(() => g.classList.remove('stg'), 900); }
+    }
+    const _rc = window.renderCalendarView; window.renderCalendarView = function () { const r = _rc.apply(this, arguments); try { decorate(); } catch (e) {} return r; };
+    try { decorate(); } catch (e) {}
+
+    /* ---------- (7) tiến trình bấm được ---------- */
+    document.addEventListener('click', e => {
+        const s = e.target.closest && e.target.closest('.stp .s'); if (!s) return;
+        const card = s.closest('.card[data-ri]'); if (!card) return; e.stopPropagation();
+        const ri = card.getAttribute('data-ri'), k = +s.dataset.k, on = s.classList.contains('on');
+        ctfHap('select');
+        if (k === 0 && !on && window.openDepositQR) openDepositQR(ri);
+        else if (k === 1) showToast(on ? 'Đã chụp xong' : 'Tự cập nhật khi đến ngày chụp');
+        else if (k === 2) openQuickLink('drive', ri);
+        else if (k === 3 && !on) requireSecurity('pay', ri);
+        else if (on) showToast('Bước này đã xong');
+    }, true);
+
+    /* ---------- (12) gợi ý khách cũ: thêm cảnh báo nợ ---------- */
+    const _f = window.fillFromKnownClient;
+    if (_f) window.fillFromKnownClient = function () {
+        const r = _f.apply(this, arguments);
+        try {
+            const key = normalizeStr($('c_khach').value).trim(), hint = $('clientHint'); if (!key || !hint || !hint.innerHTML) return r;
+            const debt = allValidData.filter(x => normalizeStr(x['Khách hàng'] || findVal(x, 'khách')).trim() === key).reduce((t, x) => t + moneyOf(x).conLai, 0);
+            if (debt > 0) hint.insertAdjacentHTML('beforeend', '<br><span class="ch-debt">⚠ Còn nợ ' + formatMoney(debt) + ' từ lần trước</span>');
+        } catch (e) {}
+        return r;
+    };
+
+    /* ---------- (16) chip cộng tiền nhanh ---------- */
+    ['c', 'e'].forEach(p => {
+        const f = $(p + '_coc'); if (!f) return; const row = f.closest('.form-row3'); if (!row || row.nextElementSibling && row.nextElementSibling.classList.contains('mchips')) return;
+        const ids = [p + '_gia', p + '_phi', p + '_coc'].filter(i => $(i)), names = { gia: 'Giá gói', phi: 'Phí đi lại', coc: 'Tiền cọc' };
+        let cur = p + '_coc';
+        const box = document.createElement('div'); box.className = 'mchips';
+        const lab = () => 'Cộng nhanh vào: ' + (names[cur.split('_')[1]] || '');
+        box.innerHTML = '<small>' + lab() + '</small>' + [[100000, '+100k'], [200000, '+200k'], [500000, '+500k'], [1000000, '+1tr']].map(x => '<button type="button" data-v="' + x[0] + '">' + x[1] + '</button>').join('') + '<button type="button" class="clr">Xóa</button>';
+        row.insertAdjacentElement('afterend', box);
+        ids.forEach(i => $(i).addEventListener('focus', () => { cur = i; box.querySelector('small').textContent = lab(); }));
+        box.addEventListener('click', e => {
+            const b = e.target.closest('button'); if (!b) return; const el = $(cur);
+            const v = b.classList.contains('clr') ? 0 : (parseNum(el.value) || 0) + +b.dataset.v;
+            el.value = v ? v.toLocaleString('vi-VN') : ''; el.dispatchEvent(new Event('input', { bubbles: true })); ctfHap('select');
+        });
+    });
 })();
 </script>
 </body>
