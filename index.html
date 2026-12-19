@@ -7,7 +7,7 @@
     <meta name="theme-color" content="#cdd4e6" media="(prefers-color-scheme: light)">
     <link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
     <script>try{window.__ef=fetch("https://script.google.com/macros/s/AKfycby9n6IbwFJIaACAmR1dQ5OgN9aSZW_9OwvlYYz5tUGgPPznrNhw_eiy97ilUIjbIosL6Q/exec").then(function(r){return r.json()}).catch(function(){return null})}catch(e){}</script>
-    <meta name="ctf-build" content="20261219-1500">
+    <meta name="ctf-build" content="20261219-1800">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Lịch Chụp Ảnh">
@@ -2409,9 +2409,12 @@ body.peeking .ios-cal-cell:not(.peek-src), body.peeking .cal-summary, body.peeki
         const IG_ICON = `<svg width="18" height="18" viewBox="0 0 24 24" fill="url(#ig-grad)"><defs><linearGradient id="ig-grad" x1="2" y1="2" x2="22" y2="22"><stop offset="0%" stop-color="#f09433"/><stop offset="25%" stop-color="#e6683c"/><stop offset="50%" stop-color="#dc2743"/><stop offset="75%" stop-color="#cc2366"/><stop offset="100%" stop-color="#bc1888"/></linearGradient></defs><rect x="2" y="2" width="20" height="20" rx="5" ry="5" fill="none" stroke="url(#ig-grad)" stroke-width="2"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" fill="none" stroke="url(#ig-grad)" stroke-width="2"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5" stroke="url(#ig-grad)" stroke-width="2"></line></svg>`;
         const ZALO_ICON = `<span style="background:#0068FF; color:#fff; font-size:10px; font-weight:800; padding:0 6px; border-radius:5px; height:18px; line-height:18px; display:inline-block;">Zalo</span>`;
 
+        const __NS = new Map();
         function normalizeStr(str) {
             if(!str) return '';
-            return str.toString().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
+            const k = str.toString(); let v = __NS.get(k);
+            if (v === undefined) { v = k.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase(); if (__NS.size > 6000) __NS.clear(); __NS.set(k, v); }
+            return v;
         }
 
         // ======== TIỆN ÍCH BẢO MẬT & CHUẨN HÓA DỮ LIỆU (BẢN VÁ LỖI) ========
@@ -2476,7 +2479,8 @@ body.peeking .ios-cal-cell:not(.peek-src), body.peeking .cal-summary, body.peeki
 
         // ---- Đọc cột theo từ khóa (đã sửa lỗi nhầm "SĐT" với "SĐT Zalo") ----
         const SIDE_COLS = ['zalo', 'facebook', 'instagram', 'maps', 'drive'];
-        function normKey(k) { return String(k).normalize('NFC').toLowerCase().trim(); }
+        const __NK = new Map();
+        function normKey(k) { let v = __NK.get(k); if (v === undefined) { v = String(k).normalize('NFC').toLowerCase().trim(); if (__NK.size > 4000) __NK.clear(); __NK.set(k, v); } return v; }
         function findKey(row, keyword, strict) {
             if (!row) return null;
             const kw = normKey(keyword);
@@ -5547,9 +5551,31 @@ async function travelWarnings(items) {
     }
     return out;
 }
+// Thẻ lộ trình trong ngày: các điểm theo giờ + tổng quãng đường
+async function routeCard(items) {
+    const host = $('dayModalCards'); if (!host) return;
+    const list = items.filter(i => i.addr).map(i => Object.assign({}, i, window.parseSpan(i.time))).sort((a, b) => a.s - b.s);
+    host.querySelectorAll('.dm-route').forEach(e => e.remove());
+    if (list.length < 2) return;
+    const key = list.map(i => i.addr).join('|');
+    let km = 0, min = 0, legs = [];
+    for (let i = 0; i + 1 < list.length; i++) {
+        if (sameAddr(list[i].addr, list[i + 1].addr)) { legs.push(null); continue; }
+        const t = await travelInfo(list[i].addr, list[i + 1].addr); legs.push(t); if (t) { km += +t.km || 0; min += +t.min || 0; }
+    }
+    if (!$('dayModalCards') || host.querySelectorAll('.dm-route').length) return;
+    const got = legs.filter(Boolean).length; if (!got && legs.some(l => l === undefined || l === null) && legs.every(l => l === null) && list.every((x, i) => i === 0 || sameAddr(x.addr, list[0].addr))) return;
+    const hh = m => String(Math.floor(m / 60) % 24).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+    const stops = list.map((x, i) => `<div class="rt-s"><i>${i + 1}</i><span><b>${esc(x.name)}</b><small>${hh(x.s)} · ${esc(x.addr)}</small></span></div>` + (i < legs.length ? `<div class="rt-l">${legs[i] ? '↓ ' + legs[i].km + ' km · ~' + legs[i].min + ' phút' : '↓ cùng địa điểm / chưa tính được'}</div>` : '')).join('');
+    const url = 'https://www.google.com/maps/dir/?api=1&origin=' + encodeURIComponent(list[0].addr) + '&destination=' + encodeURIComponent(list[list.length - 1].addr) + (list.length > 2 ? '&waypoints=' + encodeURIComponent(list.slice(1, -1).map(x => x.addr).join('|')) : '') + '&travelmode=driving';
+    const el = document.createElement('div'); el.className = 'dm-route';
+    el.innerHTML = `<div class="rt-h"><b>Lộ trình hôm nay</b><span>${got ? Math.round(km * 10) / 10 + ' km · ~' + min + ' phút lái' : 'chưa tính được'}</span></div>${stops}<a class="rt-go" href="${url}" target="_blank" rel="noopener">Mở lộ trình trên Google Maps</a>`;
+    const first = host.querySelector('.dm-meta'); host.insertBefore(el, first ? first.nextSibling : host.firstChild);
+}
 window.tlTravelFill = async function (rows, date) {
     const host = document.querySelector('#dayModalCards .tl'); if (!host || rows.length < 2) return;
     const items = rows.map(r => ({ name: (r['Khách hàng'] || '').toString().trim() || 'Khách', addr: addrOf(r), time: timeOnDate(r, date) }));
+    try { await routeCard(items); } catch (e) {}
     const w = await travelWarnings(items); if (!w.length) return;
     const el = document.createElement('div'); el.className = 'tl-warn tl-travel'; el.innerHTML = w.join('<br>');
     const free = host.querySelector('.tl-free'); host.insertBefore(el, free);
@@ -7426,9 +7452,9 @@ html{overscroll-behavior-y:none}
     return window.scrollY>1;
   }
   function draw(dy){
-    var p=Math.min(1,dy/TH), e=1-Math.pow(1-p,2), sh=Math.min(dy*.34,78);
-    pos(sh); el.style.opacity=Math.min(1,p*2.2); el.style.transform='scale('+(.5+.5*e)+')';
-    pg.style.strokeDashoffset=(100.5*(1-p)).toFixed(1); shift(Math.min(dy*.34,78),false);
+    var p=Math.min(1,dy/TH), e=1-Math.pow(1-p,2), sh=78*(1-Math.exp(-dy/150));
+    pos(sh); el.style.opacity=Math.min(1,p*2.2); el.style.transform='scale('+(.5+.5*e)+','+(.5+.5*e+(1-p)*.12).toFixed(3)+')';
+    pg.style.strokeDashoffset=(100.5*(1-p)).toFixed(1); shift(sh,false);
     arrow.style.transform=(p>=1?'scale(1.18) rotate(180deg)':'scale(1) rotate(0deg)');
     var r=p>=1; if(r!==ready){ ready=r; el.classList.toggle('ready',r); try{ctfHaptic(r?[22]:[6])}catch(e){} }
   }
@@ -7521,9 +7547,9 @@ body.fab-hide .fab-create-btn{transform:translateY(120px) scale(.6)!important;op
   // ===== 14. nhớ vị trí cuộn khi mở/đóng cửa sổ =====
   (function(){ let was=false,y0=0; new MutationObserver(()=>{ const b=document.body.classList, now=b.contains('modal-open')||b.contains('gs-open'); if(now&&!was){ y0=window.scrollY; } else if(!now&&was){ const go=()=>{ if(Math.abs(window.scrollY-y0)>2) window.scrollTo(0,y0); }; requestAnimationFrame(()=>{ go(); setTimeout(go,90); setTimeout(go,260); }); } was=now; }).observe(document.body,{attributes:true,attributeFilter:['class']}); })();
   // ===== 3. ảnh đại diện (Instagram / Facebook / TikTok từ link đã nhập) =====
-  const CK='ctfAv',BK='ctfAvB',LIMIT=18,OKD=45*864e5,NOD=7*864e5;
+  const CK='ctfAv',BK='ctfAvB',LIMIT=18,OKD=180*864e5,NOD=14*864e5;
   let cache={}; try{cache=JSON.parse(localStorage.getItem(CK)||'{}')||{};}catch(e){}
-  const save=()=>{ const ks=Object.keys(cache); if(ks.length>140) ks.sort((a,b)=>cache[a][1]-cache[b][1]).slice(0,ks.length-140).forEach(k=>delete cache[k]); try{localStorage.setItem(CK,JSON.stringify(cache));}catch(e){} };
+  const save=()=>{ const ks=Object.keys(cache); if(ks.length>400) ks.sort((a,b)=>cache[a][1]-cache[b][1]).slice(0,ks.length-400).forEach(k=>delete cache[k]); try{localStorage.setItem(CK,JSON.stringify(cache));}catch(e){} };
   const today=()=>new Date().toISOString().slice(0,10);
   function budget(){ try{ const b=JSON.parse(localStorage.getItem(BK)||'{}'); return b.d===today()?b.n:0; }catch(e){return 0;} }
   function spend(){ try{ localStorage.setItem(BK,JSON.stringify({d:today(),n:budget()+1})); }catch(e){} }
@@ -7560,13 +7586,51 @@ body.fab-hide .fab-create-btn{transform:translateY(120px) scale(.6)!important;op
     }
     cur=null; running=false;
   }
+  const io=('IntersectionObserver' in window)?new IntersectionObserver(es=>es.forEach(e=>{ if(!e.isIntersecting) return; io.unobserve(e.target); const row=rowOf(e.target.dataset.ri); if(row) want(row); }),{rootMargin:'200px'}):null;
+  const lazy=(a,row)=>{ if(io) io.observe(a); else want(row); };
   function deco(){
-    document.querySelectorAll('.card[data-ri] .client-name-container').forEach(c=>{ if(c.querySelector('.av')) return; const row=rowOf(c.closest('.card').dataset.ri); if(!row) return; const a=mkAv(row); c.insertBefore(a,c.firstChild); paint(a); want(row); });
-    document.querySelectorAll('.tp-row').forEach(el=>{ if(el.querySelector('.av')) return; const b=el.querySelector('[onclick*="tpOpen"]')||el; const m=/tpOpen\('(\d+)'/.exec(b.getAttribute('onclick')||''); if(!m) return; const row=rowOf(m[1]); if(!row) return; const a=mkAv(row), t=(b.querySelector('.tp-time')||{}); (t.parentNode||b).insertBefore(a,t.nextSibling||null); paint(a); want(row); });
+    document.querySelectorAll('.card[data-ri] .client-name-container').forEach(c=>{ if(c.querySelector('.av')) return; const row=rowOf(c.closest('.card').dataset.ri); if(!row) return; const a=mkAv(row); c.insertBefore(a,c.firstChild); paint(a); lazy(a,row); });
+    document.querySelectorAll('.tp-row').forEach(el=>{ if(el.querySelector('.av')) return; const b=el.querySelector('[onclick*="tpOpen"]')||el; const m=/tpOpen\('(\d+)'/.exec(b.getAttribute('onclick')||''); if(!m) return; const row=rowOf(m[1]); if(!row) return; const a=mkAv(row), t=(b.querySelector('.tp-time')||{}); (t.parentNode||b).insertBefore(a,t.nextSibling||null); paint(a); lazy(a,row); });
   }
   let t=null; new MutationObserver(()=>{ cancelAnimationFrame(t); t=requestAnimationFrame(deco); }).observe(document.body,{childList:true,subtree:true}); deco();
 })();
 </script>
+<style id="wt35Css">
+html:root:root:root body .cal-seg{width:236px}
+.wt{font-size:11px}
+.wt-head,.wt-allday{display:grid;grid-template-columns:30px repeat(7,minmax(0,1fr));gap:2px}
+.wt-d{border:0;background:transparent;color:var(--text-muted);font:inherit;padding:2px 0 6px;display:flex;flex-direction:column;align-items:center;touch-action:manipulation}
+.wt-d small{font-size:10px;font-weight:800;letter-spacing:.5px}
+.wt-d b{font-size:15px;font-weight:800;color:var(--text-main);width:26px;height:26px;line-height:26px;border-radius:50%;margin-top:1px}
+.wt-d.today b{background:linear-gradient(180deg,#ff6a5f,#e8392e);color:#fff}
+.wt-allday{border-top:1px solid var(--divider-line);border-bottom:1px solid var(--divider-line);padding:3px 0;align-items:start}
+.wt-allday>span{font-size:8.5px;font-weight:700;color:var(--text-muted);line-height:1.1;padding-top:3px}
+.wt-a{display:flex;flex-direction:column;gap:2px;min-width:0}
+.wt-ad{border:0;border-radius:6px;background:color-mix(in srgb,var(--wc) 30%,transparent);color:var(--text-main);font:inherit;font-size:9.5px;font-weight:700;padding:2px 3px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;border-left:3px solid var(--wc)}
+.wt-body{position:relative;display:grid;grid-template-columns:30px 1fr;margin-top:2px}
+.wt-ax{position:relative}
+.wt-h{position:absolute;left:0;right:0;height:0}
+.wt-h span{position:absolute;top:-6px;left:0;font-size:9.5px;font-weight:700;color:var(--text-muted)}
+.wt-grid{position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;background:repeating-linear-gradient(to bottom,var(--divider-line) 0 1px,transparent 1px 38px)}
+.wt-c{position:relative;border-left:1px solid var(--divider-line)}
+.wt-c.today{background:rgba(255,106,95,.06)}
+.wt-e{position:absolute;border:0;border-radius:7px;background:color-mix(in srgb,var(--wc) 38%,var(--widget-inner-bg));border-left:3px solid var(--wc);color:var(--text-main);font:inherit;font-size:9.5px;line-height:1.15;text-align:left;padding:2px 3px;overflow:hidden;touch-action:manipulation}
+.wt-e b{font-weight:800;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wt-e b.v{writing-mode:vertical-rl;max-height:100%;margin:0 auto}
+.wt-body{margin-top:10px!important}
+.wt-now{position:absolute;left:0;right:0;height:2px;background:#ff453a;z-index:2;border-radius:2px;pointer-events:none}
+</style>
+<style id="rt36Css">
+.dm-route{margin:0 0 10px;padding:10px 12px;border-radius:16px;background:var(--widget-inner-bg);border:1px solid var(--divider-line)}
+.dm-route .rt-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px;font-size:13px}
+.dm-route .rt-h b{font-weight:800;color:var(--text-main)}.dm-route .rt-h span{font-weight:800;color:var(--accent-gold);font-size:12.5px}
+.dm-route .rt-s{display:flex;gap:9px;align-items:flex-start}
+.dm-route .rt-s i{flex:none;width:20px;height:20px;border-radius:50%;background:linear-gradient(180deg,#ffd66b,#f0a020);color:#3b2600;font:800 11px/20px inherit;text-align:center;font-style:normal}
+.dm-route .rt-s span{min-width:0;display:flex;flex-direction:column}
+.dm-route .rt-s b{font-size:13px;color:var(--text-main)}.dm-route .rt-s small{font-size:11.5px;color:var(--text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dm-route .rt-l{margin:2px 0 2px 9px;padding-left:19px;border-left:2px dashed var(--divider-line);font-size:11.5px;font-weight:700;color:var(--text-muted)}
+.dm-route .rt-go{display:block;margin-top:9px;text-align:center;padding:8px;border-radius:12px;background:linear-gradient(150deg,#4aa3ff,#2f6df0);color:#fff;font-size:12.5px;font-weight:800;text-decoration:none}
+</style>
 <style id="dmMetaCss">
 #dayModalCards .lu-line,#dayModalCards .wx-box,#dayModalCards .tl{display:none!important}
 #dayModalCards .dm-on{display:block!important}
@@ -7841,14 +7905,39 @@ body.cal-week #iosCalTouchArea :is(.ios-cal-weekdays,#iosCalGrid,#calNextBar,#ca
     (function () {
         const box = $('iosCalTouchArea'), nav = box && box.querySelector('.ios-cal-nav'); if (!box || !nav) return;
         const wv = document.createElement('div'); wv.id = 'weekView'; box.insertBefore(wv, $('iosCalGrid'));
-        const seg = document.createElement('div'); seg.className = 'cal-seg'; seg.innerHTML = '<button type="button" class="on">Tháng</button><button type="button">Tuần</button>';
-        const sm = $('calSummary'); sm.parentNode.insertBefore(seg, sm); const bM = seg.children[0], bW = seg.children[1];
+        const seg = document.createElement('div'); seg.className = 'cal-seg'; seg.innerHTML = '<button type="button" class="on">Tháng</button><button type="button">Tuần</button><button type="button">Giờ</button>';
+        const sm = $('calSummary'); sm.parentNode.insertBefore(seg, sm); const bM = seg.children[0], bW = seg.children[1], bT = seg.children[2]; let tg = false;
         let wk = false, anchor = day0(new Date());
         const mon = d => addDays(day0(d), -((d.getDay() + 6) % 7));
         const col = p => { p = String(p || '').toLowerCase(); return /kỷ yếu|ky yeu/.test(p) ? '#4fae5f' : /cưới|hỏi|phóng sự|phong su/.test(p) ? '#f0a020' : /tốt nghiệp|tot nghiep/.test(p) ? '#3d8bff' : '#8a6cf0'; };
         const W = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
         const esc2 = s => (typeof esc === 'function' ? esc(s) : String(s));
+        function renderT() {
+            const m0 = mon(anchor), today = day0(new Date()), H0 = 6, H1 = 23, PX = 38; let tot = 0, head = '', allday = '', cols = '', ax = '';
+            for (let h = H0; h < H1; h++) ax += `<div class="wt-h" style="top:${(h - H0) * PX}px"><span>${h}h</span></div>`;
+            for (let i = 0; i < 7; i++) {
+                const d = addDays(m0, i), rs = allValidData.filter(r => isRowHasDate(r, d)); tot += rs.length;
+                head += `<button type="button" class="wt-d ${+d === +today ? 'today' : ''}" onclick="wkSel(${d.getFullYear()},${d.getMonth()},${d.getDate()})"><small>${W[i]}</small><b>${d.getDate()}</b></button>`;
+                const ev = [], ad = [];
+                rs.forEach(r => { const sp = window.parseSpan(timeOnDate(r, d)), nm = String(r['Khách hàng'] || findVal(r, 'khách') || 'Khách').trim(), pk = String(findVal(r, 'nội dung') || ''); (sp && !sp.approx ? ev : ad).push({ r, sp, nm, pk }); });
+                ev.sort((a, b) => a.sp.s - b.sp.s); const lanes = [];
+                ev.forEach(x => { let l = lanes.findIndex(e => e <= x.sp.s); if (l < 0) { l = lanes.length; lanes.push(0); } lanes[l] = x.sp.e; x.l = l; });
+                const n = Math.max(1, lanes.length);
+                cols += `<div class="wt-c ${+d === +today ? 'today' : ''}" onclick="if(event.target===this)wkOpen(${d.getFullYear()},${d.getMonth()},${d.getDate()})">` + ev.map(x => {
+                    const t = Math.max(0, (x.sp.s - H0 * 60) / 60 * PX), h = Math.max(22, (Math.min(x.sp.e, H1 * 60) - Math.max(x.sp.s, H0 * 60)) / 60 * PX - 2);
+                    return `<button type="button" class="wt-e" style="--wc:${col(x.pk)};top:${t}px;height:${h}px;left:calc(${x.l / n * 100}% + 1px);width:calc(${100 / n}% - 2px)" onclick="wkOpen(${d.getFullYear()},${d.getMonth()},${d.getDate()})"><b${n > 1 ? ' class="v"' : ''}>${esc2(x.nm.split(/\s+/).slice(-1)[0])}</b></button>`;
+                }).join('') + `</div>`;
+                allday += `<div class="wt-a">` + ad.map(x => `<button type="button" class="wt-ad" style="--wc:${col(x.pk)}" onclick="wkOpen(${d.getFullYear()},${d.getMonth()},${d.getDate()})">${esc2(x.nm)}</button>`).join('') + `</div>`;
+            }
+            const nowM = new Date().getHours() * 60 + new Date().getMinutes(), tdI = Math.round((today - m0) / 864e5);
+            const nl = (tdI >= 0 && tdI < 7 && nowM >= H0 * 60 && nowM < H1 * 60) ? `<i class="wt-now" style="top:${(nowM - H0 * 60) / 60 * PX}px"></i>` : '';
+            wv.innerHTML = `<div class="wt"><div class="wt-head"><span></span>${head}</div><div class="wt-allday"><span>cả ngày</span>${allday}</div><div class="wt-body" style="height:${(H1 - H0) * PX}px"><div class="wt-ax">${ax}</div><div class="wt-grid">${cols}${nl}</div></div></div>`;
+            const e6 = addDays(m0, 6), lab = $('iosCalMonthLabel'), cnt = $('iosCalMonthCount');
+            if (lab) lab.textContent = pad(m0.getDate()) + '/' + pad(m0.getMonth() + 1) + ' – ' + pad(e6.getDate()) + '/' + pad(e6.getMonth() + 1);
+            if (cnt) cnt.textContent = tot + ' lịch';
+        }
         function render() {
+            if (tg) return renderT();
             const m0 = mon(anchor), today = day0(new Date()), sel = day0(calSelectedDate); let html = '', tot = 0;
             for (let i = 0; i < 7; i++) {
                 const d = addDays(m0, i), rs = allValidData.filter(r => isRowHasDate(r, d)); tot += rs.length;
@@ -7868,12 +7957,12 @@ body.cal-week #iosCalTouchArea :is(.ios-cal-weekdays,#iosCalGrid,#calNextBar,#ca
         }
         window.wkSel = (y, m, d) => { anchor = new Date(y, m, d); calViewYear = y; calViewMonth = m; selectCalendarDay(y, m, d); hap(); };
         window.wkOpen = (y, m, d) => { wkSel(y, m, d); setTimeout(() => { try { openDayModal(); } catch (e) {} }, 30); };
-        const setWk = on => {
-            if (wk === on) return; wk = on; document.body.classList.toggle('cal-week', wk); bM.classList.toggle('on', !wk); bW.classList.toggle('on', wk); hap();
+        const setWk = (on, t) => {
+            t = !!(on && t); if (wk === on && tg === t) return; wk = on; tg = t; document.body.classList.toggle('cal-week', wk); document.body.classList.toggle('cal-wkt', wk && tg); bM.classList.toggle('on', !wk); bW.classList.toggle('on', wk && !tg); bT.classList.toggle('on', wk && tg); hap();
             if (wk) { anchor = day0(calSelectedDate); render(); } else { calViewYear = anchor.getFullYear(); calViewMonth = anchor.getMonth(); try { renderCalendarView(); } catch (e) {} }
-            try { localStorage.setItem('ctfWk', wk ? '1' : '0'); } catch (e) {}
+            try { localStorage.setItem('ctfWk', wk ? (tg ? '2' : '1') : '0'); } catch (e) {}
         };
-        bM.onclick = () => setWk(false); bW.onclick = () => setWk(true);
+        bM.onclick = () => setWk(false); bW.onclick = () => setWk(true, false); bT.onclick = () => setWk(true, true);
         const _ch = window.changeCalendarMonth;
         window.changeCalendarMonth = function (delta) {
             if (!wk) return _ch.apply(this, arguments);
@@ -7884,7 +7973,7 @@ body.cal-week #iosCalTouchArea :is(.ios-cal-weekdays,#iosCalGrid,#calNextBar,#ca
         window.jumpToTodayCalendar = function () { anchor = day0(new Date()); const r = _jt.apply(this, arguments); if (wk) render(); return r; };
         const _rc = window.renderCalendarView;
         window.renderCalendarView = function () { const r = _rc.apply(this, arguments); if (wk) { try { render(); } catch (e) {} } return r; };
-        try { if (localStorage.getItem('ctfWk') === '1') { wk = true; document.body.classList.add('cal-week'); bM.classList.remove('on'); bW.classList.add('on'); anchor = day0(calSelectedDate); render(); } } catch (e) {}
+        try { const _w = localStorage.getItem('ctfWk'); if (_w === '1' || _w === '2') { wk = true; tg = _w === '2'; document.body.classList.add('cal-week'); document.body.classList.toggle('cal-wkt', tg); bM.classList.remove('on'); bW.classList.toggle('on', !tg); bT.classList.toggle('on', tg); anchor = day0(calSelectedDate); render(); } } catch (e) {}
     })();
 
     /* ===== 13. Xuất báo cáo tháng thành ảnh ===== */
@@ -8544,6 +8633,102 @@ html:root:root[data-dk="1"] .mchips button{background:linear-gradient(180deg,rgb
             el.value = v ? v.toLocaleString('vi-VN') : ''; el.dispatchEvent(new Event('input', { bubbles: true })); ctfHap('select');
         });
     });
+})();
+</script>
+<style id="td37Css">
+#todoCard{display:none;margin:0 0 12px;padding:12px 13px;border-radius:20px;background:var(--widget-inner-bg);border:1px solid var(--divider-line);box-shadow:0 10px 26px -16px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%)}
+body[data-tab="cal"] #todoCard.show{display:block;animation:tdIn .4s cubic-bezier(.32,.72,0,1)}
+@keyframes tdIn{from{opacity:0;transform:translateY(-8px) scale(.98)}}
+#todoCard .td-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+#todoCard .td-h b{font-size:14px;font-weight:800;color:var(--text-main)}
+#todoCard .td-x{border:0;background:transparent;color:var(--text-muted);font:inherit;font-size:11.5px;font-weight:700;padding:4px 6px}
+#todoCard .td-t{margin:8px 0 3px;font-size:10.5px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--text-muted)}
+#todoCard .td-r{display:flex;align-items:center;gap:8px;width:100%;border:0;background:transparent;font:inherit;text-align:left;padding:6px 2px;border-radius:10px;color:var(--text-main);touch-action:manipulation}
+#todoCard .td-r:active{background:rgba(128,128,140,.14)}
+#todoCard .td-r .n{flex:1;min-width:0;font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#todoCard .td-r .m{flex:none;font-size:11.5px;font-weight:800;color:var(--text-muted)}
+#todoCard .td-r .m.bad{color:#ff6a60}#todoCard .td-r .m.gd{color:var(--accent-gold)}
+#todoCard .td-more{font-size:11px;color:var(--text-muted);padding:2px}
+</style>
+<script>
+(function(){
+  const $=id=>document.getElementById(id), KEY='ctfTodoHide';
+  const day0=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate());
+  const isoD=()=>{ const d=new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); };
+  const host=$('calendarViewContainer'); if(!host) return;
+  const card=document.createElement('div'); card.id='todoCard'; host.parentNode.insertBefore(card,host);
+  window.todoGo=function(ri){
+    const r=(allValidData||[]).find(x=>String(x._rowIndex)===String(ri)); if(!r) return;
+    const t=day0(new Date()); let d=(isRowHasDate(r,t)?t:getLastShootDate(r))||t;
+    calViewYear=d.getFullYear(); calViewMonth=d.getMonth();
+    try{ if(typeof currentViewMode!=='undefined'&&currentViewMode!=='calendar') {} renderCalendarView(); }catch(e){}
+    selectCalendarDay(d.getFullYear(),d.getMonth(),d.getDate()); setTimeout(()=>{ try{ openDayModal(); }catch(e){} },40);
+  };
+  window.todoHide=function(){ try{localStorage.setItem(KEY,isoD());}catch(e){} card.classList.remove('show'); };
+  const nm=r=>esc(String(r['Khách hàng']||findVal(r,'khách')||'Khách').trim());
+  function build(){
+    try{ if(localStorage.getItem(KEY)===isoD()){ card.classList.remove('show'); return; } }catch(e){}
+    const data=window.allValidData||allValidData||[], t=day0(new Date());
+    const today=[], late=[], debt=[];
+    data.forEach(r=>{
+      if(isRowHasDate(r,t)) today.push(r);
+      const last=getLastShootDate(r); if(!last||day0(last)>=t) return;
+      const days=Math.round((t-day0(last))/864e5), mo=moneyOf(r);
+      if(!driveOf(r)){ if(days>7) late.push({r,days}); } else if(mo.conLai>0&&days>=14) debt.push({r,days,amt:mo.conLai});
+    });
+    late.sort((a,b)=>b.days-a.days); debt.sort((a,b)=>b.days-a.days);
+    const n=today.length+late.length+debt.length;
+    if(!n){ card.classList.remove('show'); card.innerHTML=''; return; }
+    const sec=(title,arr,fn)=>{ if(!arr.length) return ''; return '<div class="td-t">'+title+' ('+arr.length+')</div>'+arr.slice(0,3).map(fn).join('')+(arr.length>3?'<div class="td-more">… và '+(arr.length-3)+' lịch khác</div>':''); };
+    const row=(r,m,cls)=>'<button type="button" class="td-r" onclick="todoGo(\''+String(r._rowIndex).replace(/[^\w-]/g,'')+'\')"><span class="n">'+nm(r)+'</span><span class="m '+(cls||'')+'">'+m+'</span></button>';
+    card.innerHTML='<div class="td-h"><b>Việc hôm nay · '+n+'</b><button type="button" class="td-x" onclick="todoHide()">Ẩn hôm nay</button></div>'
+      +sec('Lịch chụp hôm nay',today,r=>{ let tm=''; try{ tm=String(timeOnDate(r,t)||'').trim(); }catch(e){} return row(r,esc(tm||'Cả ngày'),'gd'); })
+      +sec('Chưa giao ảnh (quá 7 ngày)',late,x=>row(x.r,'quá '+x.days+' ngày','bad'))
+      +sec('Khách nợ lâu',debt,x=>row(x.r,formatMoney(x.amt)+' · '+x.days+'n','bad'));
+    card.classList.add('show');
+  }
+  window.ctfTodoBuild=build;
+  const _ru=window.renderUI; if(typeof _ru==='function') window.renderUI=function(){ const o=_ru.apply(this,arguments); try{build();}catch(e){} return o; };
+  try{ build(); }catch(e){}
+})();
+</script>
+<style id="td38Css">
+#todoCard{display:none!important}
+#island .isl-todo{margin:2px 0 4px;text-align:left}
+#island .isl-todo .td-t{margin:8px 0 2px;font-size:10px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;color:rgba(255,255,255,.55)}
+#island .isl-todo .td-r{display:flex;align-items:center;gap:8px;width:100%;border:0;background:transparent;font:inherit;text-align:left;padding:7px 2px;border-radius:10px;color:#fff;touch-action:manipulation}
+#island .isl-todo .td-r:active{background:rgba(255,255,255,.12)}
+#island .isl-todo .n{flex:1;min-width:0;font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#island .isl-todo .m{flex:none;font-size:11.5px;font-weight:800;color:rgba(255,255,255,.65)}
+#island .isl-todo .m.gd{color:#ffd66b}#island .isl-todo .m.bad{color:#ff8a80}
+#island .isl-todo .td-more{font-size:11px;color:rgba(255,255,255,.5);padding:2px}
+#island .isl-todo .td-head{font-size:12.5px;font-weight:800;color:#fff;margin:6px 0 0}
+#island .isl-lead{position:relative}
+#island .isl-bdg{position:absolute;top:-5px;right:-6px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:#ff453a;color:#fff;font:800 10px/16px -apple-system,system-ui,sans-serif;text-align:center;box-shadow:0 0 0 2px #000;pointer-events:none}
+html body #island.idle.open .isl-body{display:grid!important}
+html body #island.idle.open{width:min(calc(100vw - 20px),392px);border-radius:36px!important}
+</style>
+<script>
+(function(){
+  try{ localStorage.removeItem('ctfTodoHide'); }catch(e){}
+  const card=document.getElementById('todoCard'); if(!card) return;
+  function inject(){
+    const el=document.getElementById('island'); if(!el||el.hidden) return;
+    const n=(card.innerText.match(/Việc hôm nay · (\d+)/)||[])[1]|0;
+    const inner=el.querySelector('.isl-inner'), lead=el.querySelector('.isl-lead');
+    el.querySelectorAll('.isl-todo').forEach(x=>x.remove()); el.querySelectorAll('.isl-bdg').forEach(x=>x.remove());
+    if(!n||!card.innerHTML) return;
+    const c=card.cloneNode(true); c.querySelectorAll('.td-h').forEach(x=>x.remove());
+    const d=document.createElement('div'); d.className='isl-todo'; d.innerHTML='<div class="td-head">Việc hôm nay · '+n+'</div>'+c.innerHTML;
+    d.addEventListener('click',e=>{ if(e.target.closest('.td-r')){ try{ if(el.classList.contains('open')) toggleIsland(); }catch(x){} } },true);
+    if(inner) inner.insertBefore(d,inner.firstChild);
+    if(lead){ const b=document.createElement('i'); b.className='isl-bdg'; b.textContent=n; lead.appendChild(b); }
+  }
+  const _u=window.updateIsland; if(typeof _u!=='function') return;
+  window.updateIsland=function(){ const r=_u.apply(this,arguments); try{ inject(); }catch(e){} return r; };
+  const _b=window.ctfTodoBuild; if(_b) window.ctfTodoBuild=function(){ const r=_b.apply(this,arguments); try{ inject(); }catch(e){} return r; };
+  const _ru=window.renderUI; if(typeof _ru==='function') window.renderUI=function(){ const o=_ru.apply(this,arguments); try{ inject(); }catch(e){} return o; };
+  setTimeout(()=>{ try{ window.updateIsland(); }catch(e){} },300);
 })();
 </script>
 </body>
