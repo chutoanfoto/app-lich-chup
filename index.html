@@ -7,7 +7,7 @@
     <meta name="theme-color" content="#cdd4e6" media="(prefers-color-scheme: light)">
     <link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
     <script>try{window.__ef=fetch("https://script.google.com/macros/s/AKfycby9n6IbwFJIaACAmR1dQ5OgN9aSZW_9OwvlYYz5tUGgPPznrNhw_eiy97ilUIjbIosL6Q/exec").then(function(r){return r.json()}).catch(function(){return null})}catch(e){}</script>
-    <meta name="ctf-build" content="20261219-2130">
+    <meta name="ctf-build" content="20261219-2200">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Lịch Chụp Ảnh">
@@ -6328,8 +6328,9 @@ body,#bookingList{-webkit-overflow-scrolling:touch}
     }
     const iso = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
     function icon(c, p) {
-        if (c >= 95) return '⛈'; if (c >= 80 || (c >= 61 && c <= 67)) return '🌧'; if (c >= 51) return '🌦'; if (c === 45 || c === 48) return '🌫';
-        if (p >= 60) return '🌧'; if (c === 0) return '☀️'; if (c <= 2) return '🌤'; return '☁️';
+        const w = (k, e) => '<span class="wxi wxi-' + k + '">' + e + '</span>';
+        if (c >= 95) return w('storm', '⛈'); if (c >= 80 || (c >= 61 && c <= 67)) return w('rain', '🌧'); if (c >= 51) return w('rain', '🌦'); if (c === 45 || c === 48) return w('fog', '🌫');
+        if (p >= 60) return w('rain', '🌧'); if (c === 0) return w('sun', '☀️'); if (c <= 2) return w('cloud', '🌤'); return w('cloud', '☁️');
     }
     function label(c, p) {
         if (c >= 95) return 'Dông'; if (c >= 80) return 'Mưa rào'; if (c >= 61 && c <= 67) return 'Mưa'; if (c >= 51) return 'Mưa phùn'; if (c === 45 || c === 48) return 'Sương mù';
@@ -7321,7 +7322,7 @@ body.a11y-big #dayModalCards,body.a11y-big #bookingList,body.a11y-big #moneyPane
                 });
                 window.__mmSeg = box;
             }
-            mk('<path d="M3 10v4M6 7v10M18 7v10M21 10v4"/><rect x="9" y="4" width="6" height="16" rx="2"/>', 'Rung phản hồi', hap ? 'Đang bật · chạm để tắt' : 'Đang tắt · chạm để bật', () => { ls('ctfHapOff', hap ? '1' : null); if (!hap) ctfHaptic([20]); showToast(hap ? 'Đã tắt rung' : 'Đã bật rung'); });
+            mk('<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>', 'Thùng rác', (window.ctfTrashN ? window.ctfTrashN() : 0) + ' lịch đã xóa · giữ 7 ngày', () => { try { window.openTrash(); } catch (e) {} });
             if (window.__mmSeg) l.appendChild(window.__mmSeg);
         } catch (e) {}
         return r;
@@ -8889,6 +8890,76 @@ html body #island.idle.open{width:min(calc(100vw - 20px),392px);border-radius:36
       [...seen.values()].sort((a,b)=>a.s-b.s||b.d-a.d).slice(0,4).forEach(x=>{ const b=document.createElement('button'); b.type='button'; const pk=String(findVal(x.r,'nội dung')||'').trim(); b.innerHTML=''; b.append(x.n); if(pk){ const sm=document.createElement('small'); sm.textContent=pk; b.appendChild(sm); }
         b.onclick=()=>{ inp.value=x.n; try{ fillFromKnownClient(); }catch(e){} const sel=$('c_noidung'); if(sel&&pk&&[...sel.options].some(o=>o.value===pk)){ sel.value=pk; sel.dispatchEvent(new Event('change',{bubbles:true})); } box.innerHTML=''; }; box.appendChild(b); }); }
     inp.addEventListener('input',upd); inp.addEventListener('blur',()=>setTimeout(()=>{ box.innerHTML=''; },250)); })();
+})();
+</script>
+<style id="tr41Css">
+@keyframes toastDrop{0%{opacity:0;transform:translateX(-50%) translateY(-38px) scale(.5,.35)}60%{opacity:1;transform:translateX(-50%) translateY(4px) scale(1.03)}100%{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}}
+html:root:root body .toast-msg{transform-origin:50% 0}
+html:root:root body .toast-msg.show{animation:toastDrop .55s cubic-bezier(.34,1.3,.5,1) both}
+/* thời tiết */
+.wxi{display:inline-block;transform-origin:50% 55%}
+@keyframes wxSun{0%{transform:rotate(0) scale(1)}50%{transform:rotate(180deg) scale(1.18)}100%{transform:rotate(360deg) scale(1)}}
+@keyframes wxRain{0%,100%{transform:translateY(-1px)}50%{transform:translateY(2px)}}
+@keyframes wxCloud{0%,100%{transform:translateX(-1.5px)}50%{transform:translateX(2px)}}
+@keyframes wxStorm{0%,100%{filter:none;transform:none}20%{filter:brightness(1.8);transform:scale(1.15) rotate(-4deg)}35%{filter:none}50%{filter:brightness(1.6);transform:scale(1.1) rotate(4deg)}}
+@keyframes wxFog{0%,100%{opacity:1}50%{opacity:.45}}
+.wxi-sun{animation:wxSun 2.4s ease-in-out 1}
+.wxi-rain{animation:wxRain .7s ease-in-out 4}
+.wxi-cloud{animation:wxCloud 1.6s ease-in-out 2}
+.wxi-storm{animation:wxStorm 1.2s ease-in-out 2}
+.wxi-fog{animation:wxFog 1.4s ease-in-out 2}
+/* chỉ đường */
+.action-link-btn.nav{color:#4aa3ff}
+/* thùng rác */
+#trashSheet{position:fixed;inset:0;z-index:2147482500;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.4);animation:dmFade .25s both}
+#trashSheet .tr-in{width:100%;max-width:580px;max-height:78vh;overflow:auto;border-radius:28px 28px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));background:var(--modal-bg,#fff);animation:dmUp .45s cubic-bezier(.32,.72,0,1) both;color:var(--text-main)}
+#trashSheet h3{margin:0 0 4px;font-size:17px}#trashSheet .sub{font-size:12px;color:var(--text-muted);margin-bottom:10px}
+#trashSheet .tr-r{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--divider-line)}
+#trashSheet .tr-r div{flex:1;min-width:0}#trashSheet .tr-r b{display:block;font-size:14px}#trashSheet .tr-r small{color:var(--text-muted);font-size:11.5px}
+#trashSheet .tr-r button{border:0;border-radius:999px;padding:8px 14px;font:inherit;font-size:13px;font-weight:800;background:linear-gradient(180deg,#ffd66b,#f0a020);color:#3b2600}
+#trashSheet .empty{padding:24px 0;text-align:center;color:var(--text-muted);font-size:13px}
+</style>
+<script>
+(function(){
+  /* 88. thẻ khách mở ra co giãn mượt */
+  const rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const _ts=window.toggleSection;
+  if(typeof _ts==='function') window.toggleSection=function(id,h,isCard){
+    const el=document.getElementById(id), card=el&&el.closest&&el.closest('.card'); if(!isCard||!card||rm) return _ts.apply(this,arguments);
+    const h0=card.offsetHeight, r=_ts.apply(this,arguments), h1=card.offsetHeight;
+    if(Math.abs(h1-h0)>6){ const keep=card.style.overflow; card.style.overflow='hidden'; const an=card.animate([{height:h0+'px'},{height:h1+'px'}],{duration:420,easing:'cubic-bezier(.32,.72,0,1)'}); const fin=()=>{ card.style.overflow=keep; }; an.onfinish=fin; an.oncancel=fin;
+      el.animate([{opacity:0,transform:'translateY(-6px)'},{opacity:1,transform:'none'}],{duration:380,delay:60,easing:'cubic-bezier(.32,.72,0,1)',fill:'backwards'}); }
+    return r; };
+  /* 103. thùng rác 7 ngày (lưu trên máy này) */
+  const K='ctfTrash', DAYS=7*864e5;
+  const ld=()=>{ try{ return (JSON.parse(localStorage.getItem(K)||'[]')||[]).filter(x=>Date.now()-x.ts<DAYS); }catch(e){ return []; } };
+  const sv=a=>{ try{ localStorage.setItem(K,JSON.stringify(a.slice(-60))); }catch(e){} };
+  window.ctfTrashN=()=>ld().length;
+  const _sb=window.showUndoBar;
+  if(typeof _sb==='function') window.showUndoBar=function(name,ctx){ try{ if(ctx&&ctx.payload){ const a=ld(); a.push({ts:Date.now(),name:String(name||''),ctx:{payload:ctx.payload,item:ctx.item,firstISO:ctx.firstISO}}); sv(a); } }catch(e){} return _sb.apply(this,arguments); };
+  const _ud=window.undoDelete;
+  if(typeof _ud==='function') window.undoDelete=function(){ try{ if(undoCtx&&undoCtx.payload){ const p=undoCtx.payload; sv(ld().filter(x=>!(x.ctx&&x.ctx.payload&&JSON.stringify(x.ctx.payload)===JSON.stringify(p)))); } }catch(e){} return _ud.apply(this,arguments); };
+  window.openTrash=function(){
+    try{ const m=document.getElementById('modalMore')||document.querySelector('.mm-sheet'); }catch(e){}
+    const old=document.getElementById('trashSheet'); if(old) old.remove();
+    const a=ld().reverse(), el=document.createElement('div'); el.id='trashSheet';
+    el.innerHTML='<div class="tr-in"><h3>Thùng rác</h3><div class="sub">Lịch đã xóa được giữ 7 ngày trên máy này.</div></div>';
+    const box=el.firstChild;
+    if(!a.length){ const e=document.createElement('div'); e.className='empty'; e.textContent='Thùng rác trống'; box.appendChild(e); }
+    a.forEach(x=>{ const r=document.createElement('div'); r.className='tr-r'; const d=document.createElement('div'); const b=document.createElement('b'); b.textContent=x.name||'Khách'; const sm=document.createElement('small'); const dt=new Date(x.ts); const left=Math.max(1,Math.ceil((DAYS-(Date.now()-x.ts))/864e5)); sm.textContent='Xóa '+dt.getDate()+'/'+(dt.getMonth()+1)+' '+String(dt.getHours()).padStart(2,'0')+':'+String(dt.getMinutes()).padStart(2,'0')+' · còn '+left+' ngày'; d.append(b,sm);
+      const bt=document.createElement('button'); bt.textContent='Khôi phục'; bt.onclick=()=>{ try{ sv(ld().filter(y=>y.ts!==x.ts)); undoCtx=x.ctx; el.remove(); undoDelete(); }catch(e){ showToast('Không khôi phục được'); } };
+      r.append(d,bt); box.appendChild(r); });
+    el.addEventListener('click',e=>{ if(e.target===el) el.remove(); }); document.body.appendChild(el);
+  };
+  /* 97. chỉ đường một chạm trên thẻ lịch */
+  (function(){ let t=0;
+    function pass(){ document.querySelectorAll('.card[data-ri] .action-links:not([data-nav])').forEach(w=>{ w.dataset.nav=1; const c=w.closest('.card'), r=(window.allValidData||allValidData||[]).find(x=>String(x._rowIndex)===String(c.dataset.ri)); if(!r) return;
+        const ad=String(findVal(r,'địa điểm')||'').trim(); if(!ad) return;
+        const b=document.createElement('button'); b.type='button'; b.className='action-link-btn nav'; b.textContent='🧭 Chỉ đường';
+        b.onclick=e=>{ e.stopPropagation(); location.href='https://maps.apple.com/?dirflg=d&daddr='+encodeURIComponent(ad); };
+        w.appendChild(b); }); }
+    new MutationObserver(ms=>{ if(!ms.some(m=>m.addedNodes.length)) return; clearTimeout(t); t=setTimeout(pass,80); }).observe(document.body,{childList:true,subtree:true}); pass();
+  })();
 })();
 </script>
 </body>
