@@ -7,7 +7,7 @@
     <meta name="theme-color" content="#cdd4e6" media="(prefers-color-scheme: light)">
     <link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
     <script>try{window.__ef=fetch("https://script.google.com/macros/s/AKfycby9n6IbwFJIaACAmR1dQ5OgN9aSZW_9OwvlYYz5tUGgPPznrNhw_eiy97ilUIjbIosL6Q/exec").then(function(r){return r.json()}).catch(function(){return null})}catch(e){}</script>
-    <meta name="ctf-build" content="20261219-2240">
+    <meta name="ctf-build" content="20261219-2250">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Lịch Chụp Ảnh">
@@ -9025,8 +9025,8 @@ html:root:root body .toast-msg.show{animation:toastDrop .55s cubic-bezier(.34,1.
   (function(){ let t=0;
     function pass(){ document.querySelectorAll('.card[data-ri] .action-links:not([data-nav])').forEach(w=>{ w.dataset.nav=1; const c=w.closest('.card'), r=(window.allValidData||allValidData||[]).find(x=>String(x._rowIndex)===String(c.dataset.ri)); if(!r) return;
         const ad=String(findVal(r,'địa điểm')||'').trim(); if(!ad) return;
-        const b=document.createElement('button'); b.type='button'; b.className='action-link-btn nav'; b.textContent='🧭 Chỉ đường';
-        b.onclick=e=>{ e.stopPropagation(); location.href='https://maps.apple.com/?dirflg=d&daddr='+encodeURIComponent(ad); };
+        const b=document.createElement('button'); b.type='button'; b.className='action-link-btn nav'; b.textContent='🧭 Chỉ đường Google';
+        b.onclick=e=>{ e.stopPropagation(); window.open('https://www.google.com/maps/dir/?api=1&travelmode=driving&destination='+encodeURIComponent(ad),'_blank'); };
         w.appendChild(b); }); }
     new MutationObserver(ms=>{ if(!ms.some(m=>m.addedNodes.length)) return; clearTimeout(t); t=setTimeout(pass,80); }).observe(document.body,{childList:true,subtree:true}); pass();
   })();
