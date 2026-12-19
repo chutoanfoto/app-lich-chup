@@ -7,7 +7,7 @@
     <meta name="theme-color" content="#cdd4e6" media="(prefers-color-scheme: light)">
     <link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
     <script>try{window.__ef=fetch("https://script.google.com/macros/s/AKfycby9n6IbwFJIaACAmR1dQ5OgN9aSZW_9OwvlYYz5tUGgPPznrNhw_eiy97ilUIjbIosL6Q/exec").then(function(r){return r.json()}).catch(function(){return null})}catch(e){}</script>
-    <meta name="ctf-build" content="20261219-2230">
+    <meta name="ctf-build" content="20261219-2240">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Lịch Chụp Ảnh">
@@ -7839,7 +7839,7 @@ body.cal-week #iosCalTouchArea :is(.ios-cal-weekdays,#iosCalGrid,#calNextBar,#ca
         nav.children[0].onclick = e => { e.stopPropagation(); shift(-1); };
         nav.children[1].onclick = e => { e.stopPropagation(); shift(1); };
         let x0, y0, t0, mode = '', dy = 0;
-        const skip = t => t.closest && t.closest('.dm-meta,.tl-track,input,textarea,select,.tl');
+        const skip = t => t.closest && t.closest('.dm-meta,.tl-track,input,textarea,select,.tl,.wx-hours,.wx-box,.dm-route');
         const SN = () => { let v = 1; try { const x = parseInt(localStorage.getItem('ctfSens'), 10); if (x >= 0 && x <= 2) v = x; } catch (e) {} return v; };
         sheet.addEventListener('touchstart', e => {
             if (e.touches.length !== 1) return; const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; t0 = Date.now(); mode = ''; dy = 0;
@@ -8927,7 +8927,7 @@ html body #island.idle.open{width:min(calc(100vw - 20px),392px);border-radius:36
 @keyframes fxTw{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:.95;transform:scale(1)}}
 .fx-cloud i{left:-40%;width:55%;height:34px;border-radius:30px;background:rgba(160,170,190,.28);filter:blur(10px);animation:fxCloud 11s linear infinite}
 @keyframes fxCloud{to{transform:translateX(260%)}}
-.wx-hours{display:flex;gap:4px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:2px 0 8px;margin:0 -2px}
+.wx-hours{touch-action:pan-x;overscroll-behavior-x:contain;display:flex;gap:4px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:2px 0 8px;margin:0 -2px}
 .wx-hours::-webkit-scrollbar{display:none}
 .wx-hours .wh{flex:none;min-width:46px;padding:6px 4px;border-radius:12px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px;background:rgba(128,128,140,.08);border:1px solid transparent}
 .wx-hours .wh small{font-size:10px;font-weight:800;color:var(--text-muted)}
