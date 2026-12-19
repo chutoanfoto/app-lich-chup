@@ -7,7 +7,7 @@
     <meta name="theme-color" content="#cdd4e6" media="(prefers-color-scheme: light)">
     <link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
     <script>try{window.__ef=fetch("https://script.google.com/macros/s/AKfycby9n6IbwFJIaACAmR1dQ5OgN9aSZW_9OwvlYYz5tUGgPPznrNhw_eiy97ilUIjbIosL6Q/exec").then(function(r){return r.json()}).catch(function(){return null})}catch(e){}</script>
-    <meta name="ctf-build" content="20261219-1800">
+    <meta name="ctf-build" content="20261219-1900">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Lịch Chụp Ảnh">
@@ -8722,13 +8722,59 @@ html body #island.idle.open{width:min(calc(100vw - 20px),392px);border-radius:36
     const d=document.createElement('div'); d.className='isl-todo'; d.innerHTML='<div class="td-head">Việc hôm nay · '+n+'</div>'+c.innerHTML;
     d.addEventListener('click',e=>{ if(e.target.closest('.td-r')){ try{ if(el.classList.contains('open')) toggleIsland(); }catch(x){} } },true);
     if(inner) inner.insertBefore(d,inner.firstChild);
-    if(lead){ const b=document.createElement('i'); b.className='isl-bdg'; b.textContent=n; lead.appendChild(b); }
+    if(lead){ const b=document.createElement('i'); b.className='isl-bdg'; b.textContent=n; if(window.__bdgN!==undefined&&window.__bdgN!==n) b.classList.add('bump'); window.__bdgN=n; lead.appendChild(b); }
+    d.querySelectorAll('.td-t,.td-r,.td-more').forEach((x,i)=>x.style.setProperty('--i',i));
   }
   const _u=window.updateIsland; if(typeof _u!=='function') return;
   window.updateIsland=function(){ const r=_u.apply(this,arguments); try{ inject(); }catch(e){} return r; };
   const _b=window.ctfTodoBuild; if(_b) window.ctfTodoBuild=function(){ const r=_b.apply(this,arguments); try{ inject(); }catch(e){} return r; };
   const _ru=window.renderUI; if(typeof _ru==='function') window.renderUI=function(){ const o=_ru.apply(this,arguments); try{ inject(); }catch(e){} return o; };
   setTimeout(()=>{ try{ window.updateIsland(); }catch(e){} },300);
+})();
+</script>
+<style id="an39Css">
+/* 1. viên thuốc co giãn */
+@keyframes islSq{0%{transform:translateX(-50%) scale(1,1)}28%{transform:translateX(-50%) scale(.93,1.07)}62%{transform:translateX(-50%) scale(1.035,.97)}100%{transform:translateX(-50%) scale(1,1)}}
+#island.sq{animation:islSq .55s cubic-bezier(.34,1.4,.5,1)}
+/* 2. chấm đỏ nảy */
+@keyframes bdgBump{0%{transform:scale(1)}35%{transform:scale(1.55)}65%{transform:scale(.88)}100%{transform:scale(1)}}
+#island .isl-bdg.bump{animation:bdgBump .6s cubic-bezier(.34,1.56,.5,1)}
+/* 3. dòng việc hiện lần lượt */
+#island .isl-todo .td-t,#island .isl-todo .td-r,#island .isl-todo .td-more{opacity:0;transform:translateY(8px);transition:opacity .3s ease,transform .45s cubic-bezier(.32,.72,0,1)}
+#island.open .isl-todo .td-t,#island.open .isl-todo .td-r,#island.open .isl-todo .td-more{opacity:1;transform:none;transition-delay:calc(var(--i,0)*40ms + 120ms)}
+/* 10. bước tiến độ */
+@keyframes stpPop{0%{transform:scale(.4)}55%{transform:scale(1.5)}100%{transform:scale(1)}}
+@keyframes stpLine{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.stp .s.pop i{animation:stpPop .5s cubic-bezier(.34,1.56,.5,1) both;animation-delay:calc(var(--k,0)*160ms + 160ms)}
+.stp .s.pop::before{transform-origin:left center;animation:stpLine .35s ease-out both;animation-delay:calc(var(--k,0)*160ms)}
+</style>
+<script>
+(function(){
+  const $=id=>document.getElementById(id), rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const anim=(el,kf,o)=>{ try{ if(!rm&&el&&el.animate) return el.animate(kf,o); }catch(e){} };
+  // 1. viên thuốc
+  const isl=$('island'); if(isl){ let was=isl.classList.contains('open'); new MutationObserver(()=>{ const now=isl.classList.contains('open'); if(now===was) return; was=now; if(rm) return; isl.classList.remove('sq'); void isl.offsetWidth; isl.classList.add('sq'); setTimeout(()=>isl.classList.remove('sq'),600); }).observe(isl,{attributes:true,attributeFilter:['class']}); }
+  // 5. đếm số lịch
+  const cnt=$('iosCalMonthCount'); if(cnt){ let prev=null,busy=false,raf=0; const ob=new MutationObserver(()=>{ if(busy) return; const m=/^(\d+)(.*)$/.exec(cnt.textContent.trim()); if(!m) return; const to=+m[1], tail=m[2]; if(prev===null||prev===to||rm){ prev=to; return; } const from=prev; prev=to; cancelAnimationFrame(raf); const t0=performance.now(), D=520; const step=t=>{ const p=Math.min(1,(t-t0)/D), e=1-Math.pow(1-p,3); busy=true; cnt.textContent=Math.round(from+(to-from)*e)+tail; busy=false; ob.takeRecords(); if(p<1) raf=requestAnimationFrame(step); }; raf=requestAnimationFrame(step); }); ob.observe(cnt,{childList:true,characterData:true,subtree:true}); const m0=/^(\d+)/.exec(cnt.textContent.trim()); if(m0) prev=+m0[1]; }
+  // 6. vòng sáng khi chọn ngày
+  const cellOf=d=>document.querySelector('#iosCalGrid .ios-cal-cell[data-y="'+d.getFullYear()+'"][data-m="'+d.getMonth()+'"][data-d="'+d.getDate()+'"]:not(.other-month)');
+  const _sel=window.selectCalendarDay;
+  if(typeof _sel==='function') window.selectCalendarDay=function(){ const r=_sel.apply(this,arguments); try{ requestAnimationFrame(()=>{ const c=cellOf(calSelectedDate); if(c) anim(c,[{boxShadow:'0 0 0 0 rgba(255,190,40,.75)'},{boxShadow:'0 0 0 13px rgba(255,190,40,0)'}],{duration:650,easing:'cubic-bezier(.2,.7,.3,1)'}); }); }catch(e){} return r; };
+  // 8 + 11. sau khi tạo lịch / tất toán
+  const _pc=window.pushChange;
+  if(typeof _pc==='function') window.pushChange=function(p){
+    const r=_pc.apply(this,arguments);
+    try{
+      if(p&&p.action==='CREATE') setTimeout(()=>{ const d=(window.allValidData||allValidData||[]), row=d[d.length-1]; const dt=row&&(row._dateObj||getLastShootDate(row)); if(!dt) return; const c=cellOf(dt); if(!c) return; try{ c.scrollIntoView({block:'nearest'}); }catch(e){} anim(c,[{transform:'scale(1)',filter:'brightness(1)'},{transform:'scale(1.28)',filter:'brightness(1.5)',offset:.35},{transform:'scale(.95)',offset:.65},{transform:'scale(1)',filter:'brightness(1)'}],{duration:800,easing:'cubic-bezier(.34,1.4,.5,1)'}); anim(c,[{boxShadow:'0 0 0 0 rgba(255,190,40,.9)'},{boxShadow:'0 0 0 16px rgba(255,190,40,0)'}],{duration:900,delay:200}); },450);
+      if(p&&p.action==='MARK_PAID') setTimeout(()=>{ document.querySelectorAll('.card[data-ri="'+String(p.rowIndex).replace(/[^\w-]/g,'')+'"]').forEach(c=>{ anim(c,[{boxShadow:'0 0 0 0 rgba(52,199,89,.0)',backgroundColor:'rgba(52,199,89,0)'},{boxShadow:'0 0 0 3px rgba(52,199,89,.75)',backgroundColor:'rgba(52,199,89,.16)',offset:.3},{boxShadow:'0 0 0 0 rgba(52,199,89,0)',backgroundColor:'rgba(52,199,89,0)'}],{duration:1100,easing:'ease-out'}); anim(c,[{transform:'scale(1)'},{transform:'scale(1.02)',offset:.3},{transform:'scale(1)'}],{duration:500,easing:'cubic-bezier(.34,1.56,.5,1)'}); }); },200);
+    }catch(e){}
+    return r;
+  };
+  // 10. bước tiến độ: chỉ hoạt hóa bước mới đạt
+  const SK=new Map(); let t=0;
+  function scan(){ document.querySelectorAll('.stp').forEach(st=>{ const c=st.closest('.card[data-ri]'); if(!c) return; const id=c.dataset.ri, steps=[...st.children], key=steps.map(x=>x.classList.contains('on')?1:0).join(''), old=SK.get(id); SK.set(id,key); if(old===undefined||old===key||rm) return; let k=0; steps.forEach((x,i)=>{ if(x.classList.contains('on')&&old[i]!=='1'){ x.style.setProperty('--k',k++); x.classList.add('pop'); setTimeout(()=>x.classList.remove('pop'),1500); } }); }); }
+  new MutationObserver(()=>{ cancelAnimationFrame(t); t=requestAnimationFrame(scan); }).observe(document.body,{childList:true,subtree:true});
+  scan();
 })();
 </script>
 </body>
