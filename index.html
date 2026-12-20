@@ -7,7 +7,7 @@
     <meta name="theme-color" content="#cdd4e6" media="(prefers-color-scheme: light)">
     <link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
     <script>try{window.__ef=fetch("https://script.google.com/macros/s/AKfycby9n6IbwFJIaACAmR1dQ5OgN9aSZW_9OwvlYYz5tUGgPPznrNhw_eiy97ilUIjbIosL6Q/exec").then(function(r){return r.json()}).catch(function(){return null})}catch(e){}</script>
-    <meta name="ctf-build" content="20261219-2300">
+    <meta name="ctf-build" content="20261220-2030">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Lịch Chụp Ảnh">
@@ -8391,7 +8391,7 @@ html:root:root body .ios-cal-grid.slide-l,html:root:root body .ios-cal-grid.slid
         const sh = md.querySelector('.day-sheet'), dragged = sh && ((sh.style.transform && sh.style.transform !== 'none') || sh.classList.contains('dragging') || sh.classList.contains('snap'));
         if (dragged || document.hidden || window.__noCloseAnim) return _close.apply(this, arguments);
         const self = this, args = arguments; md.classList.remove('pop'); md.classList.add('closing');
-        ct = setTimeout(() => { md.classList.remove('closing'); _close.apply(self, args); }, 300);
+        ct = setTimeout(() => { if (!md.classList.contains('closing')) return; md.classList.remove('closing'); _close.apply(self, args); }, 300);
     };
 })();
 </script>
@@ -8594,7 +8594,7 @@ html:root:root[data-dk="1"] .mchips button{background:linear-gradient(180deg,rgb
             let rc = zr; try { const d = calSelectedDate, c = document.querySelector('#iosCalGrid .ios-cal-cell[data-y="' + d.getFullYear() + '"][data-m="' + d.getMonth() + '"][data-d="' + d.getDate() + '"]:not(.other-month)'); if (c) { const r = c.getBoundingClientRect(); rc = { x: r.x, y: r.y, w: r.width, h: r.height }; } } catch (e) {}
             const b = sh.getBoundingClientRect(), self = this, args = arguments; md.classList.add('closing');
             const an = sh.animate([{ transform: 'translate3d(0,0,0) scale(1)', opacity: 1 }, from(rc, sh, b)], { duration: 320, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' });
-            setTimeout(() => { an.cancel(); md.classList.remove('closing', 'zm'); window.__noCloseAnim = true; try { _c.apply(self, args); } finally { window.__noCloseAnim = false; } zr = null; }, 320);
+            setTimeout(() => { if (!md.classList.contains('closing')) { try { an.cancel(); } catch (e) {} return; } an.cancel(); md.classList.remove('closing', 'zm'); window.__noCloseAnim = true; try { _c.apply(self, args); } finally { window.__noCloseAnim = false; } zr = null; }, 320);
         };
     }
 
@@ -9077,6 +9077,41 @@ html:root:root body #tabBar .tb.on{background:transparent!important}
     document.addEventListener('touchmove',e=>{ if(y0==null) return; const d=y0-e.touches[0].clientY; if(d<=0||!atEnd()){ if(on){ box.style.transform=''; on=false; } return; } dy=34*(1-Math.exp(-d/170)); on=true; box.style.transition='none'; box.style.transform='translateY('+(-dy).toFixed(1)+'px)'; },{passive:true});
     const end=()=>{ if(!on) { y0=null; return; } on=false; y0=null; box.style.transition='transform .55s cubic-bezier(.34,1.56,.5,1)'; box.style.transform=''; setTimeout(()=>{ box.style.transition=''; },600); };
     document.addEventListener('touchend',end,{passive:true}); document.addEventListener('touchcancel',end,{passive:true}); })();
+})();
+</script>
+<script>
+/* ===== Chốt chặn chống kẹt cửa sổ ngày (hình nhỏ lệch góc, app đơ) ===== */
+(function(){
+  const md=document.getElementById('modalDay'); if(!md) return;
+  const sh=()=>md.querySelector('.day-sheet');
+  const shown=()=>getComputedStyle(md).display!=='none';
+  const dragging=()=>{ const s=sh(); return !!s&&(s.classList.contains('dragging')||s.classList.contains('snap')); };
+  let t0=0;
+  function clean(){ const s=sh(); if(s){ try{ s.getAnimations().forEach(a=>a.cancel()); }catch(e){} s.style.transform=''; s.style.opacity=''; s.style.transition=''; s.style.borderRadius=''; s.classList.remove('dragging','snap'); } md.classList.remove('pop','closing','zm'); }
+  const cur=window.closeDayModal;
+  function forceClose(){ clean(); window.__noCloseAnim=true; try{ cur.call(window); }catch(e){ md.style.display='none'; } finally{ window.__noCloseAnim=false; } clean(); }
+  const _o=window.openDayModal;
+  window.openDayModal=function(){ if(md.classList.contains('closing')) clean(); t0=Date.now(); return _o.apply(this,arguments); };
+  /* giám sát: nếu cửa sổ mở quá 1s mà hình dạng không đúng thì dọn lại */
+  let cl=0;
+  setInterval(()=>{
+    try{
+      if(!shown()){ if(md.classList.contains('closing')||md.classList.contains('pop')||md.classList.contains('zm')) clean(); return; }
+      if(md.classList.contains('closing')){ if(++cl>2){ cl=0; forceClose(); } return; } cl=0;
+      if(dragging()||Date.now()-t0<1100) return;
+      const s=sh(); if(!s) return; const r=s.getBoundingClientRect();
+      const off=(innerWidth<700&&r.width<innerWidth*.85)||r.top>innerHeight*.9||r.right<20||r.left>innerWidth-20;
+      const tr=getComputedStyle(s).transform; const moved=tr&&tr!=='none'&&!/^matrix\(1, 0, 0, 1, 0, 0\)$/.test(tr)&&!s.getAnimations().length&&!s.style.transform;
+      if(off||moved) clean();
+    }catch(e){}
+  },350);
+  /* về lại app / xoay màn hình: iOS có thể làm đứng hiệu ứng giữa chừng */
+  const wake=()=>{ try{ if(shown()&&!dragging()) clean(); else if(!shown()) md.classList.remove('pop','closing','zm'); }catch(e){} };
+  document.addEventListener('visibilitychange',()=>{ if(!document.hidden) wake(); }); addEventListener('pageshow',wake); addEventListener('focus',wake); addEventListener('orientationchange',()=>setTimeout(wake,300));
+  /* lối thoát: chạm vào nền mờ luôn đóng được, kể cả khi bị kẹt */
+  md.addEventListener('click',e=>{ if(e.target===md){ if(md.classList.contains('closing')||dragging()) forceClose(); } },true);
+  /* lỗi bất ngờ: tự cứu */
+  addEventListener('error',()=>{ try{ if(shown()&&Date.now()-t0>1500&&md.classList.contains('closing')) forceClose(); }catch(e){} });
 })();
 </script>
 </body>
