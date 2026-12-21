@@ -7,7 +7,7 @@
     <meta name="theme-color" content="#cdd4e6" media="(prefers-color-scheme: light)">
     <link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
     <script>try{window.__ef=fetch("https://script.google.com/macros/s/AKfycby9n6IbwFJIaACAmR1dQ5OgN9aSZW_9OwvlYYz5tUGgPPznrNhw_eiy97ilUIjbIosL6Q/exec").then(function(r){return r.json()}).catch(function(){return null})}catch(e){}</script>
-    <meta name="ctf-build" content="20261220-2140">
+    <meta name="ctf-build" content="20261220-2300">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Lịch Chụp Ảnh">
@@ -8322,13 +8322,13 @@ html:root:root body .ios-cal-grid.slide-l,html:root:root body .ios-cal-grid.slid
     /* đổi tháng: lưới cũ trượt ra, dựng tháng mới, lưới mới trượt vào */
     function animate(dir, fromX, dur) {
         const W = box.clientWidth || 340; busy = true;
-        setAll(g => { g.style.willChange = 'transform,opacity'; g.style.transition = 'transform ' + (dur || 150) + 'ms cubic-bezier(.4,0,1,1),opacity ' + (dur || 150) + 'ms linear'; g.style.transform = 'translate3d(' + (-dir * W * .42) + 'px,0,0)'; g.style.opacity = '0'; });
+        setAll(g => { g.style.willChange = 'transform,opacity'; g.style.transition = 'transform ' + (dur || 150) + 'ms cubic-bezier(.4,0,1,1),opacity ' + (dur || 150) + 'ms linear'; g.style.transform = 'translate3d(' + (-dir * W * .42) + 'px,0,0) scale(.93)'; g.style.opacity = '0'; });
         setTimeout(() => {
             inSwipe = true; try { orig.call(window, dir); } finally { inSwipe = false; }
-            setAll(g => { g.classList.remove('slide-l', 'slide-r'); g.style.transition = 'none'; g.style.transform = 'translate3d(' + (dir * W * .32) + 'px,0,0)'; g.style.opacity = '0'; });
+            setAll(g => { g.classList.remove('slide-l', 'slide-r'); g.style.transition = 'none'; g.style.transform = 'translate3d(' + (dir * W * .32) + 'px,0,0) scale(1.08)'; g.style.opacity = '0'; });
             void box.offsetWidth;
             requestAnimationFrame(() => {
-                setAll(g => { g.style.transition = 'transform .5s ' + EASE_OUT + ',opacity .3s ease-out'; g.style.transform = 'translate3d(0,0,0)'; g.style.opacity = '1'; });
+                setAll(g => { g.style.transition = 'transform .5s ' + EASE_OUT + ',opacity .3s ease-out'; g.style.transform = 'translate3d(0,0,0) scale(1)'; g.style.opacity = '1'; });
                 setTimeout(() => { clean(); busy = false; }, 520);
             });
         }, dur || 150);
@@ -8356,7 +8356,7 @@ html:root:root body .ios-cal-grid.slide-l,html:root:root body .ios-cal-grid.slid
         const W = box.clientWidth || 340; dx = mx;
         const dt = e.timeStamp - lt; if (dt > 0) { vx = .8 * vx + .2 * ((t.clientX - lx) / dt); } lx = t.clientX; lt = e.timeStamp;
         const k = Math.abs(dx) > W * .9 ? .35 : 1, x = dx * k;
-        setAll(g => { g.style.transform = 'translate3d(' + x * .85 + 'px,0,0)'; g.style.opacity = String(1 - Math.min(Math.abs(dx) / W, 1) * .55); });
+        setAll(g => { g.style.transform = 'translate3d(' + x * .85 + 'px,0,0) scale(' + (1 - Math.min(Math.abs(dx) / W, 1) * .07).toFixed(3) + ')'; g.style.opacity = String(1 - Math.min(Math.abs(dx) / W, 1) * .55); });
         if (e.cancelable) e.preventDefault();
     }, { capture: true, passive: false });
     const end = e => {
@@ -8366,24 +8366,24 @@ html:root:root body .ios-cal-grid.slide-l,html:root:root body .ios-cal-grid.slid
         if (go) {
             const dir = dx < 0 ? 1 : -1, rest = Math.max(90, Math.min(160, 160 - Math.abs(vx) * 70));
             busy = true;
-            setAll(g => { g.style.transition = 'transform ' + rest + 'ms cubic-bezier(.4,0,1,1),opacity ' + rest + 'ms linear'; g.style.transform = 'translate3d(' + (-dir * -W * .55) + 'px,0,0)'; g.style.opacity = '0'; });
+            setAll(g => { g.style.transition = 'transform ' + rest + 'ms cubic-bezier(.4,0,1,1),opacity ' + rest + 'ms linear'; g.style.transform = 'translate3d(' + (-dir * -W * .55) + 'px,0,0) scale(.93)'; g.style.opacity = '0'; });
             setTimeout(() => {
                 inSwipe = true; try { orig.call(window, dir); } finally { inSwipe = false; }
-                setAll(g => { g.classList.remove('slide-l', 'slide-r'); g.style.transition = 'none'; g.style.transform = 'translate3d(' + (dir * W * .32) + 'px,0,0)'; g.style.opacity = '0'; });
+                setAll(g => { g.classList.remove('slide-l', 'slide-r'); g.style.transition = 'none'; g.style.transform = 'translate3d(' + (dir * W * .32) + 'px,0,0) scale(1.08)'; g.style.opacity = '0'; });
                 void box.offsetWidth;
                 requestAnimationFrame(() => {
-                    setAll(g => { g.style.transition = 'transform .5s ' + EASE_OUT + ',opacity .3s ease-out'; g.style.transform = 'translate3d(0,0,0)'; g.style.opacity = '1'; });
+                    setAll(g => { g.style.transition = 'transform .5s ' + EASE_OUT + ',opacity .3s ease-out'; g.style.transform = 'translate3d(0,0,0) scale(1)'; g.style.opacity = '1'; });
                     setTimeout(() => { clean(); busy = false; }, 520);
                 });
             }, rest);
             hap();
         } else {
-            setAll(g => { g.style.transition = 'transform .45s ' + EASE_OUT + ',opacity .25s ease-out'; g.style.transform = 'translate3d(0,0,0)'; g.style.opacity = '1'; });
+            setAll(g => { g.style.transition = 'transform .45s ' + EASE_OUT + ',opacity .25s ease-out'; g.style.transform = 'translate3d(0,0,0) scale(1)'; g.style.opacity = '1'; });
             setTimeout(() => { if (!busy) clean(); }, 400);
         }
     };
     box.addEventListener('touchend', end, { capture: true, passive: false });
-    box.addEventListener('touchcancel', e => { if (st === 'drag') { st = 'idle'; setAll(g => { g.style.transition = 'transform .3s ' + EASE_OUT + ',opacity .2s'; g.style.transform = 'translate3d(0,0,0)'; g.style.opacity = '1'; }); setTimeout(() => { if (!busy) clean(); }, 320); } }, { capture: true, passive: true });
+    box.addEventListener('touchcancel', e => { if (st === 'drag') { st = 'idle'; setAll(g => { g.style.transition = 'transform .3s ' + EASE_OUT + ',opacity .2s'; g.style.transform = 'translate3d(0,0,0) scale(1)'; g.style.opacity = '1'; }); setTimeout(() => { if (!busy) clean(); }, 320); } }, { capture: true, passive: true });
 
     /* cửa sổ ngày: mở/đóng có chuyển động */
     const md = $('modalDay'); if (!md) return;
@@ -9220,6 +9220,61 @@ body[data-tab="cal"] #wxHome.on{display:block;animation:cellIn .4s both}
   async function load(){ if(busy||typeof window.__wxHome!=='function') return; busy=true; try{ const o=await window.__wxHome(); if(o){ data=o; const op=box.classList.contains('open'); paint(); if(op) box.classList.add('open'); } }catch(e){} busy=false; }
   setTimeout(load,1200); setTimeout(load,5000); setInterval(load,20*60*1000);
   document.addEventListener('visibilitychange',()=>{ if(!document.hidden) load(); });
+})();
+</script>
+<style id="pro46Css">
+/* 143. nhấn giữ lún dần */
+.ios-cal-cell,.card,.mchips button,.btn-chip,.cal-seg button{transition-property:scale,transform,opacity,background-color,box-shadow,border-color}
+.prs{scale:.93;transition:scale .75s cubic-bezier(.2,.7,.25,1)!important}
+.prs-out{transition:scale .55s cubic-bezier(.34,1.7,.5,1)!important}
+/* 146 */
+#iosCalMonthLabel{display:inline-block}
+/* 147 */
+#tiltGlow{position:fixed;inset:-25%;z-index:40;pointer-events:none;opacity:0;transition:opacity .8s;mix-blend-mode:soft-light;background:radial-gradient(circle at calc(50% + var(--tx,0)*34%) calc(28% + var(--ty,0)*24%),rgba(255,255,255,.34),rgba(255,255,255,0) 42%)}
+#tiltGlow.on{opacity:1}
+[data-dk="1"] #tiltGlow{background:radial-gradient(circle at calc(50% + var(--tx,0)*34%) calc(28% + var(--ty,0)*24%),rgba(255,236,190,.22),rgba(255,255,255,0) 42%)}
+/* 144 */
+@keyframes shimIn{0%{background-position:120% 0}100%{background-position:-120% 0}}
+#wxHome.sk .wh-row{height:34px;border-radius:999px;color:transparent;background:linear-gradient(100deg,rgba(128,128,140,.08) 30%,rgba(128,128,140,.22) 50%,rgba(128,128,140,.08) 70%);background-size:220% 100%;animation:shimIn 1.4s linear infinite}
+#wxHome.sk{display:block}
+body:not([data-tab="cal"]) #wxHome.sk{display:none}
+.sk-line{display:inline-block;height:.9em;width:5em;border-radius:6px;vertical-align:middle;background:linear-gradient(100deg,rgba(128,128,140,.12) 30%,rgba(128,128,140,.3) 50%,rgba(128,128,140,.12) 70%);background-size:220% 100%;animation:shimIn 1.4s linear infinite}
+@keyframes revealUp{from{opacity:0;transform:translateY(8px)}}
+.reveal{animation:revealUp .5s cubic-bezier(.32,.72,0,1) both}
+@media (prefers-reduced-motion:reduce){#tiltGlow{display:none}.prs{scale:1}}
+</style>
+<script>
+(function(){
+  const $=id=>document.getElementById(id), rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  /* 143. nhấn giữ: lún dần theo thời gian giữ, thả ra bật lại */
+  (function(){ if(rm) return; const SEL='.ios-cal-cell:not(.other-month),.card,.mchips button,.btn-chip,.cal-seg button,.td-r'; let el=null,t=0,x0=0,y0=0;
+    const up=()=>{ clearTimeout(t); if(!el) return; const e=el; el=null; if(e.classList.contains('prs')){ e.classList.add('prs-out'); e.classList.remove('prs'); setTimeout(()=>e.classList.remove('prs-out'),600); } };
+    document.addEventListener('touchstart',e=>{ up(); const c=e.target.closest&&e.target.closest(SEL); if(!c||e.touches.length!==1) return; el=c; x0=e.touches[0].clientX; y0=e.touches[0].clientY; t=setTimeout(()=>{ if(el) el.classList.add('prs'); },140); },{capture:true,passive:true});
+    document.addEventListener('touchmove',e=>{ if(!el) return; const p=e.touches[0]; if(Math.hypot(p.clientX-x0,p.clientY-y0)>8) up(); },{capture:true,passive:true});
+    ['touchend','touchcancel'].forEach(n=>document.addEventListener(n,up,{capture:true,passive:true}));
+  })();
+  /* 146. tiêu đề tháng trượt dọc, nút Hôm nay nảy */
+  (function(){ const lab=$('iosCalMonthLabel'); if(!lab) return; let dir=1,prev=lab.textContent;
+    const _c=window.changeCalendarMonth; if(typeof _c==='function') window.changeCalendarMonth=function(d){ dir=d>0?1:-1; return _c.apply(this,arguments); };
+    new MutationObserver(()=>{ const t=lab.textContent; if(t===prev) return; prev=t; if(rm) return; lab.animate([{opacity:0,transform:'translateY('+(dir*55)+'%)',filter:'blur(3px)'},{opacity:1,transform:'none',filter:'blur(0)'}],{duration:420,easing:'cubic-bezier(.32,.72,0,1)'}); }).observe(lab,{childList:true,characterData:true,subtree:true});
+    const _t=window.jumpToTodayCalendar; if(typeof _t==='function') window.jumpToTodayCalendar=function(){ const b=document.querySelector('.ios-cal-today-btn'); if(b&&!rm) b.animate([{transform:'scale(1)'},{transform:'scale(.88)',offset:.25},{transform:'scale(1.12)',offset:.6},{transform:'scale(1)'}],{duration:480,easing:'cubic-bezier(.34,1.4,.5,1)'}); dir=1; return _t.apply(this,arguments); };
+  })();
+  /* 144. khung xương cho thanh thời tiết, nội dung hiện dần */
+  (function(){ const w=$('wxHome'); if(!w) return; if(!w.innerHTML.trim()){ w.classList.add('sk'); w.innerHTML='<div class="wh-row">.</div>'; }
+    setTimeout(()=>{ if(w.classList.contains('sk')&&!w.classList.contains('on')){ w.classList.remove('sk'); w.innerHTML=''; } },9000);
+    new MutationObserver(()=>{ if(w.classList.contains('on')&&w.classList.contains('sk')){ w.classList.remove('sk'); const r=w.querySelector('.wh-row'); if(r) r.classList.add('reveal'); } }).observe(w,{attributes:true,attributeFilter:['class']}); })();
+  /* 147. ánh sáng kính theo nghiêng máy (hoặc theo ngón tay) */
+  (function(){ if(rm) return; const g=document.createElement('div'); g.id='tiltGlow'; document.body.appendChild(g); let tx=0,ty=0,cx=0,cy=0,raf=0,src='';
+    function loop(){ cx+=(tx-cx)*.12; cy+=(ty-cy)*.12; g.style.setProperty('--tx',cx.toFixed(3)); g.style.setProperty('--ty',cy.toFixed(3)); if(Math.abs(tx-cx)+Math.abs(ty-cy)>.002) raf=requestAnimationFrame(loop); else raf=0; }
+    const kick=()=>{ if(!raf) raf=requestAnimationFrame(loop); };
+    const clamp=v=>Math.max(-1,Math.min(1,v));
+    function onOri(e){ if(e.gamma==null) return; src='ori'; g.classList.add('on'); tx=clamp(e.gamma/30); ty=clamp(((e.beta||0)-50)/35); kick(); }
+    function pointer(e){ if(src==='ori') return; const t=(e.touches&&e.touches[0])||e; g.classList.add('on'); tx=clamp((t.clientX/innerWidth-.5)*2); ty=clamp((t.clientY/innerHeight-.5)*2); kick(); }
+    document.addEventListener('touchmove',pointer,{passive:true}); document.addEventListener('touchstart',pointer,{passive:true});
+    let asked=false;
+    document.addEventListener('touchend',()=>{ if(asked) return; asked=true; try{ if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission){ DeviceOrientationEvent.requestPermission().then(r=>{ if(r==='granted') addEventListener('deviceorientation',onOri,true); }).catch(()=>{}); } else addEventListener('deviceorientation',onOri,true); }catch(e){} },{capture:true,once:true,passive:true});
+    document.addEventListener('visibilitychange',()=>{ if(document.hidden) g.classList.remove('on'); });
+  })();
 })();
 </script>
 </body>
