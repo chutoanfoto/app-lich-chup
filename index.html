@@ -7,7 +7,7 @@
     <meta name="theme-color" content="#cdd4e6" media="(prefers-color-scheme: light)">
     <link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
     <script>try{window.__ef=fetch("https://script.google.com/macros/s/AKfycby9n6IbwFJIaACAmR1dQ5OgN9aSZW_9OwvlYYz5tUGgPPznrNhw_eiy97ilUIjbIosL6Q/exec").then(function(r){return r.json()}).catch(function(){return null})}catch(e){}</script>
-    <meta name="ctf-build" content="20261220-2300">
+    <meta name="ctf-build" content="20261223-1600">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Lịch Chụp Ảnh">
@@ -1797,6 +1797,21 @@ body.peeking .ios-cal-cell:not(.peek-src), body.peeking .cal-summary, body.peeki
 </style>
 </head>
 <body data-tab="cal">
+<div id="ctfSplash" aria-hidden="true"><svg viewBox="0 0 200 150" width="190"><g fill="none" stroke="#d9b66a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect class="sp-d" x="22" y="30" width="156" height="104" rx="22" pathLength="1"/><circle class="sp-d" cx="100" cy="86" r="34" pathLength="1"/><circle class="sp-d d2" cx="100" cy="86" r="17" pathLength="1"/><path class="sp-d d2" d="M64 30 L74 16 H126 L136 30" pathLength="1"/></g><circle class="sp-dot" cx="88" cy="74" r="4.5" fill="#f3e2b0"/></svg><div class="sp-t">CHUTOAN</div><div class="sp-s">FOTOGRAPHY</div></div>
+<style id="splashCss">
+#ctfSplash{position:fixed;inset:0;z-index:2147483000;background:radial-gradient(circle at 50% 42%,#1d1a14,#050505 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;transition:opacity .5s ease,transform .5s cubic-bezier(.32,.72,0,1)}
+#ctfSplash.out{opacity:0;transform:scale(1.06);pointer-events:none}
+#ctfSplash .sp-d{stroke-dasharray:1;stroke-dashoffset:1;animation:spD 1s cubic-bezier(.4,0,.2,1) forwards}
+#ctfSplash .sp-d.d2{animation-delay:.25s}
+#ctfSplash .sp-dot{opacity:0;animation:spP .5s .85s ease forwards}
+#ctfSplash .sp-t{margin-top:6px;font:700 26px Georgia,'Times New Roman',serif;letter-spacing:7px;color:#e9c77a;opacity:0;transform:translateY(8px);animation:spT .6s .6s ease forwards}
+#ctfSplash .sp-s{font:600 10px Georgia,serif;letter-spacing:6px;color:#9b8350;opacity:0;animation:spT .6s .8s ease forwards}
+@keyframes spD{to{stroke-dashoffset:0}}@keyframes spP{from{opacity:0;transform:scale(.3)}to{opacity:1}}@keyframes spT{to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){#ctfSplash{display:none}}
+</style>
+<script>(function(){var s=document.getElementById('ctfSplash');try{if(sessionStorage.getItem('ctfSp')||localStorage.getItem('ctfSelfReload')&&Date.now()-localStorage.getItem('ctfSelfReload')<15000){s.remove();return;}sessionStorage.setItem('ctfSp','1');}catch(e){}
+var out=function(){s.classList.add('out');setTimeout(function(){s.remove();},600);};s.addEventListener('click',out);setTimeout(out,1450);})();</script>
+
 <div id="splash" aria-hidden="true"><div class="spl-in"><img id="splImg" alt=""><b>ChuToan Foto</b><i></i></div></div>
 <script>try{if(sessionStorage.getItem("ctfSpl")){var _s=document.getElementById("splash");_s&&_s.remove()}else{sessionStorage.setItem("ctfSpl","1")}}catch(e){}</script>
     <div class="status-cap" aria-hidden="true"></div>
@@ -5535,6 +5550,7 @@ async function travelInfo(a, b) {
 }
 const addrOf = r => String(findVal(r, 'địa điểm') || '').trim();
 const sameAddr = (a, b) => a.toLowerCase().replace(/\s+/g, ' ') === b.toLowerCase().replace(/\s+/g, ' ');
+window.__tv = { travelInfo, addrOf, sameAddr, BUF: TRAVEL_BUFFER };
 // items: [{name, addr, time}] -> mảng cảnh báo (html)
 async function travelWarnings(items) {
     const list = items.filter(i => i.addr).map(i => Object.assign({}, i, window.parseSpan(i.time))).sort((a, b) => a.s - b.s);
@@ -9274,6 +9290,74 @@ body:not([data-tab="cal"]) #wxHome.sk{display:none}
     let asked=false;
     document.addEventListener('touchend',()=>{ if(asked) return; asked=true; try{ if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission){ DeviceOrientationEvent.requestPermission().then(r=>{ if(r==='granted') addEventListener('deviceorientation',onOri,true); }).catch(()=>{}); } else addEventListener('deviceorientation',onOri,true); }catch(e){} },{capture:true,once:true,passive:true});
     document.addEventListener('visibilitychange',()=>{ if(document.hidden) g.classList.remove('on'); });
+  })();
+})();
+</script>
+<style id="z47Css">
+.tv-ok{margin-top:6px;padding:8px 10px;border-radius:12px;font-size:12px;font-weight:700;line-height:1.45;background:rgba(52,199,89,.13);color:#2f9e4f;border:1px solid rgba(52,199,89,.28);animation:tvIn .35s cubic-bezier(.32,.72,0,1)}
+.tv-ok.tight{background:rgba(255,159,10,.13);color:#c77700;border-color:rgba(255,159,10,.3)}
+html[data-dk="1"] .tv-ok{color:#5fd97f}html[data-dk="1"] .tv-ok.tight{color:#ffb340}
+@keyframes tvIn{from{opacity:0;transform:translateY(-4px)}}
+#modalDay.zq.pop .day-sheet{animation:none!important}
+.stat-value.cu{font-variant-numeric:tabular-nums}
+</style>
+<script id="z47Js">
+(function(){
+  const $=id=>document.getElementById(id), rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  /* 161. báo kịp / không kịp di chuyển + gợi ý giờ */
+  (function(){
+    const wrap=window.checkScheduleConflict; if(typeof wrap!=='function'||!window.__tv) return; let sq=0; const {travelInfo,addrOf,sameAddr,BUF}=window.__tv, TRAVEL_BUFFER=BUF;
+    const hm=m=>Math.floor(m/60)+'h'+String(m%60).padStart(2,'0');
+    window.checkScheduleConflict=function(dateISO,timeStr,excl,boxId){ const r=wrap.apply(this,arguments); try{ chk(dateISO,timeStr,excl,boxId); }catch(e){} return r; };
+    async function chk(dateISO,timeStr,excl,boxId){
+      const pre=boxId.charAt(0), box=$(pre+'ExtraBox'); if(!box) return; const my=++sq;
+      const clear=()=>box.querySelectorAll('.tv-ok').forEach(e=>e.remove());
+      const addr=(($(pre+'_diadiem')||{}).value||'').trim(), d=dateISO?parseDateCustom(dateISO):null;
+      if(!d||!addr||!String(timeStr||'').trim()){ clear(); return; }
+      const same=allValidData.filter(r=>!(excl&&String(r._rowIndex)===String(excl))&&isRowHasDate(r,d));
+      const items=same.map(r=>({name:(r['Khách hàng']||'').toString().trim()||'Khách',addr:addrOf(r),time:timeOnDate(r,d)})).filter(i=>i.addr);
+      if(!items.length){ clear(); return; }
+      items.push({name:'Lịch mới',addr,time:timeStr,nw:1});
+      const L=items.map(i=>Object.assign({},i,window.parseSpan(i.time))).filter(i=>isFinite(i.s)&&isFinite(i.e)).sort((a,b)=>a.s-b.s);
+      await new Promise(r=>setTimeout(r,350)); if(my!==sq) return;
+      const lines=[]; let tight=false;
+      for(let i=0;i+1<L.length;i++){ const x=L[i],y=L[i+1]; if(!x.nw&&!y.nw) continue; if(sameAddr(x.addr,y.addr)) continue; const gap=y.s-x.e; if(gap>300) continue;
+        const t=await travelInfo(x.addr,y.addr); if(!t) continue; if(my!==sq) return; const need=t.min+TRAVEL_BUFFER;
+        if(gap>=need) lines.push('🚗 Kịp di chuyển: '+esc(x.name)+' → '+esc(y.name)+' ~'+t.min+' phút ('+t.km+' km), dư '+(gap-need)+' phút.');
+        else { tight=true; lines.push('💡 Gợi ý: '+(y.nw?'bắt đầu từ <b>'+hm(x.e+need)+'</b> trở đi':'kết thúc trước <b>'+hm(y.s-need)+'</b>')+' để kịp di chuyển ('+t.min+' phút + '+TRAVEL_BUFFER+"' chuẩn bị)."); } }
+      if(my!==sq) return; clear(); if(!lines.length) return;
+      const el=document.createElement('div'); el.className='tv-ok'+(tight?' tight':''); el.innerHTML=lines.join('<br>'); box.appendChild(el); box.classList.add('show');
+    }
+  })();
+  /* 166. dòng việc / thông báo phóng to thành cửa sổ ngày */
+  (function(){
+    const md=$('modalDay'); if(!md||rm) return; let org=null;
+    document.addEventListener('click',e=>{ const c=e.target.closest&&e.target.closest('.td-r,.upcoming-item'); if(c){ const r=c.getBoundingClientRect(); if(r.width) org={x:r.x,y:r.y,w:r.width,h:r.height,t:Date.now()}; } },true);
+    const _o=window.openDayModal; if(typeof _o!=='function') return;
+    window.openDayModal=function(){
+      const was=md.style.display==='flex', o=org&&Date.now()-org.t<900?org:null; org=null;
+      const r=_o.apply(this,arguments);
+      if(!was&&o&&md.style.display==='flex'&&!md.classList.contains('zm')){
+        const sh=md.querySelector('.day-sheet'); if(sh){ md.classList.add('zq'); sh.getAnimations().forEach(a=>a.cancel());
+          const b=sh.getBoundingClientRect(), br=getComputedStyle(sh).borderRadius;
+          const dx=o.x+o.w/2-(b.x+b.width/2), dy=o.y+o.h/2-(b.y+b.height/2), sx=Math.max(.2,o.w/b.width), sy=Math.max(.08,o.h/b.height);
+          const an=sh.animate([{transform:'translate3d('+dx+'px,'+dy+'px,0) scale('+sx+','+sy+')',opacity:0,borderRadius:'24px'},{opacity:1,offset:.35},{transform:'translate3d(0,0,0) scale(1)',opacity:1,borderRadius:br}],{duration:520,easing:'cubic-bezier(.32,.72,0,1)'});
+          const done=()=>md.classList.remove('zq'); an.onfinish=done; an.oncancel=done; setTimeout(done,700); }
+      }
+      return r; };
+  })();
+  /* 170. các con số trong báo cáo chạy lên mượt */
+  (function(){
+    if(rm) return; const fmtNum=n=>Math.round(n).toLocaleString('vi-VN');
+    document.querySelectorAll('.stat-value[id]').forEach(el=>{ if(el.id==='totalRevenue') return; el.classList.add('cu');
+      const num=t=>{ const m=String(t).match(/[\d.,]+/); return m?+m[0].replace(/\D/g,''):null; };
+      let prev=el.textContent, busy=false, tk=0;
+      const ob=new MutationObserver(()=>{ if(busy) return; const nw=el.textContent; if(nw===prev) return; const a=num(prev), b=num(nw); prev=nw;
+        if(a==null||b==null||a===b||nw.indexOf('%')>=0&&false) return; const my=++tk, t0=performance.now(), D=800;
+        const step=now=>{ if(my!==tk) return; const k=Math.min(1,(now-t0)/D), e=1-Math.pow(1-k,3), v=a+(b-a)*e;
+          busy=true; el.textContent=k>=1?nw:nw.replace(/[\d.,]+/,fmtNum(v)); ob.takeRecords(); busy=false; if(k<1) requestAnimationFrame(step); };
+        busy=true; el.textContent=prev.replace(/[\d.,]+/,fmtNum(a)); ob.takeRecords(); busy=false; requestAnimationFrame(step); });
+      ob.observe(el,{childList:true,characterData:true,subtree:true}); });
   })();
 })();
 </script>
