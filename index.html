@@ -7,7 +7,7 @@
     <meta name="theme-color" content="#cdd4e6" media="(prefers-color-scheme: light)">
     <link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
     <script>try{window.__ef=fetch("https://script.google.com/macros/s/AKfycby9n6IbwFJIaACAmR1dQ5OgN9aSZW_9OwvlYYz5tUGgPPznrNhw_eiy97ilUIjbIosL6Q/exec").then(function(r){return r.json()}).catch(function(){return null})}catch(e){}</script>
-    <meta name="ctf-build" content="20261223-1730">
+    <meta name="ctf-build" content="20261223-1830">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Lịch Chụp Ảnh">
@@ -7369,6 +7369,7 @@ body.a11y-big #dayModalCards,body.a11y-big #bookingList,body.a11y-big #moneyPane
                 window.__mmSeg = box;
             }
             mk('<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>', 'Thùng rác', (window.ctfTrashN ? window.ctfTrashN() : 0) + ' lịch đã xóa · giữ 7 ngày', () => { try { window.openTrash(); } catch (e) {} });
+            mk('<path d="M7 18a4 4 0 010-8 5.5 5.5 0 0110.6 1.5A3.5 3.5 0 0117 18H7z"/>', 'Nền thời tiết động', (window.__skyOn && window.__skyOn() ? 'Đang bật' : 'Đang tắt') + ' · chạm để đổi', () => { try { const v = window.__skyToggle(); showToast(v ? 'Đã bật nền thời tiết' : 'Đã tắt nền thời tiết'); } catch (e) {} });
             if (window.__mmSeg) l.appendChild(window.__mmSeg);
         } catch (e) {}
         return r;
@@ -9431,6 +9432,72 @@ html[data-dk="1"] .tv-ok{color:#5fd97f}html[data-dk="1"] .tv-ok.tight{color:#ffb
     bar.addEventListener('click',e=>{ if(Date.now()-supp<700){ e.stopPropagation(); e.preventDefault(); } },true);
     bar.addEventListener('contextmenu',e=>e.preventDefault());
   })();
+})();
+</script>
+<style id="z49Css">
+html.sky-on body{background:none!important}
+#wxSky{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;transform:translateZ(0)}
+#wxSky .scene{position:absolute;inset:-6% 0 0;opacity:0;transition:opacity 1.8s ease;-webkit-mask-image:linear-gradient(180deg,#000 0,rgba(0,0,0,.92) 50%,rgba(0,0,0,.5) 100%);mask-image:linear-gradient(180deg,#000 0,rgba(0,0,0,.92) 50%,rgba(0,0,0,.5) 100%);transform:translate3d(0,calc(var(--sy,0)*-.1px),0)}
+#wxSky .scene.in{opacity:1}
+#wxSky .cl{position:absolute;border-radius:50%;filter:blur(26px);background:radial-gradient(ellipse at 50% 50%,var(--cc) 0,rgba(255,255,255,0) 68%);animation:clDrift var(--dur) ease-in-out infinite alternate;will-change:transform}
+@keyframes clDrift{from{transform:translate3d(-16vw,0,0)}to{transform:translate3d(16vw,0,0)}}
+#wxSky .sun{position:absolute;right:-8vw;top:-6vh;width:70vw;height:70vw;border-radius:50%;background:radial-gradient(circle,rgba(255,244,200,.95) 0,rgba(255,220,130,.5) 22%,rgba(255,200,100,0) 62%);animation:sunPulse 6s ease-in-out infinite}
+@keyframes sunPulse{50%{transform:scale(1.1);opacity:.85}}
+#wxSky .moon{position:absolute;right:14vw;top:9vh;width:54px;height:54px;border-radius:50%;background:radial-gradient(circle at 36% 34%,#fffdf0,#e8e4cc 60%,#bfb98f);box-shadow:0 0 38px 10px rgba(255,250,220,.35)}
+#wxSky .st{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;animation:stTw var(--d) ease-in-out infinite}
+@keyframes stTw{0%,100%{opacity:.15}50%{opacity:.95}}
+#wxSky canvas{position:absolute;inset:0;width:100%;height:100%}
+#wxSky .ltn{position:absolute;inset:0;background:radial-gradient(circle at 60% 20%,rgba(255,255,255,.9),rgba(200,210,255,.35) 50%,rgba(255,255,255,0) 80%);opacity:0}
+#wxSky .fog{position:absolute;left:-30%;width:160%;height:32%;background:linear-gradient(180deg,rgba(255,255,255,0),rgba(235,240,245,.55),rgba(255,255,255,0));filter:blur(18px);animation:fogMv var(--dur) ease-in-out infinite alternate}
+@keyframes fogMv{from{transform:translateX(-8%)}to{transform:translateX(8%)}}
+html.sky-on #todTint{display:none}
+@media (prefers-reduced-motion:reduce){#wxSky .cl,#wxSky .sun,#wxSky .st,#wxSky .fog{animation:none}}
+</style>
+<script id="z49Js">
+(function(){
+  const rm=matchMedia('(prefers-reduced-motion:reduce)').matches, root=document.documentElement;
+  let box=null, kind='', per='', raf=0, cvs=null, drops=[], ltT=0;
+  const on=()=>{ try{ return localStorage.getItem('ctfSky')!=='0'; }catch(e){ return true; } };
+  const PAL={
+    clear:{day:['#2a78d0','#5fa8ea','#b4d9f6'],dusk:['#3a4a8e','#c77d9a','#f2a96c'],night:['#09122b','#17275a','#2f3f78']},
+    partly:{day:['#4a86c4','#86aed1','#c3d5e3'],dusk:['#46508a','#b98a9e','#e0a982'],night:['#0f1830','#25324f','#3b4865']},
+    cloud:{day:['#667789','#8d9cac','#b5c0ca'],dusk:['#4e566c','#8b8294','#b79c93'],night:['#171d28','#283240','#3a4554']},
+    rain:{day:['#46525f','#627180','#8492a0'],dusk:['#3a4252','#59606e','#7a7f89'],night:['#0e1319','#1a222c','#29323d']},
+    storm:{day:['#2b3039','#3d4450','#555f6c'],dusk:['#262a36','#383e4c','#4d5462'],night:['#080b10','#131921','#212a35']},
+    fog:{day:['#8d99a3','#b2bcc3','#d3d9dd'],dusk:['#7b7f8e','#a49fa9','#c8bfc0'],night:['#1c222b','#2f3843','#444e5a']}
+  };
+  function kindOf(c){ if(c==null) return 'partly'; if(c<=1) return 'clear'; if(c===2) return 'partly'; if(c===3) return 'cloud'; if(c===45||c===48) return 'fog'; if(c>=95) return 'storm'; if((c>=51&&c<=67)||(c>=80&&c<=82)) return 'rain'; return 'cloud'; }
+  function period(){ const t=new Date(), h=t.getHours()+t.getMinutes()/60; if(h>=6.5&&h<17) return 'day'; if((h>=5&&h<6.5)||(h>=17&&h<18.7)) return 'dusk'; return 'night'; }
+  function build(k,pe,heavy){
+    if(!box) return; const old=box.querySelector('.scene.in'); const sc=document.createElement('div'); sc.className='scene'; const P=PAL[k][pe];
+    sc.style.background='linear-gradient(180deg,'+P[0]+' 0%,'+P[1]+' 58%,'+P[2]+' 100%)';
+    const dark=pe==='night'||k==='rain'||k==='storm'; const cc=dark?'rgba(160,172,188,.55)':(k==='clear'?'rgba(255,255,255,.5)':'rgba(255,255,255,.7)');
+    const nCl=k==='clear'?3:k==='partly'?5:k==='fog'?3:7;
+    for(let i=0;i<nCl;i++){ const c=document.createElement('div'); c.className='cl'; const w=48+Math.random()*52; c.style.cssText='--cc:'+(pe==='night'?'rgba(120,135,165,.5)':cc)+';--dur:'+(70+Math.random()*60).toFixed(0)+'s;width:'+w+'vw;height:'+(w*.42)+'vw;left:'+(Math.random()*70-20)+'vw;top:'+(Math.random()*42)+'vh;animation-delay:-'+(Math.random()*60).toFixed(0)+'s'; sc.appendChild(c); }
+    if((k==='clear'||k==='partly')&&pe!=='night'){ const s=document.createElement('div'); s.className='sun'; if(k==='partly') s.style.opacity='.7'; if(pe==='dusk'){ s.style.top='28vh'; s.style.background='radial-gradient(circle,rgba(255,200,140,.95) 0,rgba(255,150,90,.5) 24%,rgba(255,120,80,0) 62%)'; } sc.appendChild(s); }
+    if(pe==='night'&&(k==='clear'||k==='partly')){ for(let i=0;i<46;i++){ const s=document.createElement('i'); s.className='st'; s.style.cssText='left:'+(Math.random()*100)+'%;top:'+(Math.random()*52)+'%;--d:'+(2+Math.random()*4).toFixed(1)+'s;animation-delay:-'+(Math.random()*5).toFixed(1)+'s;opacity:'+(.3+Math.random()*.6); sc.appendChild(s); } if(k==='clear'){ const m=document.createElement('div'); m.className='moon'; sc.appendChild(m); } }
+    if(k==='fog'){ for(let i=0;i<3;i++){ const f=document.createElement('div'); f.className='fog'; f.style.cssText='top:'+(8+i*26)+'%;--dur:'+(28+i*9)+'s;animation-delay:-'+(i*7)+'s'; sc.appendChild(f); } }
+    if(k==='rain'||k==='storm'){ cvs=document.createElement('canvas'); sc.appendChild(cvs); const W=innerWidth,H=innerHeight,dpr=Math.min(devicePixelRatio||1,2); cvs.width=W*dpr; cvs.height=H*dpr;
+      const n=k==='storm'||heavy?170:90; drops=[]; for(let i=0;i<n;i++) drops.push({x:Math.random()*W*1.2,y:Math.random()*H,l:10+Math.random()*16,v:(heavy||k==='storm'?15:10)+Math.random()*7}); cvs._d=dpr;
+      if(k==='storm'){ const l=document.createElement('div'); l.className='ltn'; sc.appendChild(l); } }
+    box.appendChild(sc); requestAnimationFrame(()=>requestAnimationFrame(()=>{ sc.classList.add('in'); if(old){ old.classList.remove('in'); setTimeout(()=>old.remove(),2000); } }));
+    if(old&&old.querySelector('canvas')){ const oc=old.querySelector('canvas'); setTimeout(()=>{ if(cvs===oc) cvs=null; },0); }
+    kind=k; per=pe; loop(); bolt();
+  }
+  function loop(){ cancelAnimationFrame(raf); if(!cvs||rm) return; const c=cvs, x=c.getContext('2d'), dpr=c._d||1;
+    (function f(){ if(!c.isConnected){ return; } if(document.hidden){ raf=requestAnimationFrame(f); return; } const W=c.width/dpr,H=c.height/dpr; x.setTransform(dpr,0,0,dpr,0,0); x.clearRect(0,0,W,H); x.strokeStyle='rgba(205,220,240,.5)'; x.lineWidth=1.2; x.lineCap='round'; x.beginPath();
+      drops.forEach(d=>{ x.moveTo(d.x,d.y); x.lineTo(d.x-d.l*.2,d.y+d.l); d.y+=d.v; d.x-=d.v*.2; if(d.y>H||d.x<-20){ d.y=-20; d.x=Math.random()*W*1.2; } }); x.stroke(); raf=requestAnimationFrame(f); })(); }
+  function bolt(){ clearTimeout(ltT); if(kind!=='storm'||rm) return; ltT=setTimeout(()=>{ const l=box&&box.querySelector('.scene.in .ltn'); if(l&&!document.hidden){ l.animate([{opacity:0},{opacity:.95,offset:.08},{opacity:.1,offset:.2},{opacity:.7,offset:.3},{opacity:0}],{duration:700}); } bolt(); },5000+Math.random()*7000); }
+  async function refresh(){
+    if(!on()){ off(); return; } if(typeof window.__wxHome!=='function') return;
+    try{ const o=await window.__wxHome(); if(!o) return; if(!box){ box=document.createElement('div'); box.id='wxSky'; document.body.insertBefore(box,document.body.firstChild); }
+      const k=kindOf(o.c), pe=period(), heavy=[63,65,66,67,81,82].includes(o.c);
+      root.classList.add('sky-on'); if(k!==kind||pe!==per) build(k,pe,heavy); }catch(e){} }
+  function off(){ root.classList.remove('sky-on'); if(box){ box.remove(); box=null; } kind=''; per=''; cancelAnimationFrame(raf); clearTimeout(ltT); }
+  window.__skyToggle=function(){ let v=on(); try{ localStorage.setItem('ctfSky',v?'0':'1'); }catch(e){} if(v) off(); else refresh(); return !v; };
+  window.__skyOn=on;
+  let sy=0, tk=false; addEventListener('scroll',()=>{ if(tk||!box) return; tk=true; requestAnimationFrame(()=>{ tk=false; if(box) box.style.setProperty('--sy',Math.min(scrollY,600)); }); },{passive:true});
+  setTimeout(refresh,1800); setInterval(refresh,15*60*1000); document.addEventListener('visibilitychange',()=>{ if(!document.hidden) refresh(); });
 })();
 </script>
 </body>
