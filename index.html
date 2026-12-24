@@ -7,7 +7,7 @@
     <meta name="theme-color" content="#cdd4e6" media="(prefers-color-scheme: light)">
     <link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
     <script>try{window.__ef=fetch("https://script.google.com/macros/s/AKfycby9n6IbwFJIaACAmR1dQ5OgN9aSZW_9OwvlYYz5tUGgPPznrNhw_eiy97ilUIjbIosL6Q/exec").then(function(r){return r.json()}).catch(function(){return null})}catch(e){}</script>
-    <meta name="ctf-build" content="20261223-1830">
+    <meta name="ctf-build" content="20261224-1730">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Lịch Chụp Ảnh">
@@ -8592,7 +8592,7 @@ html:root:root[data-dk="1"] .mchips button{background:linear-gradient(180deg,rgb
     }
     document.addEventListener('click', e => {      // iOS cần xin quyền cảm biến trong lúc người dùng chạm
         if (permAsked) return; const b = e.target.closest && e.target.closest('.btn-delete,.btn-confirm-del,[onclick*="delete"]'); if (!b) return;
-        permAsked = true; try { if (window.DeviceMotionEvent && DeviceMotionEvent.requestPermission) DeviceMotionEvent.requestPermission().then(r => { if (r === 'granted') initShake(); }).catch(() => {}); else initShake(); } catch (er) {}
+        permAsked = true; try { if (!(window.DeviceMotionEvent && DeviceMotionEvent.requestPermission)) initShake(); } catch (er) {} /* iPhone: không xin quyền chuyển động nữa */
     }, true);
     const ub = $('undoText'); if (ub && !$('undoText').dataset.sh) { ub.dataset.sh = 1; }
 
@@ -9292,7 +9292,7 @@ body:not([data-tab="cal"]) #wxHome.sk{display:none}
     function pointer(e){ if(src==='ori') return; const t=(e.touches&&e.touches[0])||e; g.classList.add('on'); tx=clamp((t.clientX/innerWidth-.5)*2); ty=clamp((t.clientY/innerHeight-.5)*2); kick(); }
     document.addEventListener('touchmove',pointer,{passive:true}); document.addEventListener('touchstart',pointer,{passive:true});
     let asked=false;
-    document.addEventListener('touchend',()=>{ if(asked) return; asked=true; try{ if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission){ DeviceOrientationEvent.requestPermission().then(r=>{ if(r==='granted') addEventListener('deviceorientation',onOri,true); }).catch(()=>{}); } else addEventListener('deviceorientation',onOri,true); }catch(e){} },{capture:true,once:true,passive:true});
+    document.addEventListener('touchend',()=>{ if(asked) return; asked=true; try{ if(!(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission)) addEventListener('deviceorientation',onOri,true); }catch(e){} /* iPhone: không xin quyền cảm biến (tránh hộp thoại hiện mỗi lần mở app), chỉ theo ngón tay */ },{capture:true,once:true,passive:true});
     document.addEventListener('visibilitychange',()=>{ if(document.hidden) g.classList.remove('on'); });
   })();
 })();
@@ -9451,6 +9451,7 @@ html.sky-on body{background:none!important}
 #wxSky .fog{position:absolute;left:-30%;width:160%;height:32%;background:linear-gradient(180deg,rgba(255,255,255,0),rgba(235,240,245,.55),rgba(255,255,255,0));filter:blur(18px);animation:fogMv var(--dur) ease-in-out infinite alternate}
 @keyframes fogMv{from{transform:translateX(-8%)}to{transform:translateX(8%)}}
 html.sky-on #todTint{display:none}
+html.sky-on .status-cap{background:linear-gradient(180deg,var(--sky-top,transparent) 0%,transparent 100%)!important}
 @media (prefers-reduced-motion:reduce){#wxSky .cl,#wxSky .sun,#wxSky .st,#wxSky .fog{animation:none}}
 </style>
 <script id="z49Js">
@@ -9469,7 +9470,7 @@ html.sky-on #todTint{display:none}
   function kindOf(c){ if(c==null) return 'partly'; if(c<=1) return 'clear'; if(c===2) return 'partly'; if(c===3) return 'cloud'; if(c===45||c===48) return 'fog'; if(c>=95) return 'storm'; if((c>=51&&c<=67)||(c>=80&&c<=82)) return 'rain'; return 'cloud'; }
   function period(){ const t=new Date(), h=t.getHours()+t.getMinutes()/60; if(h>=6.5&&h<17) return 'day'; if((h>=5&&h<6.5)||(h>=17&&h<18.7)) return 'dusk'; return 'night'; }
   function build(k,pe,heavy){
-    if(!box) return; const old=box.querySelector('.scene.in'); const sc=document.createElement('div'); sc.className='scene'; const P=PAL[k][pe];
+    if(!box) return; const old=box.querySelector('.scene.in'); const sc=document.createElement('div'); sc.className='scene'; const P=PAL[k][pe]; root.style.setProperty('--sky-top',P[0]); try{ document.querySelectorAll('meta[name="theme-color"]').forEach(m=>m.setAttribute('content',P[0])); }catch(e){}
     sc.style.background='linear-gradient(180deg,'+P[0]+' 0%,'+P[1]+' 58%,'+P[2]+' 100%)';
     const dark=pe==='night'||k==='rain'||k==='storm'; const cc=dark?'rgba(160,172,188,.55)':(k==='clear'?'rgba(255,255,255,.5)':'rgba(255,255,255,.7)');
     const nCl=k==='clear'?3:k==='partly'?5:k==='fog'?3:7;
@@ -9492,8 +9493,11 @@ html.sky-on #todTint{display:none}
     if(!on()){ off(); return; } if(typeof window.__wxHome!=='function') return;
     try{ const o=await window.__wxHome(); if(!o) return; if(!box){ box=document.createElement('div'); box.id='wxSky'; document.body.insertBefore(box,document.body.firstChild); }
       const k=kindOf(o.c), pe=period(), heavy=[63,65,66,67,81,82].includes(o.c);
-      root.classList.add('sky-on'); if(k!==kind||pe!==per) build(k,pe,heavy); }catch(e){} }
-  function off(){ root.classList.remove('sky-on'); if(box){ box.remove(); box=null; } kind=''; per=''; cancelAnimationFrame(raf); clearTimeout(ltT); }
+      root.classList.add('sky-on'); forceDark(); if(k!==kind||pe!==per) build(k,pe,heavy); }catch(e){} }
+  function curTheme(){ try{ var t=(JSON.parse(localStorage.getItem('ctfLook')||'{}')||{}).theme; return t==null?'':t; }catch(e){ return ''; } }
+  function forceDark(){ try{ const t=curTheme(); if(t!=='dark'&&typeof window.setLookTheme==='function'){ if(!localStorage.getItem('ctfSkyPrev')) localStorage.setItem('ctfSkyPrev',t); window.setLookTheme('dark'); } }catch(e){} }
+  function restoreTheme(){ try{ const p=localStorage.getItem('ctfSkyPrev'); if(p!==null){ localStorage.removeItem('ctfSkyPrev'); if(typeof window.setLookTheme==='function') window.setLookTheme(p); } }catch(e){} }
+  function off(){ root.classList.remove('sky-on'); root.style.removeProperty('--sky-top'); restoreTheme(); if(box){ box.remove(); box=null; } kind=''; per=''; cancelAnimationFrame(raf); clearTimeout(ltT); }
   window.__skyToggle=function(){ let v=on(); try{ localStorage.setItem('ctfSky',v?'0':'1'); }catch(e){} if(v) off(); else refresh(); return !v; };
   window.__skyOn=on;
   let sy=0, tk=false; addEventListener('scroll',()=>{ if(tk||!box) return; tk=true; requestAnimationFrame(()=>{ tk=false; if(box) box.style.setProperty('--sy',Math.min(scrollY,600)); }); },{passive:true});
